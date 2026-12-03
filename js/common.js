@@ -174,6 +174,7 @@ const ICON = {
   m_zug: `<svg class="ico" viewBox="0 0 24 24"><rect x="2" y="8" width="8" height="8" rx="1.5" fill="#9b5de5"/><rect x="11" y="10" width="5.5" height="6" rx="1.2" fill="#ff8fc3"/><rect x="17.5" y="10" width="5" height="6" rx="1.2" fill="#4cc9f0"/><rect x="4" y="5" width="3" height="3" fill="#9b5de5"/><circle cx="4.5" cy="18" r="1.8" fill="#444"/><circle cx="8" cy="18" r="1.8" fill="#444"/><circle cx="13.7" cy="18" r="1.5" fill="#444"/><circle cx="20" cy="18" r="1.5" fill="#444"/></svg>`
 };
 ICON.trash = ICON.bin;
+ICON.lights = C(`<path d="M24 4a13 13 0 0 0-7 24v5h14v-5A13 13 0 0 0 24 4z" fill="#ffe066" ${INK}/><rect x="17" y="33" width="14" height="8" rx="2" fill="#bcc8d8" ${INK}/><path d="M6 10l4 3M42 10l-4 3M3 22h5M45 22h-5" stroke="#ffb703" stroke-width="3"/><path d="M20 20q4 4 8 0" fill="none" stroke="#e8a200" stroke-width="2"/>`);
 
 /* ---------- Große Ja/Nein-Frage (z. B. „Alles weg?“) ---------- */
 function askNew(text, onYes) {
@@ -209,3 +210,55 @@ function showScreen(name) {
   const nx = screens[name];
   if (nx && nx.enter) nx.enter();
 }
+
+/* ---------- SVG-Szenen: Dinge mit dem Finger verschieben ---------- */
+function svgPt(svg, x, y) { const p = svg.createSVGPoint(); p.x = x; p.y = y; return p.matrixTransform(svg.getScreenCTM().inverse()); }
+function setPos(g, x, y) {
+  g.dataset.x = x; g.dataset.y = y;
+  g.setAttribute('transform', `translate(${x} ${y}) rotate(${+g.dataset.r || 0}) scale(${+g.dataset.s || 1})`);
+}
+function startSvgDrag(svg, g, e, o = {}) {
+  const pid = e.pointerId, p0 = svgPt(svg, e.clientX, e.clientY);
+  const dx = p0.x - (+g.dataset.x || 0), dy = p0.y - (+g.dataset.y || 0);
+  let moved = !!o.moved;
+  if (!o.keepOrder) g.parentNode.appendChild(g);
+  g.classList.add('lifted'); if (o.onStart) o.onStart();
+  const mv = ev => {
+    if (ev.pointerId !== pid) return;
+    const p = svgPt(svg, ev.clientX, ev.clientY);
+    if (!moved && Math.hypot(p.x - p0.x, p.y - p0.y) > 8) moved = true;
+    if (!moved) return;
+    let nx = p.x - dx, ny = p.y - dy;
+    if (o.bounds) { nx = clamp(nx, o.bounds[0], o.bounds[2]); ny = clamp(ny, o.bounds[1], o.bounds[3]); }
+    setPos(g, nx, ny);
+    if (o.onMove) o.onMove(nx, ny, p);
+  };
+  const up = ev => {
+    if (ev.pointerId !== pid) return;
+    removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+    g.classList.remove('lifted');
+    if (!moved) { if (o.onTap) o.onTap(); return; }
+    if (o.onDrop) o.onDrop(+g.dataset.x, +g.dataset.y);
+  };
+  addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+}
+const svgEl = (tag, attrs = {}, html = '') => { const el = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) el.setAttribute(k, attrs[k]); if (html) el.innerHTML = html; return el; };
+
+/* ---------- kleine Melodien (traditionelle, gemeinfreie Lieder) ---------- */
+const NOTE = { C4: 261.6, D4: 293.7, E4: 329.6, F4: 349.2, 'F#4': 370, G4: 392, A4: 440, B4: 493.9, C5: 523.3, D5: 587.3, E5: 659.3, F5: 698.5, G5: 784 };
+let melodyStop = null;
+function playMelody(seq, { bpm = 100, type = 'triangle', vol = .12 } = {}) {
+  stopMelody(); if (!soundOn) return;
+  const a = audio(); if (!a) return;
+  let t = a.currentTime + .05; const beat = 60 / bpm; const nodes = [];
+  for (const [n, d] of seq) {
+    if (n) {
+      const o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.value = NOTE[n];
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + d * beat * .95);
+      o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d * beat); nodes.push(o);
+    }
+    t += d * beat;
+  }
+  melodyStop = () => nodes.forEach(o => { try { o.stop(); } catch (e) {} });
+}
+function stopMelody() { if (melodyStop) { melodyStop(); melodyStop = null; } }
