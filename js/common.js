@@ -140,21 +140,32 @@ function saveCanvasImage(canvas, name) {
   }, 'image/png');
 }
 
-/* ---------- Icons ---------- */
+/* ---------- Icons (bunt, für Kinder) ---------- */
 const S = (inner, vb = '0 0 24 24') => `<svg class="ico" viewBox="${vb}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+const C = inner => `<svg class="ico" viewBox="0 0 48 48" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+const INK = 'stroke="#4a3560" stroke-width="2.2"';
+const HEART48 = 'M24 42C8 31 3 22 7 14c3.5-6 11.5-6 17 2 5.5-8 13.5-8 17-2 4 8-1 17-17 28z';
 const ICON = {
-  home: S('<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h4.5v-6h4v6h4.5V10"/>'),
-  undo: S('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>'),
-  trash: S('<path d="M3.5 6.5h17"/><path d="M9 6.5V4h6v2.5"/><path d="M6 6.5 7 21h10l1-14.5"/><path d="M10 11v6M14 11v6"/>'),
-  save: S('<rect x="3" y="4" width="18" height="15" rx="3"/><circle cx="9" cy="9.5" r="2"/><path d="m21 15-5-5-10 9"/>'),
-  grid: S('<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>'),
-  dots: S('<circle cx="5" cy="19" r="1.4" fill="currentColor"/><circle cx="9.7" cy="14.3" r="1.4" fill="currentColor"/><circle cx="14.3" cy="9.7" r="1.4" fill="currentColor"/><circle cx="19" cy="5" r="1.4" fill="currentColor"/>'),
-  line: S('<path d="M5 19 19 5"/>'),
-  brush: S('<path d="M19.5 3.5 21 5l-8.5 9.5-3-3z" fill="currentColor"/><path d="M9.3 12.2c-2.8-.3-4.6 1.6-4.8 4.3-.1 1.6-.8 2.7-2 3.6 3.4.8 8.2.3 8.6-4.7"/>'),
-  eraser: S('<path d="M8.5 20.5 3.8 15.8a2 2 0 0 1 0-2.8L13 3.8a2 2 0 0 1 2.8 0l4.4 4.4a2 2 0 0 1 0 2.8L10.7 20.5"/><path d="M7 10.5l6.5 6.5"/><path d="M8.5 20.5h12"/>'),
-  bucket: S('<path d="M18.5 11 11 3.5 3.5 11 11 18.5z"/><path d="M3.5 11h15"/><path d="M20.5 14.5s2 2.6 2 4a2 2 0 0 1-4 0c0-1.4 2-4 2-4z" fill="currentColor"/>'),
-  newpage: S('<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M12 11v6M9 14h6"/>'),
-  check: S('<path d="m4.5 12.5 5 5 10-11"/>'),
+  home: C(`<path d="M8 22v20h32V22L24 9z" fill="#ffd23f" ${INK}/><path d="M24 5 3 23l3.2 3.4L24 11.5l17.8 14.9L45 23z" fill="#ff5d8f" ${INK}/><rect x="19" y="29" width="10" height="13" rx="2.5" fill="#9b5de5" ${INK}/><rect x="31" y="26" width="6" height="6" rx="1.5" fill="#bfe9ff" ${INK}/>`),
+  undo: C(`<path d="M21 6 5 19l16 13v-8c10 0 16 4 20 14 2-14-5-23-20-24z" fill="#ff9f1c" ${INK}/><path d="M24 18c5 1 8 3 10 6" stroke="#fff" stroke-width="2.5" fill="none" opacity=".7"/>`),
+  newpage: C(`<path d="M10 4h20l8 8v32H10z" fill="#fff" ${INK}/><path d="M30 4v8h8" fill="#e3d1ff" ${INK}/><path d="M24 17l2.8 6.2 6.2 2.8-6.2 2.8L24 35l-2.8-6.2-6.2-2.8 6.2-2.8z" fill="#ffd23f" stroke="#e8a200" stroke-width="1.6"/><circle cx="16" cy="37" r="2.2" fill="#ff5d8f"/><circle cx="33" cy="38" r="1.8" fill="#4cc9f0"/><circle cx="15" cy="14" r="1.6" fill="#2bb3a3"/>`),
+  save: C(`<rect x="4" y="14" width="40" height="28" rx="7" fill="#4cc9f0" ${INK}/><path d="M16 14l3-6h10l3 6" fill="#4cc9f0" ${INK}/><circle cx="24" cy="28" r="9" fill="#fff" ${INK}/><circle cx="24" cy="28" r="4.5" fill="#9b5de5"/><circle cx="22" cy="26" r="1.5" fill="#fff"/><circle cx="37" cy="20" r="2.2" fill="#ffd23f"/>`),
+  grid: C(`<rect x="4" y="4" width="18" height="18" rx="4" fill="#ffb3cf" ${INK}/><rect x="26" y="4" width="18" height="18" rx="4" fill="#ffe08a" ${INK}/><rect x="4" y="26" width="18" height="18" rx="4" fill="#b8f2e6" ${INK}/><rect x="26" y="26" width="18" height="18" rx="4" fill="#e3d1ff" ${INK}/><path d="M13 18c-5-3-6-6-4-8 1.5-1.5 3.5-.5 4 1 .5-1.5 2.5-2.5 4-1 2 2 1 5-4 8z" fill="#ff5d8f"/><path d="M35 7.5l1.8 3.8 4 .5-3 2.8.8 4-3.6-2-3.6 2 .8-4-3-2.8 4-.5z" fill="#f2b700"/><circle cx="13" cy="35" r="5" fill="#2bb3a3"/><path d="M30 40l5-9 5 9z" fill="#9b5de5"/>`),
+  dots: C(`<path d="${HEART48}" fill="none" stroke="#9b5de5" stroke-width="4" stroke-dasharray=".1 6.5"/>`),
+  line: C(`<path d="${HEART48}" fill="#ffe3f1" stroke="#4a3560" stroke-width="3"/>`),
+  pencil: C(`<g transform="rotate(40 24 24)"><rect x="19" y="1" width="10" height="31" rx="2" style="fill:var(--cur)" ${INK}/><rect x="19" y="7" width="10" height="4" fill="#fff" opacity=".55"/><path d="M19 32h10l-5 12z" fill="#ffe0b8" ${INK}/><path d="M22.3 40h3.4L24 44z" style="fill:var(--cur)"/></g>`),
+  brush: C(`<path d="M40 3l5 5-17 20-7-7z" fill="#c98a4b" ${INK}/><path d="M33 9l4 4" stroke="#fff" stroke-width="2" opacity=".6"/><path d="M21 21l7 7c-1 9-9 13-21 15 3.5-4.5 2.5-10 4.5-14.5 2-5 5.5-7.5 9.5-7.5z" style="fill:var(--cur)" ${INK}/>`),
+  bucket: C(`<path d="M5 15h24l-3 27H8z" fill="#e4e9f2" ${INK}/><path d="M7 15c4 4 16 4 20 0 7 1 12 8 12 19 0 3.5-4.5 3.5-4.5 0 0-6-2-10-6.5-12" style="fill:var(--cur)" ${INK}/><ellipse cx="37" cy="43" rx="8" ry="3" style="fill:var(--cur)"/><path d="M5 15c0-4 24-4 24 0" fill="none" ${INK}/>`),
+  eraser: C(`<g transform="rotate(-35 24 25)"><rect x="7" y="16" width="34" height="18" rx="4" fill="#ff8fab" ${INK}/><rect x="7" y="16" width="13" height="18" rx="4" fill="#4cc9f0" ${INK}/></g><path d="M6 44h24" stroke="#c0a8d8" stroke-width="3" stroke-dasharray=".1 6"/>`),
+  sticker: C(`<path d="M24 3l6.2 12.6 13.8 2-10 9.8 2.4 13.8L24 34.6l-12.4 6.6 2.4-13.8-10-9.8 13.8-2z" fill="#ffd23f" stroke="#e8a200" stroke-width="2.2"/><circle cx="19.5" cy="21" r="2" fill="#5a3a00"/><circle cx="28.5" cy="21" r="2" fill="#5a3a00"/><path d="M19.5 26.5q4.5 4 9 0" stroke="#5a3a00" stroke-width="2" fill="none"/><circle cx="16" cy="25" r="2" fill="#ff8fab" opacity=".7"/><circle cx="32" cy="25" r="2" fill="#ff8fab" opacity=".7"/>`),
+  rotate: C(`<path d="M38 20A15 15 0 1 0 39 30" fill="none" stroke="#2bb3a3" stroke-width="6"/><path d="M44 10 41 24 28 19z" fill="#2bb3a3" stroke="#1a857a" stroke-width="2"/>`),
+  bin: C(`<path d="M9 14h30l-3 28H12z" fill="#7cc6ff" ${INK}/><rect x="6" y="9" width="36" height="6" rx="3" fill="#3d8bfd" ${INK}/><path d="M19 9V6h10v3" fill="none" ${INK}/><path d="M18 21v15M24 21v15M30 21v15" stroke="#fff" stroke-width="3"/>`),
+  yes: C(`<circle cx="24" cy="24" r="21" fill="#6cc551" stroke="#3f9a2c" stroke-width="3"/><path d="m13 25 8 8 15-17" fill="none" stroke="#fff" stroke-width="6"/>`),
+  no: C(`<circle cx="24" cy="24" r="21" fill="#ff6b6b" stroke="#d63c3c" stroke-width="3"/><path d="m15 15 18 18M33 15 15 33" stroke="#fff" stroke-width="6"/>`),
+  check: C(`<circle cx="24" cy="24" r="21" fill="#6cc551" stroke="#3f9a2c" stroke-width="3"/><path d="m13 25 8 8 15-17" fill="none" stroke="#fff" stroke-width="6"/>`),
+  backspace: C(`<path d="M17 9h25a3 3 0 0 1 3 3v24a3 3 0 0 1-3 3H17L3 24z" fill="#ff9f1c" ${INK}/><path d="m22 17 14 14M36 17 22 31" stroke="#fff" stroke-width="5"/>`),
+  mouth: C(`<path d="M6 12h36a3 3 0 0 1 3 3v19a3 3 0 0 1-3 3H22l-10 8v-8H6a3 3 0 0 1-3-3V15a3 3 0 0 1 3-3z" fill="#4cc9f0" ${INK}/><circle cx="14" cy="24.5" r="3" fill="#fff"/><circle cx="24" cy="24.5" r="3" fill="#fff"/><circle cx="34" cy="24.5" r="3" fill="#fff"/>`),
+  dice: C(`<rect x="5" y="5" width="38" height="38" rx="9" fill="#fff" ${INK}/><circle cx="15" cy="15" r="3.5" fill="#ff5d8f"/><circle cx="24" cy="24" r="3.5" fill="#ff5d8f"/><circle cx="33" cy="33" r="3.5" fill="#ff5d8f"/>`),
   speaker: S('<path d="M4 9.5h4l5-4.5v14l-5-4.5H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>'),
   mute: S('<path d="M4 9.5h4l5-4.5v14l-5-4.5H4z" fill="currentColor"/><path d="m17 9.5 5 5M22 9.5l-5 5"/>'),
   star: `<svg class="ico" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.2 6.6.7-5 4.5 1.5 6.6L12 17.2l-6 3.3 1.5-6.6-5-4.5 6.6-.7z" fill="#ffc93c" stroke="#e8a200" stroke-width="1.5" stroke-linejoin="round"/></svg>`,
@@ -162,6 +173,21 @@ const ICON = {
   m_zaehlen: `<svg class="ico" viewBox="0 0 24 24"><circle cx="6.5" cy="8" r="3.4" fill="#ff5d6c"/><circle cx="17.5" cy="8" r="3.4" fill="#ffc93c"/><circle cx="12" cy="16.5" r="3.4" fill="#4cc9f0"/></svg>`,
   m_zug: `<svg class="ico" viewBox="0 0 24 24"><rect x="2" y="8" width="8" height="8" rx="1.5" fill="#9b5de5"/><rect x="11" y="10" width="5.5" height="6" rx="1.2" fill="#ff8fc3"/><rect x="17.5" y="10" width="5" height="6" rx="1.2" fill="#4cc9f0"/><rect x="4" y="5" width="3" height="3" fill="#9b5de5"/><circle cx="4.5" cy="18" r="1.8" fill="#444"/><circle cx="8" cy="18" r="1.8" fill="#444"/><circle cx="13.7" cy="18" r="1.5" fill="#444"/><circle cx="20" cy="18" r="1.5" fill="#444"/></svg>`
 };
+ICON.trash = ICON.bin;
+
+/* ---------- Große Ja/Nein-Frage (z. B. „Alles weg?“) ---------- */
+function askNew(text, onYes) {
+  const box = $('#ask');
+  box.classList.add('show'); sfx.pop(); say(text || 'Alles weg und neu anfangen?');
+  const close = () => { box.classList.remove('show'); $('#ask-yes').onclick = null; $('#ask-no').onclick = null; };
+  $('#ask-yes').onclick = () => { close(); onYes(); };
+  $('#ask-no').onclick = () => { close(); sfx.soft(); say('Gut, wir machen weiter.'); };
+}
+function cameraFlash() {
+  const f = $('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
+  tone([1800, 900], { dur: .06, type: 'square', vol: .05, gap: .05 });
+}
+
 function injectIcons(root = document) {
   $$('[data-icon]', root).forEach(el => {
     if (el.dataset.iconDone) return;

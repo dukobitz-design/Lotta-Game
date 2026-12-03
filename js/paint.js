@@ -10,13 +10,13 @@ class PaintSurface {
     this.box.append(this.cv, this.over);
     this.ctx = this.cv.getContext('2d'); this.octx = this.over.getContext('2d');
     this.ops = []; this.cur = null; this.pid = null; this.lastPen = 0;
-    this.color = '#ff5d8f'; this.sizeIdx = 1; this.tool = 'brush';
+    this.color = '#ff5d8f'; this.tool = 'pencil'; this.stickerIdx = 0;
     this.paths = null; this.dashed = false; this.mask = null;
     this.onChange = null;
     new ResizeObserver(() => this.layout()).observe(wrap);
     this.bind();
   }
-  get size() { return [0.007, 0.016, 0.034][this.sizeIdx] * this.W; }
+  get size() { return ({ pencil: 0.009, brush: 0.034, eraser: 0.05 }[this.tool] || 0.02) * this.W; }
   layout() {
     const r = this.wrap.getBoundingClientRect();
     if (r.width < 10 || r.height < 10) return;
@@ -42,6 +42,7 @@ class PaintSurface {
       if (this.cur) return;
       const [x, y] = this.pt(e);
       if (this.tool === 'fill') { this.fillAt(x, y); return; }
+      if (this.tool === 'sticker') { this.stamp(x, y); return; }
       try { cv.setPointerCapture(e.pointerId); } catch (_) {}
       this.pid = e.pointerId;
       this.cur = { t: 's', c: this.color, w: this.size, e: this.tool === 'eraser', p: [x, y, this.pr(e)] };
@@ -87,8 +88,19 @@ class PaintSurface {
     for (let i = start; i < this.ops.length; i++) {
       const op = this.ops[i];
       if (op.t === 's') this.drawStroke(op, 0);
+      else if (op.t === 'st') this.drawSticker(op);
       else if (op.t === 'img' && op.img && (op.img.complete !== false)) { this.setupCtx(); c.drawImage(op.img, op.x, op.y, op.w, op.h); }
     }
+  }
+  stamp(x, y) {
+    const op = { t: 'st', i: this.stickerIdx, x, y, s: this.W * 0.14, r: (Math.random() - .5) * .5 };
+    this.ops.push(op); this.drawSticker(op); sfx.pop(); this.changed();
+  }
+  drawSticker(op) {
+    const c = this.ctx; this.setupCtx(); c.save();
+    c.translate(op.x, op.y); c.rotate(op.r); const k = op.s / 100; c.scale(k, k); c.translate(-50, -50);
+    drawStickerParts(c, STICKERS[op.i] || STICKERS[0]);
+    c.restore();
   }
   undo() {
     if (!this.ops.length) { sfx.soft(); return; }
@@ -203,43 +215,56 @@ function hexToRgb(h) { h = h.replace('#', ''); return [parseInt(h.slice(0, 2), 1
 
 /* ================= Werkzeugleiste ================= */
 const PAINT_COLORS = ['#ff5d8f', '#e63946', '#ff8c1a', '#ffd60a', '#8ac926', '#2a9d4b', '#4cc9f0', '#1d6fe0', '#9b5de5', '#c77dff', '#8d5524', '#ffc8a2', '#222222', '#ffffff'];
-function buildPaintBar(bar, surf, { fill = false } = {}) {
+const TOOL_INFO = {
+  pencil: { icon: 'pencil', say: 'Stift' }, brush: { icon: 'brush', say: 'Dicker Pinsel' }, fill: { icon: 'bucket', say: 'Farbeimer' },
+  eraser: { icon: 'eraser', say: 'Radiergummi' }, sticker: { icon: 'sticker', say: 'Sticker' }
+};
+function buildPaintBar(bar, surf, { tools, onSticker }) {
   bar.innerHTML = '';
-  const g1 = document.createElement('div'); g1.className = 'group';
-  const g2 = document.createElement('div'); g2.className = 'group';
+  const g1 = document.createElement('div'); g1.className = 'group tools';
   const g3 = document.createElement('div'); g3.className = 'group colors';
   const toolBtns = {};
-  const mk = (icon, label) => { const b = document.createElement('button'); b.className = 'btn tool'; b.setAttribute('aria-label', label); b.innerHTML = ICON[icon]; return b; };
   const setTool = (t, silent) => {
     surf.tool = t;
     for (const k in toolBtns) toolBtns[k].classList.toggle('sel', k === t);
-    if (!silent) { sfx.tap(); }
+    if (!silent) { sfx.tap(); say(TOOL_INFO[t].say); }
   };
-  toolBtns.brush = mk('brush', 'Pinsel');
-  if (fill) toolBtns.fill = mk('bucket', 'Farbeimer');
-  toolBtns.eraser = mk('eraser', 'Radiergummi');
-  for (const k in toolBtns) { toolBtns[k].addEventListener('click', () => setTool(k)); g1.appendChild(toolBtns[k]); }
-  const sizeBtns = [0, 1, 2].map(i => {
-    const b = document.createElement('button'); b.className = 'btn size'; b.setAttribute('aria-label', 'Stiftgröße ' + (i + 1));
-    b.innerHTML = `<i style="width:${[10, 20, 34][i]}px;height:${[10, 20, 34][i]}px"></i>`;
-    b.addEventListener('click', () => { surf.sizeIdx = i; sizeBtns.forEach((x, j) => x.classList.toggle('sel', j === i)); sfx.tap(); if (surf.tool === 'fill') setTool('brush', true); });
-    g2.appendChild(b); return b;
-  });
-  sizeBtns[surf.sizeIdx].classList.add('sel');
+  for (const k of tools) {
+    const b = document.createElement('button'); b.className = 'btn tool t-' + k; b.setAttribute('aria-label', TOOL_INFO[k].say);
+    b.innerHTML = ICON[TOOL_INFO[k].icon];
+    b.addEventListener('click', () => { if (k === 'sticker' && onSticker) { setTool('sticker', true); onSticker(); return; } setTool(k); });
+    toolBtns[k] = b; g1.appendChild(b);
+  }
   const sw = PAINT_COLORS.map(col => {
     const b = document.createElement('button'); b.className = 'swatch'; b.style.setProperty('--c', col);
     b.setAttribute('aria-label', 'Farbe');
     b.addEventListener('click', () => {
       surf.color = col; sw.forEach(x => x.classList.toggle('sel', x === b));
       bar.style.setProperty('--cur', col); sfx.pop();
-      if (surf.tool === 'eraser') setTool(fill ? 'fill' : 'brush', true);
+      if (surf.tool === 'eraser' || surf.tool === 'sticker') setTool(tools[0], true);
     });
     g3.appendChild(b); return b;
   });
   sw[PAINT_COLORS.indexOf(surf.color)].classList.add('sel');
   bar.style.setProperty('--cur', surf.color);
-  bar.append(g1, g2, g3);
-  setTool(fill ? 'fill' : 'brush', true);
+  bar.append(g1, g3);
+  setTool(tools[0], true);
+  return { setTool, toolBtns };
+}
+
+/* ================= Sticker (selbst gezeichnet) ================= */
+const _pathCache = new Map();
+const P2 = d => { let p = _pathCache.get(d); if (!p) { p = new Path2D(d); _pathCache.set(d, p); } return p; };
+function drawStickerParts(c, st) {
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  for (const [d, f, k, w] of st.p) {
+    const p = P2(d);
+    if (f) { c.fillStyle = f; c.fill(p); }
+    if (k) { c.strokeStyle = k; c.lineWidth = w || 3; c.stroke(p); }
+  }
+}
+function stickerSVG(st) {
+  return `<svg viewBox="0 0 100 100">${st.p.map(([d, f, k, w]) => `<path d="${d}" fill="${f || 'none'}" ${k ? `stroke="${k}" stroke-width="${w || 3}" stroke-linecap="round" stroke-linejoin="round"` : ''}/>`).join('')}</svg>`;
 }
 
 /* ================= Vorlagen zum Ausmalen (selbst gezeichnet) ================= */
@@ -305,19 +330,62 @@ const TEMPLATES = [
     T.c(500, 560, 48), 'M380 600L400 650L360 650Z', 'M620 600L640 650L600 650Z', T.c(330, 748, 22), T.c(500, 748, 22), T.c(670, 748, 22), T.star(130, 170, 50, 22), T.star(860, 160, 45, 20)] }
 ];
 
+/* ================= Sticker-Liste ================= */
+const K = '#4a3560';
+const HEART100 = 'M50 90C14 66 4 44 14 26c8-13 26-13 36 4 10-17 28-17 36-4 10 18 0 40-36 64z';
+const STICKERS = [
+  { n: 'Herz', w: 'HERZ', p: [[HEART100, '#ff5d8f', K, 4], ['M24 36q3-9 12-10', null, '#fff', 5]] },
+  { n: 'Stern', w: 'STERN', p: [[T.star(50, 54, 46, 20), '#ffd23f', '#e8a200', 4], [T.c(42, 52, 3.5), '#5a3a00'], [T.c(58, 52, 3.5), '#5a3a00'], ['M42 62q8 6 16 0', null, '#5a3a00', 3]] },
+  { n: 'Sonne', w: 'SONNE', p: (() => { const p = []; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; p.push([T.p(50 + Math.cos(a - .3) * 30, 50 + Math.sin(a - .3) * 30, 50 + Math.cos(a) * 48, 50 + Math.sin(a) * 48, 50 + Math.cos(a + .3) * 30, 50 + Math.sin(a + .3) * 30), '#ff9f1c', '#e07b00', 2]); }
+    return p.concat([[T.c(50, 50, 27), '#ffd23f', '#e8a200', 3], [T.c(41, 46, 3.5), K], [T.c(59, 46, 3.5), K], ['M40 57q10 9 20 0', null, K, 3], [T.c(35, 55, 4), '#ff8fab'], [T.c(65, 55, 4), '#ff8fab']]); })() },
+  { n: 'Regenbogen', w: 'BOGEN', p: [['M10 75A40 40 0 0 1 90 75', null, '#ff5d8f', 9], ['M19 75A31 31 0 0 1 81 75', null, '#ffd23f', 9], ['M28 75A22 22 0 0 1 72 75', null, '#6cc551', 9], ['M37 75A13 13 0 0 1 63 75', null, '#4cc9f0', 9],
+    ['M2 84a8 8 0 0 1 8-11a9 9 0 0 1 17 1a7 7 0 0 1 3 12H7a5 5 0 0 1-5-2z', '#fff', K, 3], ['M70 84a8 8 0 0 1 8-11a9 9 0 0 1 17 1a7 7 0 0 1 3 12H75a5 5 0 0 1-5-2z', '#fff', K, 3]] },
+  { n: 'Einhorn', w: 'EINHORN', p: [[T.p(43, 32, 50, 3, 57, 32), '#ffd23f', '#e8a200', 3], [T.p(30, 40, 28, 18, 44, 30), '#fff', K, 3], [T.p(70, 40, 72, 18, 56, 30), '#fff', K, 3], [T.e(50, 58, 27, 30), '#fff', K, 3.5],
+    [T.e(50, 78, 19, 12), '#ffd1e3', K, 3], [T.c(26, 42, 10), '#c77dff', K, 2.5], [T.c(23, 58, 9), '#ff8fc3', K, 2.5], [T.c(27, 73, 8), '#4cc9f0', K, 2.5], [T.c(41, 55, 4), K], [T.c(59, 55, 4), K], [T.c(44, 78, 2.2), K], [T.c(56, 78, 2.2), K], [T.c(36, 66, 4), '#ff8fab'], [T.c(64, 66, 4), '#ff8fab']] },
+  { n: 'Blume', w: 'BLUME', p: (() => { const p = []; for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; p.push([T.c(50 + Math.cos(a) * 24, 50 + Math.sin(a) * 24, 17), '#ff8fc3', '#e0559a', 3]); } return p.concat([[T.c(50, 50, 15), '#ffd23f', '#e8a200', 3], [T.c(45, 48, 2.5), K], [T.c(55, 48, 2.5), K], ['M45 55q5 4 10 0', null, K, 2.5]]); })() },
+  { n: 'Schmetterling', w: 'FALTER', p: [[T.e(32, 38, 18, 22, -25), '#c77dff', K, 3], [T.e(68, 38, 18, 22, 25), '#c77dff', K, 3], [T.e(34, 67, 14, 14), '#ff8fc3', K, 3], [T.e(66, 67, 14, 14), '#ff8fc3', K, 3],
+    [T.c(30, 38, 6), '#fff'], [T.c(70, 38, 6), '#fff'], [T.e(50, 54, 6, 27), K], ['M48 29q-6-12-13-14', null, K, 3], ['M52 29q6-12 13-14', null, K, 3]] },
+  { n: 'Krone', w: 'KRONE', p: [['M14 76L10 30L32 50L50 22L68 50L90 30L86 76Z', '#ffd23f', '#e8a200', 4], [T.r(14, 68, 72, 14), '#ffb703', '#e8a200', 3], [T.c(50, 58, 6), '#ff5d8f'], [T.c(30, 60, 4), '#4cc9f0'], [T.c(70, 60, 4), '#6cc551'], [T.c(10, 28, 5), '#ff5d8f'], [T.c(50, 19, 5), '#4cc9f0'], [T.c(90, 28, 5), '#ff5d8f']] },
+  { n: 'Katze', w: 'KATZE', p: [[T.p(22, 46, 20, 12, 46, 28), '#ffb38a', K, 3], [T.p(78, 46, 80, 12, 54, 28), '#ffb38a', K, 3], [T.c(50, 56, 32), '#ffb38a', K, 3.5], [T.e(39, 52, 4, 6), K], [T.e(61, 52, 4, 6), K],
+    [T.p(46, 63, 54, 63, 50, 68), '#ff5d8f'], ['M50 68q-4 6-9 4M50 68q4 6 9 4', null, K, 2.5], ['M30 62l-16-3M30 68l-16 2M70 62l16-3M70 68l16 2', null, K, 2]] },
+  { n: 'Marienkäfer', w: 'KÄFER', p: [[T.c(50, 26, 13), K], [T.e(50, 58, 34, 32), '#ff3b3b', '#a80000', 3.5], ['M50 27v62', null, K, 4], [T.c(35, 48, 7), K], [T.c(65, 48, 7), K], [T.c(32, 70, 6), K], [T.c(68, 70, 6), K], [T.c(45, 22, 3), '#fff'], [T.c(55, 22, 3), '#fff']] },
+  { n: 'Erdbeere', w: 'BEERE', p: [['M50 92C24 78 14 54 22 40c6-10 20-10 28-4 8-6 22-6 28 4 8 14-2 38-28 52z', '#ff4d6d', '#c81e3a', 3.5], ['M28 36l10-16 12 10 12-10 10 16-22-4z', '#6cc551', '#3f9a2c', 3],
+    [T.c(38, 52, 2.5), '#ffe066'], [T.c(56, 50, 2.5), '#ffe066'], [T.c(46, 64, 2.5), '#ffe066'], [T.c(62, 66, 2.5), '#ffe066'], [T.c(40, 74, 2.5), '#ffe066'], [T.c(52, 80, 2.5), '#ffe066']] },
+  { n: 'Ballon', w: 'BALLON', p: [['M50 78q-9 8 0 16', null, K, 2.5], [T.e(50, 40, 27, 33), '#4cc9f0', '#1a8fb5', 3.5], [T.p(45, 73, 55, 73, 50, 79), '#4cc9f0', '#1a8fb5', 2.5], [T.e(39, 28, 5, 9, 20), '#fff']] },
+  { n: 'Mond', w: 'MOND', p: [['M58 10a40 40 0 1 0 30 62A32 32 0 1 1 58 10z', '#ffe066', '#e8a200', 4], [T.c(40, 50, 3), K], ['M33 62q6 5 12 1', null, K, 2.5], [T.star(80, 22, 8, 3.5), '#ffd23f'], [T.star(88, 46, 6, 2.5), '#ffd23f']] },
+  { n: 'Diamant', w: 'DIAMANT', p: [[T.p(18, 38, 33, 18, 67, 18, 82, 38, 50, 86), '#b8f2ff', '#1a8fb5', 3.5], ['M18 38h64M33 18l17 20 17-20M50 86 34 38M50 86l16-48', null, '#4cc9f0', 2.5], ['M28 33l6-8', null, '#fff', 4]] },
+  { n: 'Eis', w: 'EIS', p: [[T.p(32, 52, 68, 52, 50, 95), '#f4c27a', '#c98a4b', 3], ['M38 60l20 14M44 54l18 13M56 58l-16 13', null, '#c98a4b', 2], [T.c(38, 46, 15), '#ff8fc3', K, 3], [T.c(62, 46, 15), '#b8f2e6', K, 3], [T.c(50, 31, 15), '#fff2c2', K, 3], [T.c(53, 14, 6), '#ff3b3b', K, 2.5]] },
+  { n: 'Dino', w: 'DINO', p: [[T.p(22, 62, 2, 76, 26, 74), '#6cc551', '#3f9a2c', 3], [T.r(34, 70, 9, 18), '#6cc551', '#3f9a2c', 3], [T.r(56, 70, 9, 18), '#6cc551', '#3f9a2c', 3], [T.e(46, 62, 27, 17), '#6cc551', '#3f9a2c', 3.5],
+    ['M62 54Q64 30 72 26', null, '#3f9a2c', 15], ['M62 54Q64 30 72 26', null, '#6cc551', 10], [T.e(78, 26, 14, 11), '#6cc551', '#3f9a2c', 3.5], [T.c(81, 23, 3), K], ['M80 31q5 2 9-1', null, K, 2], [T.p(30, 48, 35, 38, 41, 46), '#ffd23f'], [T.p(43, 45, 49, 34, 54, 45), '#ffd23f'], [T.c(40, 60, 4), '#a8e08f'], [T.c(52, 66, 3), '#a8e08f']] },
+  { n: 'Maus', w: 'MAUS', p: [['M18 66q-16 2-12 20', null, '#b9a3c9', 4], [T.e(46, 64, 30, 21), '#d8c8e8', K, 3.5], [T.c(60, 42, 12), '#ffd1e3', K, 3], [T.c(70, 57, 3.5), K], [T.c(78, 64, 4.5), '#ff5d8f'], ['M76 68l12 2M76 71l11 5', null, K, 1.8], [T.c(32, 72, 3), '#ff8fab']] }
+];
+
 /* ================= Bildschirm: Frei malen ================= */
 (() => {
   const wrap = $('#m-wrap');
   const surf = new PaintSurface(wrap, { w: 1600, h: 1100 });
-  buildPaintBar($('#m-bar'), surf);
+  const box = $('#m-stickers'), sgrid = $('#m-stickergrid');
+  const bar = buildPaintBar($('#m-bar'), surf, { tools: ['pencil', 'brush', 'sticker', 'eraser'], onSticker: () => { box.classList.add('show'); sfx.pop(); say('Such dir einen Sticker aus!'); } });
+  STICKERS.forEach((st, i) => {
+    const b = document.createElement('button'); b.className = 'stk'; b.innerHTML = stickerSVG(st); b.setAttribute('aria-label', st.n);
+    b.style.animationDelay = (i * 0.03) + 's';
+    b.addEventListener('click', () => {
+      surf.stickerIdx = i; surf.tool = 'sticker'; box.classList.remove('show');
+      const tb = bar.toolBtns.sticker; tb.innerHTML = `<span class="ico">${stickerSVG(st)}</span>`;
+      for (const k in bar.toolBtns) bar.toolBtns[k].classList.toggle('sel', k === 'sticker');
+      sfx.magic(); say(st.n + '! Tipp aufs Bild.');
+    });
+    sgrid.appendChild(b);
+  });
+  box.addEventListener('click', e => { if (e.target === box) box.classList.remove('show'); });
   const persist = () => { const s = surf.snapshot(); if (s) store.set('malen', s); else store.del('malen'); };
   surf.restore(store.get('malen', null));
   let saveT = null;
   surf.onChange = () => { clearTimeout(saveT); saveT = setTimeout(persist, 1500); };
   $('#m-undo').addEventListener('click', () => surf.undo());
-  $('#m-clear').addEventListener('click', () => surf.clear());
-  makeHold($('#m-save'), () => { sfx.magic(); saveCanvasImage(surf.flatten(false), 'Lotta-Bild'); });
-  registerScreen('malen', { enter() { surf.layout(); }, leave() { clearTimeout(saveT); persist(); } });
+  $('#m-clear').addEventListener('click', () => { if (surf.isEmpty()) { sfx.soft(); return; } askNew('Neues Blatt? Dann ist das Bild weg.', () => surf.clear()); });
+  $('#m-save').addEventListener('click', () => { cameraFlash(); saveCanvasImage(surf.flatten(false), 'Lotta-Bild'); });
+  registerScreen('malen', { enter() { surf.layout(); }, leave() { clearTimeout(saveT); persist(); box.classList.remove('show'); } });
   addEventListener('pagehide', persist);
   document.addEventListener('visibilitychange', () => { if (document.hidden && currentScreen === 'malen') persist(); });
 })();
@@ -327,7 +395,7 @@ const TEMPLATES = [
   const wrap = $('#t-wrap'), picker = $('#t-picker'), grid = $('#t-grid');
   const surf = new PaintSurface(wrap, { w: 1000, h: 1000 });
   surf.color = '#ffd60a';
-  buildPaintBar($('#t-bar'), surf, { fill: true });
+  buildPaintBar($('#t-bar'), surf, { tools: ['fill', 'pencil', 'brush', 'eraser'] });
   let tpl = null;
   surf.dashed = store.get('dashed', false);
   const key = () => 'tpl.' + tpl.name;
@@ -354,11 +422,11 @@ const TEMPLATES = [
   const dotsBtn = $('#t-dots');
   const updDots = () => { dotsBtn.innerHTML = surf.dashed ? ICON.line : ICON.dots; };
   updDots();
-  dotsBtn.addEventListener('click', () => { surf.dashed = !surf.dashed; store.set('dashed', surf.dashed); updDots(); surf.drawOverlay(); sfx.pop(); });
+  dotsBtn.addEventListener('click', () => { surf.dashed = !surf.dashed; say(surf.dashed ? 'Punkte zum Nachfahren' : 'Linien zum Ausmalen'); store.set('dashed', surf.dashed); updDots(); surf.drawOverlay(); sfx.pop(); });
   $('#t-pick').addEventListener('click', openPicker);
   $('#t-undo').addEventListener('click', () => surf.undo());
-  $('#t-clear').addEventListener('click', () => surf.clear());
-  makeHold($('#t-save'), () => { sfx.magic(); saveCanvasImage(surf.flatten(true), 'Lotta-' + (tpl ? tpl.name : 'Bild')); });
+  $('#t-clear').addEventListener('click', () => { if (surf.isEmpty()) { sfx.soft(); return; } askNew('Nochmal neu ausmalen?', () => surf.clear()); });
+  $('#t-save').addEventListener('click', () => { cameraFlash(); saveCanvasImage(surf.flatten(true), 'Lotta-' + (tpl ? tpl.name : 'Bild')); });
   registerScreen('ausmalen', {
     enter() {
       surf.layout();
