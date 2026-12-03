@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Lotta">
+<meta name="theme-color" content="#ffe3f1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<title>Lottas Spielwelt</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- STARTSEITE -->
+<section class="screen active" id="s-home">
+  <div class="sky">
+    <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+    <div class="sparkle s1">✦</div><div class="sparkle s2">✦</div><div class="sparkle s3">✦</div><div class="sparkle s4">✦</div>
+  </div>
+  <button class="sound-toggle" id="sound-toggle" aria-label="Ton an oder aus"></button>
+  <h1 class="title"><span>L</span><span>o</span><span>t</span><span>t</span><span>a</span><span>s</span> <small>Spielwelt</small></h1>
+  <div class="tiles">
+    <button class="tile t-malen" data-go="malen" data-say="Malen"><div class="tile-art" data-art="malen"></div><div class="tile-label">Malen</div></button>
+    <button class="tile t-ausmalen" data-go="ausmalen" data-say="Ausmalen"><div class="tile-art" data-art="ausmalen"></div><div class="tile-label">Ausmalen</div></button>
+    <button class="tile t-bauen" data-go="bauen" data-say="Bauen"><div class="tile-art" data-art="bauen"></div><div class="tile-label">Bauen</div></button>
+    <button class="tile t-zahlen" data-go="zahlen" data-say="Zahlen"><div class="tile-art" data-art="zahlen"></div><div class="tile-label">Zahlen</div></button>
+  </div>
+</section>
+
+<!-- FREI MALEN -->
+<section class="screen" id="s-malen">
+  <header class="topbar">
+    <button class="btn home" data-go="home" data-icon="home" aria-label="Zurück"></button>
+    <div class="spacer"></div>
+    <button class="btn" id="m-undo" data-icon="undo" aria-label="Rückgängig"></button>
+    <button class="btn" id="m-clear" data-icon="trash" aria-label="Neues Blatt"></button>
+    <button class="btn hold" id="m-save" data-icon="save" aria-label="Bild speichern (gedrückt halten)"></button>
+  </header>
+  <div class="stagewrap" id="m-wrap"></div>
+  <footer class="bottombar" id="m-bar"></footer>
+</section>
+
+<!-- AUSMALEN / NACHMALEN -->
+<section class="screen" id="s-ausmalen">
+  <header class="topbar">
+    <button class="btn home" data-go="home" data-icon="home" aria-label="Zurück"></button>
+    <button class="btn" id="t-pick" data-icon="grid" aria-label="Bild aussuchen"></button>
+    <button class="btn" id="t-dots" data-icon="dots" aria-label="Punkte oder Linien"></button>
+    <div class="spacer"></div>
+    <button class="btn" id="t-undo" data-icon="undo" aria-label="Rückgängig"></button>
+    <button class="btn" id="t-clear" data-icon="trash" aria-label="Neu anfangen"></button>
+    <button class="btn hold" id="t-save" data-icon="save" aria-label="Bild speichern (gedrückt halten)"></button>
+  </header>
+  <div class="stagewrap" id="t-wrap"></div>
+  <footer class="bottombar" id="t-bar"></footer>
+  <div class="picker" id="t-picker">
+    <div class="picker-inner">
+      <button class="btn home picker-close" data-icon="home" data-go="home" aria-label="Zurück"></button>
+      <div class="picker-grid scroll-ok" id="t-grid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- BAUEN -->
+<section class="screen" id="s-bauen">
+  <header class="topbar">
+    <button class="btn home" data-go="home" data-icon="home" aria-label="Zurück"></button>
+    <div class="b-colors" id="b-colors"></div>
+    <div class="spacer"></div>
+    <button class="btn hold" id="b-clear" data-icon="newpage" aria-label="Alles weg (gedrückt halten)"></button>
+  </header>
+  <div class="stagewrap b-wrap" id="b-wrap">
+    <div class="b-stage" id="b-stage"></div>
+    <div class="b-trash" id="b-trash" data-icon="trash"></div>
+  </div>
+  <footer class="bottombar b-palette" id="b-palette"></footer>
+</section>
+
+<!-- ZAHLEN -->
+<section class="screen" id="s-zahlen">
+  <header class="topbar">
+    <button class="btn home" data-go="home" data-icon="home" aria-label="Zurück"></button>
+    <div class="z-modes">
+      <button class="btn mode" data-mode="formen" data-icon="m_formen" aria-label="Zahlen einsetzen"></button>
+      <button class="btn mode" data-mode="zaehlen" data-icon="m_zaehlen" aria-label="Zählen"></button>
+      <button class="btn mode" data-mode="zug" data-icon="m_zug" aria-label="Zahlen-Zug"></button>
+    </div>
+    <div class="spacer"></div>
+    <div class="z-stars"><span data-icon="star"></span><b id="z-stars">0</b></div>
+  </header>
+  <div class="z-play" id="z-play"></div>
+</section>
+
+<canvas id="confetti"></canvas>
+<div class="savebox" id="savebox"><div class="savebox-inner"><img id="savebox-img" alt=""><p>Bild lange drücken und „In Fotos sichern“ wählen.</p><button class="btn" id="savebox-close" data-icon="check" aria-label="Fertig"></button></div></div>
+
+<script src="js/common.js"></script>
+<script src="js/paint.js"></script>
+<script src="js/build.js"></script>
+<script src="js/numbers.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
