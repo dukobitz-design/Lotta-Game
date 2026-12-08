@@ -70,7 +70,11 @@ function voiceScore(v) {
 }
 function pickVoice() {
   if (!('speechSynthesis' in window)) return;
-  const vs = speechSynthesis.getVoices().filter(v => voiceScore(v) >= 0);
+  const all = speechSynthesis.getVoices();
+  const chosen = store.get('voiceURI', '');
+  const mine = chosen && all.find(v => v.voiceURI === chosen);
+  if (mine) { deVoice = mine; return; }
+  const vs = all.filter(v => voiceScore(v) >= 0);
   vs.sort((a, b) => voiceScore(b) - voiceScore(a));
   deVoice = vs[0] || null;
 }
@@ -89,7 +93,7 @@ function say(text, { queue = false } = {}) {
     const u = new SpeechSynthesisUtterance(t);
     u.lang = deVoice ? deVoice.lang : 'de-DE'; if (deVoice) u.voice = deVoice;
     const good = deVoice && voiceScore(deVoice) >= 70;
-    u.rate = good ? 0.95 : 0.9; u.pitch = good ? 1.0 : 1.05;
+    u.rate = store.get('voiceRate', good ? 0.95 : 0.92); u.pitch = store.get('voicePitch', 1.0);
     // iOS verschluckt manchmal das erste Wort direkt nach cancel()
     if (!queue) setTimeout(() => speechSynthesis.speak(u), 40); else speechSynthesis.speak(u);
   } catch (e) {}
