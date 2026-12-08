@@ -1,7 +1,7 @@
 /* Offline-Speicher: alle Dateien werden beim ersten Öffnen gespeichert. */
-const CACHE = 'lotta-v6';
+const CACHE = 'lotta-v7';
 const FILES = ['./', 'index.html', 'style.css', 'manifest.webmanifest',
-  'js/common.js', 'js/paint.js', 'js/build.js', 'js/numbers.js', 'js/letters.js', 'js/race.js', 'js/xmas.js', 'js/dino.js', 'js/friseur.js', 'js/garage.js', 'js/flug.js', 'js/auto.js', 'js/vehicles2.js', 'js/boot.js', 'js/heli.js', 'js/app.js',
+  'js/common.js', 'js/paint.js', 'js/build.js', 'js/numbers.js', 'js/letters.js', 'js/race.js', 'js/xmas.js', 'js/dino.js', 'js/friseur.js', 'js/garage.js', 'js/flug.js', 'js/auto.js', 'js/vehicles2.js', 'js/boot.js', 'js/heli.js', 'js/dinozoo.js', 'js/app.js',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
