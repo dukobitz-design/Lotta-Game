@@ -84,7 +84,7 @@
       const pid = e.pointerId, sx = e.clientX, sy = e.clientY; let started = false;
       const mv = ev => {
         if (ev.pointerId !== pid || started) return;
-        if (Math.hypot(ev.clientX - sx, ev.clientY - sy) > 12) {
+        if (Math.hypot(ev.clientX - sx, ev.clientY - sy) > 22) {
           started = true; cleanup();
           const p = svgPt(svg, ev.clientX, ev.clientY);
           const g = add(kind, p.x, p.y, true); sfx.pop();

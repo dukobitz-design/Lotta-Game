@@ -139,7 +139,7 @@
     };
     const mv = ev => {
       if (ev.pointerId !== pid) return;
-      if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 10) moved = true;
+      if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 18) moved = true;
       if (moved) last = pos(ev);
     };
     const up = ev => {
@@ -176,7 +176,7 @@
         const pid = e.pointerId, sx = e.clientX, sy = e.clientY; let started = false;
         const mv = ev => {
           if (ev.pointerId !== pid || started) return;
-          if (Math.hypot(ev.clientX - sx, ev.clientY - sy) > 12) {
+          if (Math.hypot(ev.clientX - sx, ev.clientY - sy) > 22) {
             started = true; cleanup();
             const b = { type, c: color, r: 0, x: 0, y: 0 };
             bricks.push(b); render(b);

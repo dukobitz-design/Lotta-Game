@@ -54,22 +54,44 @@ const sfx = {
 };
 
 /* ---------- Sprache ---------- */
+// Sucht die schönste deutsche Stimme: Premium > Erweitert > bekannte Apple-Stimmen > Rest.
 let deVoice = null;
+function voiceScore(v) {
+  const n = (v.name + ' ' + v.voiceURI).toLowerCase();
+  let s = 0;
+  if (/^de[-_]de/i.test(v.lang)) s += 30; else if (/^de/i.test(v.lang)) s += 15; else return -1;
+  if (/premium/.test(n)) s += 60;
+  if (/enhanced|erweitert|verbessert/.test(n)) s += 45;
+  if (/neural|natural|online/.test(n)) s += 40;
+  if (/anna|helena|petra|marlene|katja|vicki|sandy|shelley|flo/.test(n)) s += 12;
+  if (/eloquence|grandma|grandpa|rocko|reed|eddy|compact|whisper|bad news|bells|bubbles|jester|organ|superstar|trinoids|zarvox|boing|albert|cellos|wobble/.test(n)) s -= 40;
+  if (/google/.test(n)) s += 8;
+  return s;
+}
 function pickVoice() {
   if (!('speechSynthesis' in window)) return;
-  const vs = speechSynthesis.getVoices();
-  deVoice = vs.find(v => /^de/i.test(v.lang) && /Anna|Petra|Helena|Marlene|Vicki/i.test(v.name))
-    || vs.find(v => /^de/i.test(v.lang)) || null;
+  const vs = speechSynthesis.getVoices().filter(v => voiceScore(v) >= 0);
+  vs.sort((a, b) => voiceScore(b) - voiceScore(a));
+  deVoice = vs[0] || null;
 }
-if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+if ('speechSynthesis' in window) {
+  pickVoice();
+  try { speechSynthesis.addEventListener('voiceschanged', pickVoice); } catch (e) { speechSynthesis.onvoiceschanged = pickVoice; }
+  setTimeout(pickVoice, 500); setTimeout(pickVoice, 2000);
+}
+// Natürlicher: ruhiges Tempo, keine künstlich hochgedrehte Stimme.
 function say(text, { queue = false } = {}) {
-  if (!soundOn || !('speechSynthesis' in window)) return;
+  if (!soundOn || !('speechSynthesis' in window) || !text) return;
   try {
+    if (!deVoice) pickVoice();
     if (!queue) speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'de-DE'; if (deVoice) u.voice = deVoice;
-    u.rate = 0.92; u.pitch = 1.15;
-    speechSynthesis.speak(u);
+    const t = String(text).replace(/!+/g, '!').replace(/\s+/g, ' ').trim();
+    const u = new SpeechSynthesisUtterance(t);
+    u.lang = deVoice ? deVoice.lang : 'de-DE'; if (deVoice) u.voice = deVoice;
+    const good = deVoice && voiceScore(deVoice) >= 70;
+    u.rate = good ? 0.95 : 0.9; u.pitch = good ? 1.0 : 1.05;
+    // iOS verschluckt manchmal das erste Wort direkt nach cancel()
+    if (!queue) setTimeout(() => speechSynthesis.speak(u), 40); else speechSynthesis.speak(u);
   } catch (e) {}
 }
 const ZAHLWORT = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn'];
@@ -226,7 +248,7 @@ function startSvgDrag(svg, g, e, o = {}) {
   const mv = ev => {
     if (ev.pointerId !== pid) return;
     const p = svgPt(svg, ev.clientX, ev.clientY);
-    if (!moved && Math.hypot(p.x - p0.x, p.y - p0.y) > 8) moved = true;
+    if (!moved && Math.hypot(p.x - p0.x, p.y - p0.y) > 18) moved = true;
     if (!moved) return;
     let nx = p.x - dx, ny = p.y - dy;
     if (o.bounds) { nx = clamp(nx, o.bounds[0], o.bounds[2]); ny = clamp(ny, o.bounds[1], o.bounds[3]); }
@@ -262,3 +284,36 @@ function playMelody(seq, { bpm = 100, type = 'triangle', vol = .12 } = {}) {
   melodyStop = () => nodes.forEach(o => { try { o.stop(); } catch (e) {} });
 }
 function stopMelody() { if (melodyStop) { melodyStop(); melodyStop = null; } }
+
+/* ---------- Schnelles, verzeihendes Antippen ----------
+   Kinderfinger wackeln beim Tippen, Safari wertet das dann oft nicht als Klick.
+   Knöpfe lösen hier beim Loslassen aus, auch wenn der Finger etwas verrutscht,
+   und zeigen schon beim Berühren, dass sie gedrückt sind. */
+(() => {
+  const SEL = 'button, .tile, [data-go], [data-say], #title';
+  let cur = null, mute = null, muteUntil = 0;
+  const clear = () => { if (cur) { cur.el.classList.remove('pressed'); cur = null; } };
+  document.addEventListener('pointerdown', e => {
+    if (e.isPrimary === false) return;
+    const el = e.target.closest(SEL);
+    if (!el || el.disabled) { clear(); return; }
+    cur = { el, id: e.pointerId, x: e.clientX, y: e.clientY };
+    el.classList.add('pressed');
+  }, true);
+  document.addEventListener('pointerup', e => {
+    if (!cur || e.pointerId !== cur.id) return;
+    const { el, x, y } = cur; clear();
+    if (Math.hypot(e.clientX - x, e.clientY - y) > 40 || !el.isConnected) return;
+    const r = el.getBoundingClientRect(), pad = 30;
+    if (e.clientX < r.left - pad || e.clientX > r.right + pad || e.clientY < r.top - pad || e.clientY > r.bottom + pad) return;
+    mute = el; muteUntil = performance.now() + 700;
+    el.click();
+  }, true);
+  document.addEventListener('pointercancel', clear, true);
+  // Den echten, späteren Klick des Browsers ignorieren, damit nichts doppelt passiert.
+  document.addEventListener('click', e => {
+    if (e.isTrusted && mute && performance.now() < muteUntil && (mute === e.target || mute.contains(e.target) || e.target.contains(mute))) {
+      e.stopImmediatePropagation(); e.preventDefault(); mute = null;
+    }
+  }, true);
+})();

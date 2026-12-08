@@ -34,6 +34,8 @@
     <button class="tile t-xmas" data-go="xmas" data-say="Weihnachten"><div class="tile-art" data-art="xmas"></div><div class="tile-label">Weihnachten</div></button>
     <button class="tile t-dino" data-go="dino" data-say="Dino"><div class="tile-art" data-art="dino"></div><div class="tile-label">Dino</div></button>
     <button class="tile t-friseur" data-go="friseur" data-say="Friseursalon"><div class="tile-art" data-art="friseur"></div><div class="tile-label">Friseur</div></button>
+    <button class="tile t-flug" data-go="flug" data-say="Fliegen"><div class="tile-art" data-art="flug"></div><div class="tile-label">Fliegen</div></button>
+    <button class="tile t-auto" data-go="auto" data-say="Autorennen"><div class="tile-art" data-art="auto"></div><div class="tile-label">Autorennen</div></button>
   </div>
 </section>
 
@@ -151,6 +153,26 @@
   <footer class="bottombar x-tray" id="d-tray"></footer>
 </section>
 
+<!-- FLUGZEUG -->
+<section class="screen" id="s-flug">
+  <header class="topbar">
+    <button class="btn home" data-go="home" data-icon="home" data-say="Nach Hause" aria-label="Nach Hause"></button>
+    <div class="spacer"></div>
+    <button class="btn" id="fl-hangar" data-icon="newpage" data-say="Anderes Flugzeug" aria-label="Anderes Flugzeug"></button>
+  </header>
+  <div class="v-stage" id="fl-stage"></div>
+</section>
+
+<!-- AUTORENNEN -->
+<section class="screen" id="s-auto">
+  <header class="topbar">
+    <button class="btn home" data-go="home" data-icon="home" data-say="Nach Hause" aria-label="Nach Hause"></button>
+    <div class="spacer"></div>
+    <button class="btn" id="au-garage" data-icon="newpage" data-say="Anderes Auto" aria-label="Anderes Auto"></button>
+  </header>
+  <div class="v-stage" id="au-stage"></div>
+</section>
+
 <!-- FRISEUR -->
 <section class="screen" id="s-friseur">
   <header class="topbar">
@@ -176,6 +198,9 @@
 <script src="js/xmas.js"></script>
 <script src="js/dino.js"></script>
 <script src="js/friseur.js"></script>
+<script src="js/garage.js"></script>
+<script src="js/flug.js"></script>
+<script src="js/auto.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

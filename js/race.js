@@ -4,8 +4,17 @@
   const N = 24, COLS = 8, STAR = [5, 11, 17];
   const board = $('#r-board'), dieBtn = $('#r-die'), who = $('#r-who');
   const FIELD = ['#ffd1e3', '#fff2c2', '#d6f5ea', '#e3d1ff', '#cdeeff', '#ffe0cc'];
-  const PLAYERS = [{ name: 'Lotta', col: '#ff8fc3', dk: '#e0559a' }, { name: 'Mimi', col: '#c9b8d8', dk: '#8f7aa3' }];
-  const mouseSVG = p => `<svg viewBox="0 0 100 100"><path d="M18 66q-16 2-12 20" fill="none" stroke="${p.dk}" stroke-width="4" stroke-linecap="round"/><ellipse cx="46" cy="64" rx="30" ry="21" fill="${p.col}" stroke="#4a3560" stroke-width="3.5"/><circle cx="58" cy="40" r="13" fill="#fff" stroke="#4a3560" stroke-width="3"/><circle cx="58" cy="40" r="7" fill="${p.col}"/><circle cx="71" cy="57" r="4" fill="#4a3560"/><circle cx="72.5" cy="55.5" r="1.4" fill="#fff"/><circle cx="79" cy="65" r="5" fill="#ff5d8f"/><path d="M77 69l12 2M77 72l11 5" stroke="#4a3560" stroke-width="1.8" stroke-linecap="round"/><circle cx="34" cy="74" r="3.5" fill="#ff8fab"/>${p.name === 'Lotta' ? '<path d="M44 34l-8-8-4 10z M44 34l-8 8-4-10z" fill="#ff5d8f" stroke="#4a3560" stroke-width="2" transform="translate(4 -6)"/>' : ''}</svg>`;
+  const PARTNERS = {
+    Mama: { name: 'Mama', col: '#c9a7f5', dk: '#8a5fcf' },
+    Papa: { name: 'Papa', col: '#8ec9f5', dk: '#3d8bd0' }
+  };
+  const PLAYERS = [{ name: 'Lotta', col: '#ff8fc3', dk: '#e0559a' }, PARTNERS[store.get('mausPartner', 'Mama')] || PARTNERS.Mama];
+  const EXTRA = {
+    Lotta: '<path d="M44 34l-8-8-4 10z M44 34l-8 8-4-10z" fill="#ff5d8f" stroke="#4a3560" stroke-width="2" transform="translate(4 -6)"/>',
+    Mama: '<g transform="translate(44 26)"><circle cx="0" cy="-7" r="4.5" fill="#ff8fc3"/><circle cx="7" cy="-1" r="4.5" fill="#ff8fc3"/><circle cx="-7" cy="-1" r="4.5" fill="#ff8fc3"/><circle cx="4" cy="6" r="4.5" fill="#ff8fc3"/><circle cx="-4" cy="6" r="4.5" fill="#ff8fc3"/><circle r="4" fill="#ffd23f"/></g>',
+    Papa: '<g transform="translate(58 30)"><rect x="-14" y="-12" width="26" height="14" rx="4" fill="#3d8bd0" stroke="#4a3560" stroke-width="2.5"/><path d="M-18 2h34" stroke="#4a3560" stroke-width="4" stroke-linecap="round"/></g><circle cx="71" cy="57" r="7" fill="none" stroke="#4a3560" stroke-width="2"/>'
+  };
+  const mouseSVG = p => `<svg viewBox="0 0 100 100"><path d="M18 66q-16 2-12 20" fill="none" stroke="${p.dk}" stroke-width="4" stroke-linecap="round"/><ellipse cx="46" cy="64" rx="30" ry="21" fill="${p.col}" stroke="#4a3560" stroke-width="3.5"/><circle cx="58" cy="40" r="13" fill="#fff" stroke="#4a3560" stroke-width="3"/><circle cx="58" cy="40" r="7" fill="${p.col}"/><circle cx="71" cy="57" r="4" fill="#4a3560"/><circle cx="72.5" cy="55.5" r="1.4" fill="#fff"/><circle cx="79" cy="65" r="5" fill="#ff5d8f"/><path d="M77 69l12 2M77 72l11 5" stroke="#4a3560" stroke-width="1.8" stroke-linecap="round"/><circle cx="34" cy="74" r="3.5" fill="#ff8fab"/>${EXTRA[p.name] || ''}</svg>`;
   const CHEESE = `<svg viewBox="0 0 100 100"><path d="M8 70 60 22l32 24v32H8z" fill="#ffd23f" stroke="#c98a00" stroke-width="4" stroke-linejoin="round"/><path d="M8 70h84" stroke="#c98a00" stroke-width="4"/><circle cx="30" cy="80" r="6" fill="#f2b700"/><circle cx="62" cy="58" r="8" fill="#f2b700"/><circle cx="78" cy="82" r="5" fill="#f2b700"/><circle cx="50" cy="84" r="4" fill="#f2b700"/></svg>`;
   const HOUSE = `<svg viewBox="0 0 100 100"><path d="M18 50v40h64V50L50 22z" fill="#ffe0cc" stroke="#4a3560" stroke-width="4" stroke-linejoin="round"/><path d="M50 12 8 50l6 6 36-32 36 32 6-6z" fill="#ff8fc3" stroke="#4a3560" stroke-width="4" stroke-linejoin="round"/><path d="M38 90V70a12 12 0 0 1 24 0v20z" fill="#4a3560"/></svg>`;
   const STAR_SVG = `<svg viewBox="0 0 100 100"><path d="M50 8l12 26 28 3-21 19 6 28-25-14-25 14 6-28-21-19 28-3z" fill="#ffd23f" stroke="#e8a200" stroke-width="4" stroke-linejoin="round"/></svg>`;
@@ -62,7 +71,8 @@
   new ResizeObserver(layout).observe(board);
   function showTurn() {
     $$('.who', who).forEach((w, k) => w.classList.toggle('on', k === turn));
-    dieBtn.classList.toggle('mine', turn === 0 && !busy);
+    dieBtn.classList.toggle('mine', !busy && !done[turn]);
+    dieBtn.style.setProperty('--dc', PLAYERS[turn].dk);
   }
   const wait = ms => new Promise(r => setTimeout(r, ms));
   async function roll(p) {
@@ -89,36 +99,48 @@
   }
   function next() {
     busy = false; showTurn();
-    if (turn === 1) { setTimeout(() => { if (currentScreen === 'maus' && turn === 1 && !busy) roll(1); }, 900); }
-    else { say('Lotta, du bist dran! Tipp auf den Würfel.'); }
+    say(PLAYERS[turn].name + ', du bist dran! Tipp auf den Würfel.');
   }
   function arrive(p) {
     done[p] = true;
     Confetti.burst(innerWidth / 2, innerHeight * .4); sfx.win();
-    if (p === 0) {
-      say(done[1] ? 'Geschafft! Lotta ist auch beim Käse! ' + lobText() : 'Juhu! Lotta ist zuerst beim Käse! ' + lobText());
+    const other = 1 - p, nm = PLAYERS[p].name, on = PLAYERS[other].name;
+    if (done[other]) {
+      say('Geschafft! Jetzt sind alle beim Käse! ' + lobText());
       busy = true; showTurn();
       setTimeout(() => say('Tipp auf das neue Blatt für ein neues Rennen.', { queue: true }), 2500);
     } else {
-      say('Mimi ist beim Käse! Lotta, lauf weiter!');
-      turn = 0; setTimeout(next, 2600);
+      say((p === 0 ? 'Juhu! Lotta ist zuerst beim Käse! ' + lobText() : nm + ' ist beim Käse!') + ' ' + on + ', lauf weiter!');
+      turn = other; busy = true; showTurn(); setTimeout(next, 3200);
     }
   }
   dieBtn.addEventListener('click', () => {
-    if (busy) return;
-    if (turn !== 0) { say('Mimi ist dran.'); return; }
-    if (done[0]) return;
-    roll(0);
+    if (busy || done[turn]) return;
+    roll(turn);
   });
+  // Wer spielt mit? Mama oder Papa lenkt die zweite Maus.
+  const pickBox = document.createElement('div'); pickBox.className = 'r-pick';
+  pickBox.innerHTML = '<div class="r-pick-in"><div class="r-pick-q">Wer spielt mit?</div><div class="r-pick-row">' +
+    Object.values(PARTNERS).map(p => `<button class="r-pick-b" data-p="${p.name}" style="--pc:${p.col};--pd:${p.dk}"><span>${mouseSVG(p)}</span><b>${p.name}</b></button>`).join('') + '</div></div>';
+  $('#s-maus').appendChild(pickBox);
+  $$('.r-pick-b', pickBox).forEach(b => b.addEventListener('click', () => {
+    PLAYERS[1] = PARTNERS[b.dataset.p]; store.set('mausPartner', b.dataset.p);
+    pickBox.classList.remove('show'); sfx.magic(); newGame();
+    say('Lotta und ' + b.dataset.p + '! Lotta fängt an. Tipp auf den Würfel.');
+  }));
+  function askPartner() { token++; busy = false; pickBox.classList.add('show'); setTimeout(() => say('Wer spielt mit? Mama oder Papa?'), 300); }
   function newGame() { token++; pos = [0, 0]; turn = 0; busy = false; done = [false, false]; dieBtn.innerHTML = dieSVG(rand(1, 6)); build(); showTurn(); }
   $('#r-new').addEventListener('click', () => {
-    if (pos[0] === 0 && pos[1] === 0) { sfx.soft(); return; }
-    if (done[0]) { newGame(); sfx.magic(); say('Neues Rennen!'); return; }
-    askNew('Neues Rennen starten?', () => { newGame(); say('Neues Rennen! Tipp auf den Würfel.'); });
+    if ((pos[0] === 0 && pos[1] === 0) || (done[0] && done[1])) { askPartner(); return; }
+    askNew('Neues Rennen starten?', () => askPartner());
   });
   newGame();
   registerScreen('maus', {
-    enter() { layout(); if (turn === 1 && !busy) { next(); return; } setTimeout(() => { if (!busy && turn === 0 && !done[0]) say('Mäuserennen! Würfle und hilf Lotta zum Käse!'); }, 400); },
+    enter() {
+      layout();
+      if (pos[0] === 0 && pos[1] === 0) { askPartner(); return; }
+      setTimeout(() => { if (!busy && !done[turn]) say(PLAYERS[turn].name + ', du bist dran! Tipp auf den Würfel.'); }, 400);
+    },
     leave() { if (busy) { token++; busy = false; } }
   });
 })();

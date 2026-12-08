@@ -43,7 +43,7 @@
     el.addEventListener('pointermove', e => {
       if (e.pointerId !== pid) return;
       const dx = e.clientX - sx, dy = e.clientY - sy;
-      if (Math.hypot(dx, dy) > 8) moved = true;
+      if (Math.hypot(dx, dy) > 16) moved = true;
       el.style.transform = `translate(${dx}px,${dy}px) scale(1.12) rotate(${clamp(dx / 30, -8, 8)}deg)`;
       const t = find(e.clientX, e.clientY);
       if (t !== hot) { if (hot) hot.classList.remove('hot'); hot = t; if (hot) hot.classList.add('hot'); }
