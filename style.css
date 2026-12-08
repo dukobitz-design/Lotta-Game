@@ -419,3 +419,14 @@ svg { display: block; }
 .c-block b { font-size: 40px; font-weight: 900; line-height: 1; } .c-block span { font-size: 20px; font-weight: 800; }
 .c-stars { font-size: clamp(24px, 4vmin, 36px); font-weight: 900; color: #6a4bb0; }
 .c-btns { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
+
+/* ===== Runde 5: Boote und Hubschrauber ===== */
+.t-boot { --a: #b3ecff; --b: #2bb3e0; --d: #16799c; }
+.t-heli { --a: #ffd6e8; --b: #ff7eb3; --d: #c8457e; }
+.tiles { grid-template-columns: repeat(7, minmax(0, 1fr)); width: min(97vw, 1300px); }
+@media (orientation: portrait) { .tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); width: min(97vw, 960px); } }
+.tile-label { font-size: clamp(14px, 2.1vmin, 26px); }
+#s-boot { background: linear-gradient(#d4f3ff, #fff); }
+#s-heli { background: linear-gradient(#ffe6f1, #fff); }
+.g-wrap.hafen { background: linear-gradient(#e0f6ff 0 62%, #4cc9f0 62% 66%, #3db7e6 66%); }
+.b-horn { width: clamp(110px, 15vmin, 150px); }

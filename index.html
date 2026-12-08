@@ -36,6 +36,8 @@
     <button class="tile t-friseur" data-go="friseur" data-say="Friseursalon"><div class="tile-art" data-art="friseur"></div><div class="tile-label">Friseur</div></button>
     <button class="tile t-flug" data-go="flug" data-say="Fliegen"><div class="tile-art" data-art="flug"></div><div class="tile-label">Fliegen</div></button>
     <button class="tile t-auto" data-go="auto" data-say="Autorennen"><div class="tile-art" data-art="auto"></div><div class="tile-label">Autorennen</div></button>
+    <button class="tile t-boot" data-go="boot" data-say="Boote"><div class="tile-art" data-art="boot"></div><div class="tile-label">Boote</div></button>
+    <button class="tile t-heli" data-go="heli" data-say="Hubschrauber"><div class="tile-art" data-art="heli"></div><div class="tile-label">Hubschrauber</div></button>
   </div>
 </section>
 
@@ -173,6 +175,26 @@
   <div class="v-stage" id="au-stage"></div>
 </section>
 
+<!-- BOOTE -->
+<section class="screen" id="s-boot">
+  <header class="topbar">
+    <button class="btn home" data-go="home" data-icon="home" data-say="Nach Hause" aria-label="Nach Hause"></button>
+    <div class="spacer"></div>
+    <button class="btn" id="bo-garage" data-icon="newpage" data-say="Anderes Boot" aria-label="Anderes Boot"></button>
+  </header>
+  <div class="v-stage" id="bo-stage"></div>
+</section>
+
+<!-- HUBSCHRAUBER -->
+<section class="screen" id="s-heli">
+  <header class="topbar">
+    <button class="btn home" data-go="home" data-icon="home" data-say="Nach Hause" aria-label="Nach Hause"></button>
+    <div class="spacer"></div>
+    <button class="btn" id="he-garage" data-icon="newpage" data-say="Anderer Hubschrauber" aria-label="Anderer Hubschrauber"></button>
+  </header>
+  <div class="v-stage" id="he-stage"></div>
+</section>
+
 <!-- FRISEUR -->
 <section class="screen" id="s-friseur">
   <header class="topbar">
@@ -201,6 +223,9 @@
 <script src="js/garage.js"></script>
 <script src="js/flug.js"></script>
 <script src="js/auto.js"></script>
+<script src="js/vehicles2.js"></script>
+<script src="js/boot.js"></script>
+<script src="js/heli.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
