@@ -25,6 +25,7 @@
     return `<svg viewBox="0 0 160 110"><rect width="160" height="80" fill="${sp.sky[0]}"/><circle cx="134" cy="18" r="10" fill="#ffd23f"/>${hills}<rect y="80" width="160" height="30" fill="${sp.sea}"/><path d="M0 84q10-4 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/></svg>`;
   };
 
+  const sayK = t => say(String(t).replace(/Kitesurfen/g, 'Keitsörfen').replace(/Kiteloop/g, 'Keitluup').replace(/kiten/g, 'keiten').replace(/Kite/g, 'Keit'));
   let wind = null, kiteSize = 0, kiteCol = KCOLORS[0], phase = 'setup', raf = 0, last = 0, tries = 0;
   const S = makeStageCanvas(stage); const { ctx } = S; S.cv.style.display = 'none';
 
@@ -49,9 +50,9 @@
       <div class="k-spots">${SPOTS.map(sp => `<button class="k-spot" data-id="${sp.id}">${spotSVG(sp)}<b><span>${sp.flag}</span> ${sp.name}</b><small>${sp.land}</small></button>`).join('')}</div>`;
     $$('.k-spot', setup).forEach(b => b.addEventListener('click', () => {
       spot = SPOTS.find(x => x.id === b.dataset.id); store.set('kiteSpot', spot.id); b.classList.add('ok'); sfx.pop();
-      say(spot.say); setTimeout(showSetup, 1400);
+      sayK(spot.say); setTimeout(showSetup, 1400);
     }));
-    say('Wo möchtest du heute kiten? In Panama, in Mexiko oder in Italien?');
+    sayK('Wo möchtest du heute kiten? In Panama, in Mexiko oder in Italien?');
   }
   function showSetup() {
     phase = 'setup'; stopLoop(); S.cv.style.display = 'none'; setup.style.display = ''; endBox.classList.remove('show'); jumpBtn.classList.remove('show');
@@ -60,17 +61,17 @@
       <div class="k-q">Wie stark weht der Wind? Welcher Kite passt?</div>
       <div class="k-sizes">${SIZES.map(s => `<button class="k-size" data-s="${s}"><span style="--ks:${.5 + SIZES.indexOf(s) * .17}">${kiteSVG(kiteCol)}</span><b>${s} m</b></button>`).join('')}</div>`;
     $$('.k-size', setup).forEach(b => b.addEventListener('click', () => chooseSize(+b.dataset.s, b)));
-    say('Schau mal, wie der Wind weht in ' + spot.name + '! Heute ist ' + wind.name + '. Welchen Kite nimmst du? Bei viel Wind nimmt man einen kleinen Kite, bei wenig Wind einen großen.');
+    sayK('Schau mal, wie der Wind weht in ' + spot.name + '! Heute ist ' + wind.name + '. Welchen Kite nimmst du? Bei viel Wind nimmt man einen kleinen Kite, bei wenig Wind einen großen.');
   }
   function chooseSize(s, b) {
     if (s === wind.size) {
       kiteSize = s; sfx.win(); b.classList.add('ok');
-      say(s + ' Meter, genau richtig! Jetzt such dir eine Farbe aus.');
+      sayK(s + ' Meter, genau richtig! Jetzt such dir eine Farbe aus.');
       setTimeout(showColors, 900);
       return;
     }
     tries++; sfx.soft(); b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope');
-    say(s > wind.size ? 'Huiii, der ist zu groß! Der zieht dich weg. Nimm einen kleineren Kite.' : 'Hmm, der ist zu klein. Bei so wenig Wind fliegt er nicht. Nimm einen größeren Kite.');
+    sayK(s > wind.size ? 'Huiii, der ist zu groß! Der zieht dich weg. Nimm einen kleineren Kite.' : 'Hmm, der ist zu klein. Bei so wenig Wind fliegt er nicht. Nimm einen größeren Kite.');
     if (tries >= 2) $$('.k-size', setup).forEach(x => x.classList.toggle('glow', +x.dataset.s === wind.size));
   }
   function showColors() {
@@ -93,21 +94,51 @@
   $('#ki-again').addEventListener('click', () => { sfx.pop(); showSpots(); });
 
   /* ---------- Fahren ---------- */
+  let tgt = 1, jumpDur = 1.15, jumpPow = 1, loopT = 0, jumpHints = 0, hist = [], turn = 0, lastAng = null, loopStart = 0;
   let lane, ly, d, speed, items, parts, saved, hint, jumpT, bumpT, nextSpawn, followers, sayT, beach;
   const laneY = i => { const top = S.H * .55, bot = S.H * .92; return top + (bot - top) * (i + .5) / 3; };
   const kw = () => Math.min(S.W * .13, 140);   // Größe der Kiterin
   function startRide() {
-    setup.style.display = 'none'; S.cv.style.display = 'block'; S.resize(); jumpBtn.classList.add('show');
-    phase = 'ride'; lane = 1; ly = 1; d = 0; speed = wind.speed; items = []; parts = []; saved = 0; hint = 0; jumpT = 0; bumpT = 0; nextSpawn = 400; followers = []; sayT = 0; beach = null;
-    say('Los geht\'s! Tipp aufs Wasser, dann fährst du dorthin. Mit dem blauen Knopf springst du über ' + (spot.jump === 'net' ? 'die Fischernetze' : 'die Haie') + '. Rette die Delfinbabys!');
+    setup.style.display = 'none'; S.cv.style.display = 'block'; S.resize(); 
+    phase = 'ride'; lane = 1; ly = 1; tgt = 1; loopT = 0; jumpHints = 0; d = 0; speed = wind.speed; items = []; parts = []; saved = 0; hint = 0; jumpT = 0; bumpT = 0; nextSpawn = 400; followers = []; sayT = 0; beach = null;
+    sayK('Los geht\'s! Leg den Finger aufs Wasser und zieh ihn hoch und runter, dann fährst du mit. Wisch ganz schnell nach oben, dann springst du über ' + (spot.jump === 'net' ? 'die Fischernetze' : 'die Haie') + '. Je schneller du wischst, desto höher. Rette die Delfinbabys!');
     last = 0; startLoop();
   }
   let down = false;
   function laneAt(y) { let best = 0, bd = 1e9; for (let i = 0; i < 3; i++) { const dd = Math.abs(laneY(i) - y); if (dd < bd) { bd = dd; best = i; } } return best; }
-  S.cv.addEventListener('pointerdown', e => { if (phase !== 'ride') return; down = true; const p = S.pt(e); if (p.y > S.H * .45) { const l = laneAt(p.y); if (l !== lane) { lane = l; sfx.click(); } } });
-  S.cv.addEventListener('pointermove', e => { if (!down || phase !== 'ride') return; const p = S.pt(e); if (p.y > S.H * .45) lane = laneAt(p.y); });
+  // stufenlose Spur aus der Fingerhöhe
+  const laneF = y => { const top = S.H * .55, bot = S.H * .92; return clamp((y - top) / (bot - top) * 3 - .5, 0, 2); };
+  S.cv.addEventListener('pointerdown', e => {
+    if (phase !== 'ride') return; down = true; S.cv.setPointerCapture?.(e.pointerId);
+    const p = S.pt(e), now = performance.now(); hist = [{ x: p.x, y: p.y, t: now, g: tgt }]; turn = 0; lastAng = null; loopStart = now;
+    if (p.y > S.H * .5) tgt = laneF(p.y);
+  });
+  S.cv.addEventListener('pointermove', e => {
+    if (!down || phase !== 'ride') return;
+    const p = S.pt(e), now = performance.now(), prev = hist[hist.length - 1];
+    hist.push({ x: p.x, y: p.y, t: now, g: tgt }); while (hist.length > 2 && now - hist[0].t > 160) hist.shift();
+    // schnell nach oben gewischt? Dann springen (je schneller, desto höher)
+    const h0 = hist[0], dy = p.y - h0.y, dtm = Math.max(1, now - h0.t), v = -dy / dtm;
+    if (dy < -55 && v > .75 && jumpT <= 0) { tgt = h0.g; doJump(clamp(.5 + (v - .75) * .55, .5, 1.3)); hist = [{ x: p.x, y: p.y, t: now, g: tgt }]; return; }
+    // Kreis malen = Kiteloop
+    const mx = p.x - prev.x, my = p.y - prev.y;
+    if (mx * mx + my * my > 36) {
+      const a = Math.atan2(my, mx);
+      if (lastAng !== null) { let da = a - lastAng; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI; turn += da; }
+      lastAng = a;
+      if (now - loopStart > 1800) { turn = 0; loopStart = now; }
+      if (Math.abs(turn) > 5.6 && jumpT <= 0) { turn = 0; doJump(1.35, true); return; }
+    }
+    if (p.y > S.H * .5) tgt = laneF(p.y);
+  });
   ['pointerup', 'pointercancel'].forEach(ev => S.cv.addEventListener(ev, () => { down = false; }));
-  function doJump() { if (phase !== 'ride' || jumpT > 0) return; jumpT = 1.15; tone([392, 523, 659], { dur: .12, type: 'triangle', gap: .06 }); }
+  function doJump(pow = 1, loop = false) {
+    if (phase !== 'ride' || jumpT > 0) return;
+    jumpPow = pow; jumpDur = loop ? 1.7 : .8 + pow * .4; jumpT = jumpDur; loopT = loop ? jumpDur : 0;
+    tone(loop ? [523, 659, 784, 1047, 1319] : [392, 523, 659], { dur: .12, type: 'triangle', gap: .06 });
+    if (loop) { sayK('Kiteloop! Wahnsinn!'); burst(S.W * .26, laneY(ly) - 60, 30, ['#ffd23f', '#ff8fc3', '#4cc9f0', '#fff']); }
+    else if (pow > 1.1) sayK(pick(['Hui, ganz hoch!', 'Riesensprung!']));
+  }
 
   // Hindernisse: hop = springt hoch (im Sprung kommst du drüber), jump = musst drüberspringen
   const OBS = {
@@ -229,7 +260,8 @@
     if (phase === 'ride' || phase === 'beach') d += speed * dt;
     if (phase === 'beach') speed = Math.max(0, speed - 70 * dt);
     jumpT = Math.max(0, jumpT - dt); bumpT = Math.max(0, bumpT - dt);
-    ly += (lane - ly) * Math.min(1, dt * 6);
+    if (phase === 'ride') lane = Math.round(tgt);
+    ly += ((phase === 'ride' ? tgt : lane) - ly) * Math.min(1, dt * 7);
     // Himmel und Sonne
     const g = ctx.createLinearGradient(0, 0, 0, H * .5); g.addColorStop(0, spot.sky[0]); g.addColorStop(1, spot.sky[1]); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H * .55);
     ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(W * .88, H * .12, Math.min(46, H * .065), 0, 7); ctx.fill();
@@ -251,7 +283,7 @@
     if (phase === 'beach') { const j = Math.abs(Math.sin(hint * 2.4)); emoji('🐬', W * .62, laneY(0) - 20 - j * 90, 90, true); }
     // Spawnen
     if (phase === 'ride' && d > nextSpawn) { nextSpawn = d + 300 + Math.random() * 220 - wind.k * 20; spawn(); }
-    const y0 = laneY(ly), jumpH = jumpT > 0 ? Math.sin((1 - jumpT / 1.15) * Math.PI) * H * .22 : 0;
+    const y0 = laneY(ly), jumpH = jumpT > 0 ? Math.sin((1 - jumpT / jumpDur) * Math.PI) * H * .2 * jumpPow : 0;
     const ky = y0 - 10 * sc - jumpH;
     // Zusammenstöße
     if (phase === 'ride') {
@@ -262,25 +294,26 @@
           if (it.k === spot.jump && !it.passed && x < kx - k * .4 && Math.abs(ly - it.lane) < .45) { it.passed = true; }
           continue;
         }
-        const air = jumpH > 40;
+        const air = jumpH > (OBS[it.k] && OBS[it.k].jump ? H * .1 : H * .06);
         if (it.k === 'baby') {
           it.hit = true; saved++; followers.push({ t: 0 }); sfx.win(); burst(x, laneY(it.lane), 18, ['#ffd23f', '#ff8fc3', '#fff']);
-          if (saved < GOAL) say('Delfinbaby gerettet! ' + cap(ZAHLWORT[saved]) + '!');
-          else { say('Fünf Delfinbabys gerettet! Wir bringen sie zu ihrer Mama!'); phase = 'beach'; beach = { x: d + W * .9 }; jumpBtn.classList.remove('show'); }
+          if (saved < GOAL) sayK('Delfinbaby gerettet! ' + cap(ZAHLWORT[saved]) + '!');
+          else { sayK('Fünf Delfinbabys gerettet! Wir bringen sie zu ihrer Mama!'); phase = 'beach'; beach = { x: d + W * .9 }; jumpBtn.classList.remove('show'); }
         } else if (OBS[it.k].jump && air) {
-          it.hit = true; it.over = true; sfx.magic(); burst(x, laneY(it.lane) - 40, 12, ['#fff', '#bfe9ff']); say(pick(OBS[it.k].over));
+          if (it.hinted) jumpHints++;
+          it.hit = true; it.over = true; sfx.magic(); burst(x, laneY(it.lane) - 40, 12, ['#fff', '#bfe9ff']); sayK(pick(OBS[it.k].over));
         } else if (OBS[it.k].hop && air) {
           it.hit = true; it.over = true; sfx.magic();
         } else if (!air && bumpT <= 0) {
           it.hit = true; bumpT = 1.4; sfx.poof(); burst(kx, y0, 20, ['#4cc9f0', '#bfe9ff', '#fff']);
-          say(OBS[it.k].msg);
+          sayK(OBS[it.k].jump ? (spot.jump === 'net' ? 'Ein Fischernetz! Wisch ganz schnell nach oben, dann springst du drüber!' : 'Ein Hai! Wisch ganz schnell nach oben, dann springst du drüber!') : OBS[it.k].msg);
         }
       }
       items = items.filter(it => it.x - d > -150 && !(it.hit && !it.over));
     }
     if (phase === 'beach' && speed < 5 && !beach.done) {
       beach.done = true; sfx.win(); Confetti.burst(innerWidth / 2, innerHeight * .35);
-      say('Die Delfinbabys sind bei ihrer Mama! Danke, Lotta! ' + lobText());
+      sayK('Die Delfinbabys sind bei ihrer Mama! Danke, Lotta! ' + lobText());
       setTimeout(() => { if (phase === 'beach') endBox.classList.add('show'); }, 2200);
     }
     // Dinge im Wasser und die Kiterin, Spur für Spur von hinten nach vorne
@@ -306,12 +339,14 @@
         // gerettete Babys schwimmen hinterher
         followers.forEach((f, i) => { f.t += dt; const j = Math.abs(Math.sin(hint * 3 + i)); emoji('🐬', kx - k * .7 - i * 38, y0 - 4 - j * 20, 30, true); });
         // Kite und Leinen
-        const kiteX = kx + k * .55 + Math.sin(hint * 1.3) * 18, kiteY = Math.max(H * .1, ky - H * .3 + Math.cos(hint * 1.1) * 12), ks = sc * (.7 + SIZES.indexOf(kiteSize) * .12);
+        const la = loopT > 0 && jumpT > 0 ? (1 - jumpT / jumpDur) * Math.PI * 2 : 0, kiteX = kx + k * .55 * Math.cos(la) + Math.sin(hint * 1.3) * 18 + (la ? -k * .55 + k * .55 : 0), kiteY = Math.max(H * .1, ky - H * .3 + Math.cos(hint * 1.1) * 12 + Math.sin(la) * H * .12), ks = sc * (.7 + SIZES.indexOf(kiteSize) * .12);
         ctx.strokeStyle = 'rgba(74,53,96,.7)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(kx - 30 * sc, ky - 40 * sc); ctx.lineTo(kiteX - 50 * ks, kiteY + 20 * ks); ctx.moveTo(kx - 30 * sc, ky - 40 * sc); ctx.lineTo(kiteX + 50 * ks, kiteY + 20 * ks); ctx.stroke();
         drawKite(kiteX, kiteY, ks);
         if (jumpT <= 0 && speed > 20) { ctx.fillStyle = 'rgba(255,255,255,.9)'; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(kx - 40 * sc - i * 14, y0 + 26 * sc + Math.sin(hint * 9 + i) * 3, 7 - i, 0, 7); ctx.fill(); } }
-        drawKiter(kx, ky, sc, bumpT > 0 ? Math.sin(bumpT * 20) * .15 : (jumpT > 0 ? -.15 : 0));
-        if (phase === 'ride' && hint < 7 && !down) emoji('👆', kx, laneY(lane === 2 ? 0 : 2) + Math.sin(hint * 6) * 10, 44);
+        drawKiter(kx, ky, sc, bumpT > 0 ? Math.sin(bumpT * 20) * .15 : loopT > 0 && jumpT > 0 ? -(1 - jumpT / jumpDur) * Math.PI * 2 : (jumpT > 0 ? -.15 : 0));
+        if (phase === 'ride' && hint < 7 && !down) { const f = (hint * .6) % 1; emoji('👆', kx + k * 1.4, laneY(0) + (laneY(2) - laneY(0)) * (f < .5 ? f * 2 : 2 - f * 2), 48); }
+        const jt = phase === 'ride' && jumpT <= 0 && jumpHints < 4 && items.find(it => it.k === spot.jump && !it.hit && Math.abs(it.lane - ly) < .5 && it.x - d - kx > 60 && it.x - d - kx < 360);
+        if (jt) { const f = (hint * 1.6) % 1; ctx.globalAlpha = 1 - f * .6; emoji('👆', kx + k * 1.1, y0 + 30 - f * 120, 52); emoji('⬆️', kx + k * 1.1, y0 - 120, 40); ctx.globalAlpha = 1; jt.hinted = true; }
       }
     }
     // Zähler: gerettete Delfinbabys
@@ -326,7 +361,7 @@
     for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; ctx.globalAlpha = Math.min(1, p.l * 2); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, 7); ctx.fill(); }
     ctx.globalAlpha = 1;
   }
-  stage._k = () => ({ items, d, lane, W: S.W, phase });   // für automatische Tests
+  stage._k = () => ({ items, d, lane, W: S.W, H: S.H, phase, jumpT });   // für automatische Tests
   function startLoop() { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
   function stopLoop() { cancelAnimationFrame(raf); raf = 0; }
 
