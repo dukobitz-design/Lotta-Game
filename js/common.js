@@ -271,7 +271,7 @@ function startSvgDrag(svg, g, e, o = {}) {
 const svgEl = (tag, attrs = {}, html = '') => { const el = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) el.setAttribute(k, attrs[k]); if (html) el.innerHTML = html; return el; };
 
 /* ---------- kleine Melodien (traditionelle, gemeinfreie Lieder) ---------- */
-const NOTE = { C4: 261.6, D4: 293.7, E4: 329.6, F4: 349.2, 'F#4': 370, G4: 392, A4: 440, B4: 493.9, C5: 523.3, D5: 587.3, E5: 659.3, F5: 698.5, G5: 784 };
+const NOTE = { C4: 261.6, D4: 293.7, E4: 329.6, F4: 349.2, 'F#4': 370, G4: 392, A4: 440, B4: 493.9, C5: 523.3, D5: 587.3, E5: 659.3, F5: 698.5, G5: 784, A5: 880, B5: 987.8, C6: 1046.5 };
 let melodyStop = null;
 function playMelody(seq, { bpm = 100, type = 'triangle', vol = .12 } = {}) {
   stopMelody(); if (!soundOn) return;
