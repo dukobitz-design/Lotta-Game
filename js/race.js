@@ -28,6 +28,7 @@
       if (i === 0) f.innerHTML = HOUSE, f.classList.add('start');
       else if (i === N - 1) f.innerHTML = CHEESE, f.classList.add('goal');
       else if (STAR.includes(i)) f.innerHTML = STAR_SVG, f.classList.add('star');
+      else f.innerHTML = `<svg class="deko" viewBox="0 0 100 100">${fig(['blossom', 'strawberry', 'ladybug', 'shell', 'carrot', 'flower', 'apple', 'candy'][i % 8], 0, 0, 100, 100)}</svg>`;
       board.appendChild(f); fields.push(f);
     }
     PLAYERS.forEach((p, k) => { const m = document.createElement('div'); m.className = 'mouse m' + k; m.innerHTML = mouseSVG(p); board.appendChild(m); mice.push(m); });
@@ -59,7 +60,7 @@
       const [c, rr] = cellXY(pos[k]);
       const same = pos[0] === pos[1];
       const sz = cs * (same ? .62 : .8);
-      const x = ox + c * cs + (cs - sz) / 2 + (same ? (k ? cs * .2 : -cs * .2) : 0), y = oy + rr * cs + (cs - sz) / 2 - cs * .05;
+      const goal = pos[k] === N - 1, x = ox + c * cs + (cs - sz) / 2 + (goal ? (k ? .36 : -.36) * cs : same ? (k ? cs * .27 : -cs * .27) : 0), y = oy + rr * cs + (cs - sz) / 2 - cs * .05 + (goal ? cs * .2 : same ? (k ? -cs * .1 : cs * .12) : 0);
       if (instant) m.style.transition = 'none'; else m.style.transition = '';
       m.style.width = m.style.height = sz + 'px';
       m.style.transform = `translate(${x}px,${y}px)` + (cellXY(pos[k])[1] % 2 ? ' scaleX(-1)' : '');

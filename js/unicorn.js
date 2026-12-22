@@ -194,8 +194,8 @@
       <g transform="translate(150 150) scale(.42)" class="un-runi">${UNI}</g>
     </svg>
     <div class="un-tools">
-      <div class="un-pots">${['Rot', 'Gelb', 'Blau'].map(n => `<button class="un-pot" data-n="${n}" style="--c:${col(n)}"><i></i><b>${n}</b></button>`).join('')}</div>
-      <div class="un-bowl"><i></i><b>Mischen</b></div>
+      <div class="un-pots">${['Rot', 'Gelb', 'Blau'].map(n => `<button class="un-pot" data-n="${n}" style="--c:${col(n)}"><i><img src="img/pot-${n.toLowerCase()}.webp" alt=""></i><b>${n}</b></button>`).join('')}</div>
+      <div class="un-bowl"><img src="img/bowl.webp" alt=""><i></i><b>Mischen</b></div>
       <div class="un-brush"><i></i><span>🖌️</span></div>
     </div>
     <div class="un-sleigh"><img src="img/santa-sleigh.webp" alt=""></div>`;
@@ -274,15 +274,21 @@
     paintBox.classList.add('done'); bowl.classList.remove('show'); Confetti.burst(innerWidth / 2, innerHeight * .35);
     santa('Ho ho ho! Der Regenbogen ist fertig! Jetzt fliegen das Einhorn und ich mit dem Schlitten darüber. Danke, Lotta!');
     playMelody([['G4', 1], ['E5', 1], ['D5', 1], ['C5', 1], ['G4', 3], ['G4', .5], ['G4', .5], ['G4', 1], ['E5', 1], ['D5', 1], ['C5', 1], ['A4', 4]], { bpm: 170 });
-    // Schlitten fliegt über den Regenbogen
-    const r = rbSvg.getBoundingClientRect(), host = paintBox.getBoundingClientRect(); let t0 = null;
-    sleigh.classList.add('fly');
+    // Schlitten fliegt über den Regenbogen und landet dann groß in der Mitte
+    let t0 = null; sleigh.classList.add('fly'); let trail = 0;
     const step = ts => {
-      if (mode !== 'paint') return; if (t0 === null) t0 = ts; const f = Math.min(1, (ts - t0) / 4200), a = Math.PI + f * Math.PI, rr = R0 + 30;
-      const x = r.left - host.left + (CX + Math.cos(a) * rr) / 400 * r.width, y = r.top - host.top + (CY + Math.sin(a) * rr) / 236 * r.height;
-      sleigh.style.transform = `translate(${x}px, ${y}px) translate(-50%, -70%) rotate(${(a - 1.5 * Math.PI) * 57}deg)`;
-      if (f < 1) requestAnimationFrame(step); else later(() => { if (mode === 'paint') showEnd('Nochmal malen', startPaint); }, 700);
+      if (mode !== 'paint') return; if (t0 === null) t0 = ts;
+      const r = rbSvg.getBoundingClientRect(), host = paintBox.getBoundingClientRect(), sw = sleigh.offsetWidth, sh = sleigh.offsetHeight;
+      const f = Math.min(1, (ts - t0) / 4200), g = clamp((ts - t0 - 4200) / 1300, 0, 1), e = g * g * (3 - 2 * g), a = Math.PI * .96 + f * Math.PI * 1.02, rr = R0 + 20;
+      const ax = clamp(r.left - host.left + (CX + Math.cos(a) * rr) / 400 * r.width, sw * .5, host.width - sw * .5), ay = Math.max(sh * .62, r.top - host.top + (CY + Math.sin(a) * rr) / 236 * r.height - sh * .2);
+      const bx = r.left - host.left + r.width / 2, by = host.width > host.height ? host.height * .47 : r.top - host.top + r.height * .62, x = ax + (bx - ax) * e, y = ay + (by - ay) * e - Math.sin(e * Math.PI) * 40;
+      const rot = clamp((a - 1.5 * Math.PI) * 26, -26, 26) * (1 - e) + (g >= 1 ? Math.sin(ts / 500) * 2 : 0);
+      sleigh.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) rotate(${rot}deg) scale(${1 + e * .5})`;
+      if (f < 1 && ts - trail > 90) { trail = ts; Confetti.spark(host.left + x - sw * .4, host.top + y + sh * .3, 3); }
+      if (g >= 1 && !endShown) { endShown = true; sfx.snap(); later(() => { if (mode === 'paint') showEnd('Nochmal malen', startPaint); }, 500); }
+      if (paintBox.style.display !== 'none' && currentScreen === 'uni' && sleigh.classList.contains('fly')) requestAnimationFrame(step);
     };
+    let endShown = false;
     requestAnimationFrame(step);
   }
 
@@ -337,10 +343,11 @@
     const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#fff0f7'); bg.addColorStop(1, '#ffe2f0'); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H); drawScene(ctx, 'wolken', W, H, 900, H);
     ctx.fillStyle = 'rgba(255,255,255,.22)'; for (let i = 0; i < 18; i++) { ctx.beginPath(); ctx.arc((i * 173) % W, (i * 97) % H, 10 + (i % 4) * 6, 0, 7); ctx.fill(); }
     // Einhorn rechts und Glas mit Zuckerl links
-    const uw = Math.min(W * .22, 260), ux = W * .84, uy = H * .9;
+    cd.show = clamp((cd.show || 0) + (cd.phase === 'eaten' ? dt / .8 : -dt * 9), 0, 1); const E = cd.show * cd.show * (3 - 2 * cd.show), mix = (a, b) => a + (b - a) * E;
+    const uw = mix(Math.min(W * .22, 260), Math.min(W * .52, H * .5)), ux = mix(W * .84, W * .62), uy = mix(H * .9, H * .7) - (E > .9 ? Math.abs(Math.sin(T * 5)) * 16 : 0);
     const chew = cd.eatT > 0 ? Math.sin(T * 18) * .05 : 0; if (cd.eatT > 0) cd.eatT -= dt;
     drawUni(ux, uy, uw, chew, true);
-    const jx = W * .1, jy = H * .78;
+    ctx.save(); const jk = mix(1, Math.min(2, W / 420)), jw = mix(W * .1, Math.max(W * .2, 90 * Math.min(2, W / 420))), jh = mix(H * .78, H * .66); ctx.translate(jw, jh); ctx.scale(jk, jk); const jx = 0, jy = 0;
     const rr = (x, y, w, h, r) => { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); };
     ctx.fillStyle = 'rgba(80,60,120,.16)'; ctx.beginPath(); ctx.ellipse(jx, jy + 44, 78, 12, 0, 0, 7); ctx.fill();
     const gl = ctx.createLinearGradient(jx - 72, 0, jx + 72, 0); gl.addColorStop(0, 'rgba(255,255,255,.85)'); gl.addColorStop(.25, 'rgba(214,240,255,.5)'); gl.addColorStop(.8, 'rgba(190,228,250,.55)'); gl.addColorStop(1, 'rgba(255,255,255,.8)');
@@ -348,7 +355,7 @@
     for (let i = 0; i < Math.min(cd.jar, 12); i++) { ctx.save(); ctx.translate(jx - 40 + (i % 3) * 40 + (Math.floor(i / 3) % 2 ? 6 : -4), jy + 14 - Math.floor(i / 3) * 33); ctx.rotate(((i * 47) % 60 - 30) * Math.PI / 180); emoji(['🍭', '🍬'][i % 2], 0, 0, 44); ctx.restore(); }
     ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 5; rr(jx - 72, jy - 116, 144, 160, 34); ctx.stroke(); ctx.lineWidth = 8; ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.beginPath(); ctx.moveTo(jx - 54, jy - 78); ctx.lineTo(jx - 54, jy - 6); ctx.stroke();
     const lid = ctx.createLinearGradient(0, jy - 146, 0, jy - 112); lid.addColorStop(0, '#ffb3d6'); lid.addColorStop(1, '#f0609f'); ctx.fillStyle = lid; rr(jx - 66, jy - 144, 132, 34, 14); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(jx, jy - 162, 25, 0, 7); ctx.fill(); ctx.fillStyle = '#4a3560'; ctx.font = '700 30px Fredoka, ui-rounded, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(cd.jar, jx, jy - 160); ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(jx, jy - 162, 25, 0, 7); ctx.fill(); ctx.fillStyle = '#4a3560'; ctx.font = '700 30px Fredoka, ui-rounded, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(cd.jar, jx, jy - 160); ctx.textBaseline = 'alphabetic'; ctx.restore();
     if (cd.phase === 'wind' || cd.phase === 'done') {
       drawLolli(g.x, g.y, g.R, cd.rings, cd.acc, cd.cur, cd.phase === 'done' ? Math.sin(T * 3) * .06 : 0);
       if (cd.phase === 'wind' && !cd.down && cd.rings.length < 2) { const a = T * 3; emoji('👆', g.x + Math.cos(a) * g.R * .6, g.y + Math.sin(a) * g.R * .6 + 20, 54); }
@@ -357,7 +364,7 @@
       cd.fly += dt / 1.1; const f = Math.min(1, cd.fly), tx = ux + uw * .25, ty = uy - uw * .55;
       drawLolli(g.x + (tx - g.x) * f, g.y + (ty - g.y) * f - Math.sin(f * Math.PI) * H * .15, g.R * (1 - f * .75), cd.rings, 0, 0, f * 3);
       if (f >= 1) {
-        cd.phase = 'eaten'; cd.eatT = 1.4; cd.jar++; store.set('uniCandy', cd.jar); burst(tx, ty, 24, RAINBOW.map(r => r.c));
+        cd.phase = 'eaten'; cd.eatT = 1.4; candyBar.style.display = 'none'; cd.jar++; store.set('uniCandy', cd.jar); burst(tx, ty, 24, RAINBOW.map(r => r.c));
         say(pick(['Mmmh, lecker! Danke!', 'Mmmmh! Das Einhorn liebt Regenbogen-Zuckerl!', 'Schmatz! Das schmeckt nach Regenbogen!']));
         later(() => { if (mode === 'candy') showEnd('Noch ein Zuckerl', startCandy); }, 1800);
       }

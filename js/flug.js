@@ -138,7 +138,7 @@
     if (phase === 'runway') {
       field(W, H);
       // Tower
-      ctx.fillStyle = '#fff'; ctx.fillRect(W * .02, ground - 150, 36, 150); ctx.fillStyle = '#4cc9f0'; ctx.fillRect(W * .02 - 12, ground - 180, 60, 34); ctx.fillStyle = '#ff5d8f'; ctx.fillRect(W * .02 - 16, ground - 190, 68, 12);
+      { const tw = Math.min(150, H * .2); drawSpr(ctx, 'tower', W * .02 + tw * .42, ground + 10, tw); }
       runway(W * .06, W * .92, ground);
       ctx.fillStyle = '#fff'; ctx.fillRect(W * .06 + W * .92 - 30, ground + 4, 8, 26);
       // Hinweis-Pfeil

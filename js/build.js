@@ -2,6 +2,7 @@
 /* ================= Bauen mit Steinen ================= */
 (() => {
   const COLS = 18, ROWS = 11;
+  let TOP = 0;   // zusätzliche Reihen nach oben (Hochformat): y zählt dann ins Minus, der Boden bleibt, wo er ist
   const COLORS = ['#ff5d8f', '#e63946', '#ff8c1a', '#ffd60a', '#6cc551', '#2bb3a3', '#3d8bfd', '#9b5de5', '#c9a0ff', '#ffffff', '#5a4a3a'];
   const TYPES = {
     b1: { w: 1, h: 1 }, b2: { w: 2, h: 1 }, b3: { w: 3, h: 1 }, b4: { w: 4, h: 1 }, b22: { w: 2, h: 2 },
@@ -51,7 +52,7 @@
   function render(b) {
     if (!b.el) { b.el = document.createElement('div'); b.el.className = 'brick'; bindBrick(b); stage.appendChild(b.el); }
     const d = dims(b);
-    b.el.style.left = b.x * U + 'px'; b.el.style.top = b.y * U + 'px';
+    b.el.style.left = b.x * U + 'px'; b.el.style.top = (b.y + TOP) * U + 'px';
     b.el.style.width = d.w * U + 'px'; b.el.style.height = d.h * U + 'px';
     const key = b.type + b.c + b.r;
     if (b.el.dataset.k !== key) { b.el.innerHTML = svgFor(b); b.el.dataset.k = key; }
@@ -60,8 +61,10 @@
   function layout() {
     const r = wrap.getBoundingClientRect();
     if (r.width < 10) return;
-    U = Math.max(14, Math.floor(Math.min((r.width - 12) / COLS, (r.height - 12) / ROWS)));
-    stage.style.width = COLS * U + 'px'; stage.style.height = ROWS * U + 'px';
+    const need = ROWS + bricks.reduce((m, b) => Math.max(m, -b.y), 0);
+    U = Math.max(14, Math.floor(Math.min((r.width - 12) / COLS, (r.height - 12) / need)));
+    TOP = Math.max(need, Math.min(22, Math.floor((r.height - 12) / U))) - ROWS;
+    stage.style.width = COLS * U + 'px'; stage.style.height = (ROWS + TOP) * U + 'px';
     stage.style.setProperty('--u', U + 'px');
     bricks.forEach(render); placeCtrl();
   }
@@ -81,8 +84,8 @@
   function placeCtrl() {
     if (!selected) return;
     const d = dims(selected), cw = 132;
-    let left = selected.x * U + d.w * U / 2 - cw / 2, top = selected.y * U - 74;
-    if (top < 4) top = (selected.y + d.h) * U + 8;
+    let left = selected.x * U + d.w * U / 2 - cw / 2, top = (selected.y + TOP) * U - 74;
+    if (top < 4) top = (selected.y + TOP + d.h) * U + 8;
     left = clamp(left, 4, COLS * U - cw - 4);
     ctrl.style.left = left + 'px'; ctrl.style.top = top + 'px';
   }
@@ -100,11 +103,11 @@
   function freeSpot(w, h) {
     const occ = (x, y) => bricks.some(o => { const d = dims(o); return x < o.x + d.w && x + w > o.x && y < o.y + d.h && y + h > o.y; });
     const cx = Math.floor((COLS - w) / 2);
-    for (let y = ROWS - h; y >= 0; y--) for (let k = 0; k <= COLS; k++) {
+    for (let y = ROWS - h; y >= -TOP; y--) for (let k = 0; k <= COLS; k++) {
       const x = cx + (k % 2 ? (k + 1) / 2 : -k / 2);
       if (x >= 0 && x <= COLS - w && !occ(x, y)) return { x, y };
     }
-    return { x: cx, y: 0 };
+    return { x: cx, y: -TOP };
   }
   function overEl(el, ev) { const r = el.getBoundingClientRect(); return ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom; }
   function removeBrick(b) {
@@ -114,7 +117,7 @@
   function rotate(b) {
     b.r = ((b.r || 0) + 1) % 4;
     const d = dims(b);
-    b.x = clamp(b.x, 0, COLS - d.w); b.y = clamp(b.y, 0, ROWS - d.h);
+    b.x = clamp(b.x, 0, COLS - d.w); b.y = clamp(b.y, -TOP, ROWS - d.h);
     render(b); sfx.click();
     b.el.classList.remove('spin'); void b.el.offsetWidth; b.el.classList.add('spin');
     save();
@@ -129,12 +132,12 @@
       const r = stage.getBoundingClientRect(), d = dims(b);
       const px = ev.clientX - r.left - offX, py = ev.clientY - r.top - offY;
       el.style.left = px + 'px'; el.style.top = py + 'px';
-      const gx = clamp(Math.round(px / U), 0, COLS - d.w), gy = clamp(Math.round(py / U), 0, ROWS - d.h);
+      const gx = clamp(Math.round(px / U), 0, COLS - d.w), gy = clamp(Math.round(py / U) - TOP, -TOP, ROWS - d.h);
       const inside = ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom;
       onTrash = overEl(trash, ev);
       trash.classList.toggle('hot', onTrash);
       ghost.style.display = inside && !onTrash ? 'block' : 'none';
-      ghost.style.left = gx * U + 'px'; ghost.style.top = gy * U + 'px'; ghost.style.width = d.w * U + 'px'; ghost.style.height = d.h * U + 'px';
+      ghost.style.left = gx * U + 'px'; ghost.style.top = (gy + TOP) * U + 'px'; ghost.style.width = d.w * U + 'px'; ghost.style.height = d.h * U + 'px';
       return { gx, gy, inside };
     };
     const mv = ev => {

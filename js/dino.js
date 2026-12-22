@@ -77,7 +77,7 @@
     return g;
   }
   function clearScene() {
-    token++; props.innerHTML = ''; front.innerHTML = ''; tray.innerHTML = ''; tray.classList.toggle('flach', mode === 'zaehne');
+    token++; dino.style.visibility = ''; props.innerHTML = ''; front.innerHTML = ''; tray.innerHTML = ''; tray.classList.toggle('flach', mode === 'zaehne');
     part('.d-dirt').innerHTML = ''; night.setAttribute('opacity', 0); zzz.setAttribute('opacity', 0); stopMelody();
     $('.d-inner', dino).classList.remove('dance'); want.innerHTML = '';
   }
@@ -209,13 +209,15 @@
   function sceneSchlafen() {
     setDino(480, 405, 1);
     props.innerHTML = `<image href="img/bed.webp" x="90" y="250" width="800" height="420"/>`;
-    front.innerHTML = `<image href="img/blanket.webp" x="250" y="430" width="500" height="190"/><g class="lamp" style="cursor:pointer"><circle cx="905" cy="400" r="120" fill="#fff6a0" opacity=".3" class="glow"/><image href="img/lamp.webp" x="820" y="320" width="170" height="300"/></g>`;
+    props.insertAdjacentHTML('beforeend', '<image class="nap" href="img/dinobed.webp" x="90" y="233" width="800" height="398" style="display:none"/>'); front.innerHTML = `<image href="img/blanket.webp" x="250" y="430" width="500" height="190"/><g class="lamp" style="cursor:pointer"><circle cx="905" cy="400" r="120" fill="#fff6a0" opacity=".3" class="glow"/><image href="img/lamp.webp" x="820" y="320" width="170" height="300"/></g>`;
     const lamp = $('.lamp', front); let dark = false, night1 = 0, slept = false; const my = token;
     lamp.addEventListener('pointerdown', e => {
       e.preventDefault(); dark = !dark; const run = ++night1;
-      night.setAttribute('opacity', dark ? .72 : 0); zzz.setAttribute('opacity', dark ? 1 : 0); setPos(zzz, 600, 250);
+      night.setAttribute('opacity', dark ? .5 : 0); zzz.setAttribute('opacity', dark ? 1 : 0); setPos(zzz, 430, 190);
       $('.glow', lamp).style.display = dark ? 'none' : '';
       setDino(480, 405, 1, { sleep: dark });
+      // Im Dunkeln liegt der Dino zugedeckt im Bett
+      dino.style.visibility = dark ? 'hidden' : ''; $('.nap', props).style.display = dark ? '' : 'none'; [props.firstElementChild, front.firstElementChild].forEach(e => { e.style.display = dark ? 'none' : ''; });
       if (dark) { sfx.click(); say('Gute Nacht, kleiner Dino.'); later(() => { if (my === token && dark && run === night1) playMelody(WIEGENLIED, { bpm: 80, type: 'sine', vol: .1 }); }, 1500); later(() => { if (my === token && dark && run === night1 && !slept) { slept = true; finish('schlafen', 'Psst, der Dino schläft.'); } }, 9000); }
       else { stopMelody(); sfx.magic(); say('Guten Morgen!'); happy(); }
     });

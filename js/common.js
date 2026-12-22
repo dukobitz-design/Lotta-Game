@@ -166,7 +166,7 @@ if ('speechSynthesis' in window) {
 const AUSSPRACHE = [
   [/Kitesurfen/g, 'Keitsörfen'], [/Kiteloop/g, 'Keitluup'], [/kiten/g, 'keiten'], [/Kite/g, 'Keit'],
   [/Wingfoiler/g, 'Wing-Feuler'], [/Chame/g, 'Tschahme'], [/La Ventana/g, 'La Wentahna'],
-  [/(^|[^a-zäöüß])M+h?(?![a-zäöüß])/gi, '$1Njam'], [/(^|[^a-zäöüß])Hm+(?![a-zäöüß])/gi, '$1Oh'], [/Roo?a+r/gi, 'Roar'],
+  [/(^|[^a-zäöüß])(?:M{2,}h?|Mh)(?![a-zäöüß])/gi, '$1Njam'], [/(^|[^a-zäöüß])Hm+(?![a-zäöüß])/gi, '$1Oh'], [/Roo?a+r/gi, 'Roar'],
   [/([a-zäöü])\1{2,}/gi, '$1']
 ];
 function sprechText(t) {
@@ -291,6 +291,8 @@ const HEART48 = 'M24 42C8 31 3 22 7 14c3.5-6 11.5-6 17 2 5.5-8 13.5-8 17-2 4 8-1
 const ICON = {
   home: C(`<path d="M8 22v20h32V22L24 9z" fill="#ffd23f" ${INK}/><path d="M24 5 3 23l3.2 3.4L24 11.5l17.8 14.9L45 23z" fill="#ff5d8f" ${INK}/><rect x="19" y="29" width="10" height="13" rx="2.5" fill="#9b5de5" ${INK}/><rect x="31" y="26" width="6" height="6" rx="1.5" fill="#bfe9ff" ${INK}/>`),
   undo: C(`<path d="M21 6 5 19l16 13v-8c10 0 16 4 20 14 2-14-5-23-20-24z" fill="#ff9f1c" ${INK}/><path d="M24 18c5 1 8 3 10 6" stroke="#fff" stroke-width="2.5" fill="none" opacity=".7"/>`),
+  // „Anderes Auto“, „anderes Boot“ …: das Ding selbst mit einem Tausch-Pfeil
+  ...Object.fromEntries(Object.entries({ sw_auto: 'car-cabrio', sw_flug: 'plane-prop', sw_boot: 'boat-sail', sw_heli: 'heli-small', sw_kite: 'umbrella', sw_uni: 'rainbow', sw_maus: 'cheese', sw_xmas: 'fir' }).map(([k, n]) => [k, C(`<image href="img/${n}.webp" x="1" y="0" width="46" height="37"/><circle cx="35" cy="35" r="12.5" fill="#6cc551" stroke="#fff" stroke-width="2.5"/><path d="M41 35a6 6 0 1 1-2-4.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M41.6 27v5.4h-5.4z" fill="#fff" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/>`)])),
   newpage: C(`<path d="M10 4h20l8 8v32H10z" fill="#fff" ${INK}/><path d="M30 4v8h8" fill="#e3d1ff" ${INK}/><path d="M24 17l2.8 6.2 6.2 2.8-6.2 2.8L24 35l-2.8-6.2-6.2-2.8 6.2-2.8z" fill="#ffd23f" stroke="#e8a200" stroke-width="1.6"/><circle cx="16" cy="37" r="2.2" fill="#ff5d8f"/><circle cx="33" cy="38" r="1.8" fill="#4cc9f0"/><circle cx="15" cy="14" r="1.6" fill="#2bb3a3"/>`),
   save: C(`<rect x="4" y="14" width="40" height="28" rx="7" fill="#4cc9f0" ${INK}/><path d="M16 14l3-6h10l3 6" fill="#4cc9f0" ${INK}/><circle cx="24" cy="28" r="9" fill="#fff" ${INK}/><circle cx="24" cy="28" r="4.5" fill="#9b5de5"/><circle cx="22" cy="26" r="1.5" fill="#fff"/><circle cx="37" cy="20" r="2.2" fill="#ffd23f"/>`),
   grid: C(`<rect x="4" y="4" width="18" height="18" rx="4" fill="#ffb3cf" ${INK}/><rect x="26" y="4" width="18" height="18" rx="4" fill="#ffe08a" ${INK}/><rect x="4" y="26" width="18" height="18" rx="4" fill="#b8f2e6" ${INK}/><rect x="26" y="26" width="18" height="18" rx="4" fill="#e3d1ff" ${INK}/><path d="M13 18c-5-3-6-6-4-8 1.5-1.5 3.5-.5 4 1 .5-1.5 2.5-2.5 4-1 2 2 1 5-4 8z" fill="#ff5d8f"/><path d="M35 7.5l1.8 3.8 4 .5-3 2.8.8 4-3.6-2-3.6 2 .8-4-3-2.8 4-.5z" fill="#f2b700"/><circle cx="13" cy="35" r="5" fill="#2bb3a3"/><path d="M30 40l5-9 5 9z" fill="#9b5de5"/>`),

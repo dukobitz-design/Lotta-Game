@@ -904,3 +904,45 @@ svg { display: block; }
   .key { box-shadow: 0 6px 0 #dccff0, 0 10px 16px rgba(0,0,0,.08); } .key:active { box-shadow: 0 2px 0 #dccff0; }
   .tile-art { background: linear-gradient(#fff, var(--a)); }
 }
+
+/* ---------- Runde 15: nach der strengen Prüfung ---------- */
+.un-paint.done .un-santa, .un-paint.done .un-tools { opacity: 0; transition: opacity .5s; pointer-events: none; }
+.un-paint.done .un-runi { display: none; }
+.un-sleigh { width: clamp(170px, 30vmin, 320px); will-change: transform; filter: drop-shadow(0 14px 12px rgba(60,30,90,.25)); }
+.c-end { background: #cfeefd url(img/renn.webp) center bottom / cover; }
+.c-podium { filter: drop-shadow(0 14px 10px rgba(40,60,20,.22)); }
+.c-pod.p1 svg:first-child { animation: hop 1.6s 1.2s infinite; }
+.c-stars { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; max-width: 94vw; background: rgba(255,255,255,.92); border-radius: 30px; padding: 6px 22px; }
+.c-stars i { display: inline-block; font-size: clamp(30px, 5.4vmin, 52px); line-height: 1; animation: tileIn .45s backwards cubic-bezier(.3, 1.8, .5, 1); } .c-stars b { margin-left: 8px; }
+@media (orientation: portrait) and (min-width: 600px) { .c-pod { width: 28vw; } .c-win { gap: 3.4vmin; justify-content: flex-end; } .c-win .g-q { font-size: 44px; } .c-block b { font-size: 60px; } .c-medal { font-size: 72px; } }
+.r-path polyline { stroke: #f6dca6; stroke-width: 34; opacity: 1; filter: drop-shadow(0 4px 0 #dcb673); }
+.field { background: linear-gradient(160deg, rgba(255,255,255,.75), rgba(255,255,255,0) 55%), var(--fc); border: 3px solid rgba(255,255,255,.85); box-shadow: inset 0 -8px 0 rgba(70,30,110,.10), 0 7px 0 rgba(90,50,130,.20), 0 12px 14px rgba(50,30,90,.16); }
+.field .deko { width: 50%; height: 50%; opacity: .92; }
+.field.goal { overflow: visible; } .field.goal svg { width: 112%; height: 112%; margin-top: -14%; }
+.mouse::before { content: ''; position: absolute; left: 14%; right: 14%; bottom: 0; height: 18%; border-radius: 50%; background: #ff5d9e; opacity: .55; z-index: -1; } .mouse.m1::before { background: #7a4fd0; }
+.dz-party { width: 60%; bottom: 17%; right: 1%; gap: 0 1.5vw; align-items: flex-end; } .dz-party span { font-size: min(19vmin, 170px); line-height: 1; filter: drop-shadow(0 8px 5px rgba(30,60,10,.25)); }
+@media (orientation: landscape) { .dz-end { align-items: flex-end; padding-right: 17%; } }
+@media (orientation: portrait) { .dz-party { width: 96%; right: 2%; bottom: 13%; } .dz-party span { font-size: 27vw; width: 30%; text-align: center; } .dz-party span .emo { width: 1em; height: 1em; } }
+@media (orientation: landscape) { #un-stage .v-end { flex-direction: row; align-items: flex-end; justify-content: center; flex-wrap: wrap; } }
+/* Auf dem iPad sind alle Tasten oben groß genug für kleine Finger */
+@media (min-width: 740px) and (min-height: 700px) {
+  .topbar .btn, .topbar .d-act { width: 78px; height: 78px; border-radius: 26px; } .topbar .btn .ico, .topbar .d-act .ico { width: 56px; height: 56px; }
+  .x-item, .f-tool, .dz-food { min-width: 80px; min-height: 80px; }
+}
+/* Bauen: gemalte Wiese hinter dem Baubrett, Boden mit Gras und Erde */
+.b-stage { background: radial-gradient(circle, rgba(61,120,220,.20) 2px, transparent 2.5px) 0 0 / var(--u) var(--u),
+  linear-gradient(transparent calc(100% - var(--u)), #8fdc77 calc(100% - var(--u)), #57b04f 100%),
+  linear-gradient(rgba(240,250,255,.62), rgba(240,250,255,.42)), url(img/wiese.webp) center 82% / cover; }
+@media (orientation: portrait) and (min-width: 600px) { .k-spot, .un-card { width: min(70%, 30vh); } }
+@media (orientation: landscape) and (min-height: 700px) { .x-item { min-width: 72px; min-height: 72px; width: 76px; } .x-tray { gap: 8px; } }
+/* gemalte Farbeimer und Schüssel */
+.un-pot i { background: none; border: 0; box-shadow: none; border-radius: 0; width: clamp(84px, 12.5vmin, 124px); aspect-ratio: .84; display: block; } .un-pot i img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+.un-pot.glow i { box-shadow: none; filter: drop-shadow(0 0 6px #ffd23f) drop-shadow(0 0 10px #ffd23f); }
+.un-bowl { position: relative; } .un-bowl img { width: clamp(130px, 19vmin, 190px); display: block; pointer-events: none; }
+.un-bowl i { position: absolute; left: 9%; top: 7%; width: 82%; height: clamp(24px, 4.4vmin, 44px); border-radius: 50%; border: 0; box-shadow: inset 0 5px 8px rgba(60,30,90,.18); }
+@media (max-height: 560px) { .un-pot i { width: 54px; } .un-bowl img { width: 92px; } .un-bowl i { height: 20px; } }
+@media (max-width: 560px) { .un-pot i { width: 62px; } .un-bowl img { width: 100px; } .un-bowl i { height: 22px; } }
+@media (orientation: portrait) and (min-width: 600px) { .c-pod .c-block { min-height: 120px; } .c-pod.p1 .c-block { min-height: 160px; } .c-pod.p3 .c-block { min-height: 96px; } }
+@media (orientation: portrait) and (min-width: 600px) { .k-spot, .un-card { width: min(68%, 26vh); } }
+@media (orientation: landscape) and (min-height: 700px) and (min-width: 1100px) and (max-width: 1299px) { .x-item { min-width: 70px; width: 72px; } .x-tray { gap: 6px; } }
+@media (orientation: landscape) and (min-height: 700px) and (max-width: 1099px) { .x-tray { display: grid; grid-template-columns: repeat(7, 72px); justify-content: center; } }

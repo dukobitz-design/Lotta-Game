@@ -32,8 +32,20 @@
 
   /* ---------- Rennen ---------- */
   let racers, items, parts, stars, splash, countdown, hint, finished, nextSay;
-  const laneY = i => { const top = S.H * .42, bot = S.H * .93; return top + (bot - top) * (i + .5) / 3; };
-  const carW = () => Math.min(S.W * .2, (S.H * .51 / 3) * 1.9);
+  const hoch = () => S.H > S.W, roadT = () => S.H * (hoch() ? .47 : .39), roadB = () => S.H * (hoch() ? .88 : .93);
+  const laneY = i => { const top = roadT() + S.H * .02, bot = roadB() - S.H * .005; return top + (bot - top) * (i + .5) / 3; };
+  const carW = () => hoch() ? Math.min(S.W * .36, (S.H * .4 / 3) * 1.8) : Math.min(S.W * .2, (S.H * .52 / 3) * 1.9);
+  // Asphalt mit feiner Körnung und Reifenspuren: einmal malen, dann nur verschieben
+  let asphalt = null;
+  function road(h) {
+    h = Math.ceil(h); if (asphalt && asphalt.height === h) return asphalt;
+    const c = document.createElement('canvas'); c.width = 720; c.height = h; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, '#5f5a75'); g.addColorStop(.08, '#817c96'); g.addColorStop(.55, '#726d87'); g.addColorStop(1, '#5b566f'); x.fillStyle = g; x.fillRect(0, 0, 720, h);
+    let q = 7; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 1500; i++) { x.fillStyle = rn() < .5 ? 'rgba(255,255,255,.07)' : 'rgba(30,20,60,.09)'; const z = 1 + rn() * 2.4; x.beginPath(); x.arc(rn() * 720, rn() * h, z, 0, 7); x.fill(); }
+    for (let l = 0; l < 3; l++) for (const o of [.36, .62]) { x.fillStyle = 'rgba(40,30,70,.10)'; x.fillRect(0, h * (l + o) / 3, 720, h * .035); }
+    return asphalt = c;
+  }
   function startRace() {
     hideAll(); phase = 'count'; S.cv.style.display = 'block'; S.resize(); pedal.classList.add('show');
     racers = [{ me: true, name: 'Lotta', d: 0, v: 0, lane: 1, ly: 1, ...car, drv: 'lotta', boost: 0 },
@@ -62,7 +74,7 @@
     raf = requestAnimationFrame(frame);
     const dt = Math.min(.05, (t - (last || t)) / 1000); last = t; hint += dt;
     const W = S.W, H = S.H, me = racers[0], cw = carW(), ch = cw * .55;
-    const camX = me.d - W * .28;                      // Kamera folgt Lotta
+    const camX = me.d - W * (hoch() ? .14 : .28);                      // Kamera folgt Lotta
     // Countdown
     if (phase === 'count') {
       const before = Math.ceil(countdown); countdown -= dt; const now = Math.ceil(countdown);
@@ -92,25 +104,30 @@
     for (const r of racers) r.ly += (r.lane - r.ly) * Math.min(1, dt * 7);
 
     /* Hintergrund */
-    const g = ctx.createLinearGradient(0, 0, 0, H * .3); g.addColorStop(0, '#8fd8ff'); g.addColorStop(1, '#e8f8ff'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H * .36);
+    const g = ctx.createLinearGradient(0, 0, 0, roadT()); g.addColorStop(0, '#7fd0ff'); g.addColorStop(1, '#eaf9ff'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, roadT() + 4); const top = roadT(), bot = roadB(), hy = f => top - H * (.39 - f);
     // Hügel und Bäume (Parallax)
     for (let i = 0; i < 4; i++) drawSpr(ctx, 'cloud', ((i * 340 - camX * .06) % (W + 300) + W + 300) % (W + 300) - 150, H * (.13 + (i % 2) * .08), Math.min(170, H * .24));
-    const hg = ctx.createLinearGradient(0, H * .2, 0, H * .38); hg.addColorStop(0, '#d2efab'); hg.addColorStop(1, '#8ccf7c'); ctx.fillStyle = hg; ctx.beginPath(); ctx.moveTo(0, H * .39);
-    for (let x = 0; x <= W + 20; x += 20) ctx.lineTo(x, H * .3 - 30 * (0.5 + 0.5 * Math.sin((x + camX * .2) / 140)));
-    ctx.lineTo(W, H * .39); ctx.fill();
-    const gg = ctx.createLinearGradient(0, H * .31, 0, H * .4); gg.addColorStop(0, '#a9e07a'); gg.addColorStop(1, '#5fb75a'); ctx.fillStyle = gg; ctx.fillRect(0, H * .32, W, H * .07);
-    for (let i = -1; i < W / 160 + 2; i++) {
-      const x = i * 160 - ((camX * .5) % 160); const k = Math.floor((camX * .5) / 160) + i, o = ((k % 6) + 6) % 6, z = Math.min(56, H * .08);
-      if (o === 0 || o === 4) drawSpr(ctx, 'tree', x, H * .355, z * 1.9); else if (o === 1) drawSpr(ctx, 'fir', x, H * .355, z * 1.6); else if (o === 5) drawSpr(ctx, 'bush', x, H * .355, z * 1.6);
-      else emoji(o === 2 ? '🌷' : '🏡', x, H * .32, z);
+    drawSpr(ctx, 'sun', W * .86, hy(.2), Math.min(120, H * .15));
+    for (const [par, wl, amp, c0, c1, yy] of [[.1, 210, 46, '#cfeccf', '#a9dcae', .32], [.2, 140, 30, '#d2efab', '#8ccf7c', .34]]) {
+      const hg = ctx.createLinearGradient(0, hy(yy) - amp * 1.6, 0, hy(yy) + 30); hg.addColorStop(0, c0); hg.addColorStop(1, c1); ctx.fillStyle = hg; ctx.beginPath(); ctx.moveTo(0, top);
+      for (let x = 0; x <= W + 20; x += 20) ctx.lineTo(x, hy(yy) - 22 - amp * (.5 + .5 * Math.sin((x + camX * par) / wl)) - amp * .2 * Math.sin((x + camX * par) / wl * 2.3));
+      ctx.lineTo(W, top); ctx.fill();
     }
+    const gg = ctx.createLinearGradient(0, hy(.31), 0, top); gg.addColorStop(0, '#b4e684'); gg.addColorStop(1, '#5fb75a'); ctx.fillStyle = gg; ctx.fillRect(0, hy(.32), W, H * .07);
+    for (let i = -1; i < W / 160 + 2; i++) {
+      const x = i * 160 - ((camX * .5) % 160); const k = Math.floor((camX * .5) / 160) + i, o = ((k % 6) + 6) % 6, z = Math.min(hoch() ? 74 : 60, H * .085);
+      if (o === 0 || o === 4) drawSpr(ctx, 'tree', x, hy(.36), z * 1.9); else if (o === 1) drawSpr(ctx, 'fir', x, hy(.36), z * 1.6); else if (o === 5) drawSpr(ctx, 'bush', x, hy(.36), z * 1.6);
+      else emoji(o === 2 ? '🌷' : '🏡', x, hy(.33), z);
+    }
+    // Tribünen mit jubelnden Tieren
+    for (let i = 0; i < 6; i++) { const x = 900 + i * 1600 - camX * .8, sz = Math.min(W * .4, H * .3), y = hy(.375); if (x > -sz && x < W + sz) drawSpr(ctx, 'grandstand', x, y + Math.abs(Math.sin(hint * 5 + i)) * -4, sz); }
     // Straße
-    const top = H * .39, bot = H * .97;
-    { const g = ctx.createLinearGradient(0, top, 0, bot); g.addColorStop(0, '#7d788f'); g.addColorStop(.5, '#6a667c'); g.addColorStop(1, '#565268'); ctx.fillStyle = g; } ctx.fillRect(0, top, W, bot - top);
-    ctx.fillStyle = '#fff'; ctx.fillRect(0, top, W, 8); ctx.fillRect(0, bot - 8, W, 8);
-    ctx.fillStyle = '#ff5d8f'; for (let x = -((camX) % 80); x < W; x += 80) { ctx.fillRect(x, top - 10, 40, 10); ctx.fillRect(x + 40, bot, 40, 10); }
+    { const t = road(bot - top), o = ((camX % 720) + 720) % 720; for (let x = -o; x < W; x += 720) ctx.drawImage(t, x, top, 721, bot - top); }
+    // Randsteine, unten Wiese mit Blumen
+    { const g = ctx.createLinearGradient(0, bot, 0, H); g.addColorStop(0, '#8fd46c'); g.addColorStop(1, '#57ad50'); ctx.fillStyle = g; ctx.fillRect(0, bot, W, H - bot); }
+    for (const y of [top - 7, bot - 7]) for (let x = -(((camX) % 88) + 88) % 88, k = Math.floor(camX / 88) * 2; x < W; x += 44, k++) { ctx.fillStyle = (k & 1) ? '#ff5d8f' : '#fff'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x + 1, y, 42, 15, 6) : ctx.rect(x + 1, y, 42, 15); ctx.fill(); ctx.fillStyle = 'rgba(60,20,80,.16)'; ctx.fillRect(x + 4, y + 11, 36, 4); ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fillRect(x + 6, y + 2, 32, 3); }
     ctx.fillStyle = 'rgba(255,255,255,.8)';
-    for (let l = 1; l < 3; l++) { const y = (laneY(l - 1) + laneY(l)) / 2; for (let x = -((camX) % 120); x < W; x += 120) ctx.fillRect(x, y - 3, 60, 6); }
+    for (let l = 1; l < 3; l++) { const y = (laneY(l - 1) + laneY(l)) / 2; for (let x = -((camX) % 120); x < W; x += 120) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y - 4, 62, 8, 4) : ctx.rect(x, y - 4, 62, 8); ctx.fill(); } }
     // Start- und Ziellinie
     for (const [d, lab] of [[0, ''], [LEN, '🏁']]) {
       const x = d - camX; if (x < -60 || x > W + 60) continue;
@@ -122,8 +139,8 @@
     for (const it of items) {
       const x = it.d - camX; if (x < -80 || x > W + 80) continue;
       const y = laneY(it.lane);
-      if (it.k === 'star' && !it.hit) starShape(x, y + Math.sin(hint * 4 + it.d) * 5, Math.min(30, H * .045), '#ffd23f');
-      if (it.k === 'puddle') { ctx.fillStyle = it.hit ? 'rgba(76,201,240,.35)' : '#4cc9f0'; ctx.beginPath(); ctx.ellipse(x, y + ch * .3, cw * .38, ch * .16, 0, 0, 7); ctx.fill(); }
+      if (it.k === 'star' && !it.hit) { ctx.fillStyle = 'rgba(30,20,60,.22)'; ctx.beginPath(); ctx.ellipse(x, y + ch * .34, ch * .26, ch * .07, 0, 0, 7); ctx.fill(); emoji('⭐', x, y - 6 + Math.sin(hint * 4 + it.d) * 6, Math.max(54, ch * .62)); }
+      if (it.k === 'puddle') { const py = y + ch * .3, pw = cw * .4, g = ctx.createLinearGradient(0, py - ch * .16, 0, py + ch * .16); g.addColorStop(0, '#8fe4fb'); g.addColorStop(1, '#2fa9dd'); ctx.globalAlpha = it.hit ? .4 : 1; ctx.fillStyle = 'rgba(30,20,60,.25)'; ctx.beginPath(); ctx.ellipse(x, py + 3, pw, ch * .17, 0, 0, 7); ctx.fill(); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, py, pw * .8, ch * .16, 0, 0, 7); ctx.ellipse(x - pw * .55, py + ch * .03, pw * .42, ch * .1, 0, 0, 7); ctx.ellipse(x + pw * .6, py - ch * .02, pw * .38, ch * .09, 0, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.beginPath(); ctx.ellipse(x - pw * .3, py - ch * .06, pw * .22, ch * .025, -.1, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
       // Einsammeln
       if (!it.hit && phase === 'race' && Math.abs(it.d - (me.d + cw * .5)) < cw * .45 && Math.abs(me.ly - it.lane) < .5) {
         it.hit = true;
@@ -142,6 +159,8 @@
       if (r.me && r.boost > 0) for (let i = 0; i < 3; i++) emoji('💨', x - 20 - i * 26, y + ch * .2, 30 - i * 6);
       if (r.me && phase !== 'done') { ctx.fillStyle = '#ff5d8f'; ctx.beginPath(); const ax = x + cw * .5, ay = y - ch * .62 + Math.sin(hint * 5) * 4; ctx.moveTo(ax - 12, ay - 14); ctx.lineTo(ax + 12, ay - 14); ctx.lineTo(ax, ay); ctx.fill(); }
     });
+    // Blumen im Vordergrund
+    for (let i = -1; i < W / 210 + 2; i++) { const v = camX * 1.15, x = i * 210 - (((v % 210) + 210) % 210), k = Math.floor(v / 210) + i; emoji(['🌷', '🌸', '🌼'][((k % 3) + 3) % 3], x, H - (H - bot) * .42, Math.max(46, (H - bot) * .8)); }
     // Funkeln
     parts = parts.filter(p => (p.l -= dt) > 0);
     for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; ctx.globalAlpha = Math.min(1, p.l * 2); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, 7); ctx.fill(); }
@@ -154,11 +173,11 @@
     racers.slice().reverse().forEach(r => { ctx.fillStyle = r.me ? car.color : r.color; ctx.strokeStyle = '#4a3560'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(bx + bw * Math.min(1, r.d / LEN), by, r.me ? 12 : 9, 0, 7); ctx.fill(); ctx.stroke(); });
     // Sterne-Zähler
     ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(W - 120, 8, 108, 40, 20) : ctx.rect(W - 120, 8, 108, 40); ctx.fill();
-    starShape(W - 94, 28, 14, '#ffd23f'); ctx.fillStyle = '#4a3560'; ctx.font = '900 28px Fredoka, ui-rounded, system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(stars, W - 70, 29);
+    emoji('⭐', W - 94, 28, 34); ctx.fillStyle = '#4a3560'; ctx.font = '900 28px Fredoka, ui-rounded, system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(stars, W - 70, 29);
     // Ampel
     if (phase === 'count' || (phase === 'race' && countdown > -1)) {
       if (phase === 'race') countdown -= dt;
-      const n = Math.ceil(countdown), r = Math.min(40, H * .06), ax = W / 2 - r * 1.4, ay = H * .1;
+      const n = Math.ceil(countdown), r = Math.min(40, H * .06), ax = W / 2 - r * 1.4, ay = H * (hoch() ? .12 : .1);
       ctx.fillStyle = '#3d3348'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(ax, ay, r * 2.8, r * 7.4, r) : ctx.rect(ax, ay, r * 2.8, r * 7.4); ctx.fill();
       [['#ff4d5e', n === 3 || n === 2], ['#ffd23f', n === 2 || n === 1], ['#6cc551', n <= 0]].forEach(([c, on], i) => {
         ctx.fillStyle = on ? c : '#5c5470'; ctx.beginPath(); ctx.arc(W / 2, ay + r * 1.3 + i * r * 2.4, r, 0, 7); ctx.fill();
@@ -179,8 +198,8 @@
       const pod = (r, place, hgt) => `<div class="c-pod p${place}"><svg viewBox="0 0 200 110">${CARS[r.kind].svg(r.color, r.decal, r.drv)}</svg><div class="c-medal">${picHTML(['🥇', '🥈', '🥉'][place - 1])}</div><div class="c-block" style="height:${hgt}px"><b>${place}</b><span>${r.name}</span></div></div>`;
       endBox.innerHTML = `<div class="c-win"><div class="g-q">${picHTML('🏆')} Lotta gewinnt!</div>
         <div class="c-podium">${pod(order[1], 2, 90)}${pod(order[0], 1, 130)}${pod(order[2], 3, 60)}</div>
-        <div class="c-stars">${picHTML('⭐')} ${stars} Sterne gesammelt</div>
-        <div class="c-btns"><button class="g-go" id="au-again">${ICON.again}<b>Nochmal fahren</b></button><button class="g-go alt" id="au-new">${ICON.newpage}<b>Anderes Auto</b></button></div></div>`;
+        <div class="c-stars">${Array.from({ length: Math.min(12, stars) }, (_, i) => `<i style="animation-delay:${.6 + i * .12}s">${picHTML('⭐')}</i>`).join('')}<b>${stars}</b></div>
+        <div class="c-btns"><button class="g-go" id="au-again">${ICON.again}<b>Nochmal fahren</b></button><button class="g-go alt" id="au-new">${ICON.sw_auto}<b>Anderes Auto</b></button></div></div>`;
       endBox.classList.add('show');
       $('#au-again').addEventListener('click', once(() => { sfx.pop(); startRace(); }));
       $('#au-new').addEventListener('click', () => { sfx.pop(); showGarage(); });

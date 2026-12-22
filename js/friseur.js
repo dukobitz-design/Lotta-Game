@@ -11,15 +11,15 @@
   const CX = 500, CY = 366, R = 138, HY = 330, BANG = 100;   // CY = Augenhöhe minus 10, HY = Mitte des Oberkopfs
   // Hautfarbe der gemalten Kundin ändern
   const skinned = {};
-  function tintSkin(hex) {
-    if (skinned[hex]) return skinned[hex]; const im = spr('salon-girl'); if (!im.complete || !im.naturalWidth) return null;
+  function tintSkin(hex, n = 'salon-girl') {
+    const key = hex + n; if (skinned[key]) return skinned[key]; const im = spr(n); if (!im.complete || !im.naturalWidth) return null;
     const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0);
     if (hex !== SKINS[0]) try {
       const d = x.getImageData(0, 0, c.width, c.height), p = d.data, t = hexToRgb(hex), f = [t[0] / 255, t[1] / 224, t[2] / 199];
       for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; const m = Math.max(0, Math.min(1, ((p[i] - p[i + 2]) / (p[i] || 1) - .05) / .1)); if (m) for (let k = 0; k < 3; k++) p[i + k] *= 1 - m + m * f[k]; }
       x.putImageData(d, 0, 0);
     } catch (e) {}
-    return skinned[hex] = c;
+    return skinned[key] = c;
   }
   svg.innerHTML = `
     <defs><linearGradient id="fwall" gradientUnits="userSpaceOnUse" x1="0" y1="-100" x2="1000" y2="800"><stop offset="0" stop-color="#ffe3f1"/><stop offset="1" stop-color="#e3d1ff"/></linearGradient>
@@ -42,6 +42,15 @@
   const back = $('#f-hairback', svg), frontH = $('#f-hairfront', svg), foam = $('#f-foam', svg), acc = $('#f-acc', svg), fx = $('#f-fx', svg), cursor = $('#f-cursor', svg);
   // Strähnen: links und rechts vom Gesicht
   let strands = [], cap = { col: HAIRS[0] }, curl = 0, skin = SKINS[0];
+  // Gesicht: n = ruhig, c = Augen zu (Schaum, Wasser, Wind, Lidschatten), h = strahlt
+  let face = 'n', faceT = 0;
+  function mood(m, ms = 0) {
+    const b = $('#f-bust', svg), on = $('.fm-' + m, b) ? m : 'n'; clearTimeout(faceT); face = on;
+    $$('.fm', b).forEach(g => { g.style.display = g.classList.contains('fm-' + on) ? '' : 'none'; });
+    $('#f-lips', svg).style.display = on === 'h' ? 'none' : '';
+    if (ms) faceT = setTimeout(() => mood('n'), ms);
+  }
+  setInterval(() => { if (currentScreen === 'friseur' && face === 'n' && !calmMotion.matches && !document.hidden) mood('c', 130); }, 3900);
   function newClient() {
     skin = pick(SKINS); const hc = pick(HAIRS); curl = Math.random() < .3 ? .6 : 0;
     strands = [];
@@ -51,7 +60,9 @@
       strands.push({ ax, ay, side: ax < CX ? -1 : 1, mid: Math.abs(ax - CX) < 66, L: rand(220, 300), col: hc, i });
     });
     cap.col = hc;
-    $('#f-bust', svg).innerHTML = lateImage(() => tintSkin(skin), 500, 500);
+    const bust = $('#f-bust', svg), sk = skin; bust.innerHTML = `<g class="fm fm-n">${lateImage(() => tintSkin(sk), 500, 500)}</g>`;
+    setTimeout(() => { if (sk === skin && !$('.fm-c', bust)) { bust.insertAdjacentHTML('beforeend', `<g class="fm fm-c" style="display:none">${lateImage(() => tintSkin(sk, 'salon-closed'), 500, 500)}</g>`); setTimeout(() => { if (sk === skin && !$('.fm-h', bust)) bust.insertAdjacentHTML('beforeend', `<g class="fm fm-h" style="display:none">${lateImage(() => tintSkin(sk, 'salon-happy'), 500, 500)}</g>`); }, 250); } }, 500);
+    mood('n');
     $('#f-lips', svg).setAttribute('opacity', 0); $('#f-blush', svg).setAttribute('opacity', 0); $('#f-shadow', svg).setAttribute('opacity', 0);
     foam.innerHTML = ''; acc.innerHTML = ''; fx.innerHTML = '';
     drawHair();
@@ -66,28 +77,28 @@
   const smooth = p => { let d = `M${p[0][0].toFixed(1)} ${p[0][1].toFixed(1)}`; for (let i = 1; i < p.length - 1; i++) d += `Q${p[i][0].toFixed(1)} ${p[i][1].toFixed(1)} ${((p[i][0] + p[i + 1][0]) / 2).toFixed(1)} ${((p[i][1] + p[i + 1][1]) / 2).toFixed(1)}`; const e = p[p.length - 1]; return d + `L${e[0].toFixed(1)} ${e[1].toFixed(1)}`; };
   function lock(s, w0, fine) {
     const L = s.mid ? Math.min(s.L, BANG) : s.L, n = s.mid ? 5 : Math.max(5, Math.round(L / 26)), ox = s.side * (Math.abs(s.ax - CX) < 100 ? 70 : 40), mid = [];
-    if (s.mid) for (let k = 0; k <= n; k++) { const t = k / n, d = s.ax - CX, x0 = CX + 14 + d * .16, y0 = HY - 176, x1 = CX + d * 1.32, y1 = s.ay + L + Math.abs(d) * .06, qx = CX + d * 1.28, qy = HY - 168; mid.push([(1 - t) ** 2 * x0 + 2 * t * (1 - t) * qx + t * t * x1, (1 - t) ** 2 * y0 + 2 * t * (1 - t) * qy + t * t * y1]); }
-    else for (let k = 0; k <= n; k++) { const t = k / n, wave = Math.sin(t * L / 34 + s.i) * 17 * curl * Math.min(1, t * 3); mid.push([s.ax + ox * (1 - (1 - t) ** 2) + (s.side * 18 + (s.i % 4 - 1.5) * 13) * t * t + wave, s.ay + L * t]); }
-    const wd = t => w0 * (s.mid ? .22 + .78 * Math.sin(Math.min(1, t * 1.25) * Math.PI / 2) - .5 * t ** 5 : .74 + .26 * Math.sin(Math.min(1, t * 1.7) * Math.PI / 2) - .5 * t ** 3) / 2;
+    if (s.mid) for (let k = 0; k <= n; k++) { const t = k / n, d = s.ax - CX, x0 = CX + 14 + d * .16, y0 = HY - 176, x1 = CX + d * 1.32 - 10 * Math.min(1, L / 60), y1 = s.ay + L + Math.abs(d) * .06 + (s.i * 5 % 3 - 1) * 5, qx = CX + d * 1.28, qy = HY - 168; mid.push([(1 - t) ** 2 * x0 + 2 * t * (1 - t) * qx + t * t * x1, (1 - t) ** 2 * y0 + 2 * t * (1 - t) * qy + t * t * y1]); }
+    else for (let k = 0; k <= n; k++) { const t = k / n, wave = (Math.sin(t * L / 34 + s.i) * 17 * curl + Math.sin(t * L / 62 + s.i * .55) * 9 * (1 - curl)) * Math.min(1, t * 3); mid.push([s.ax + ox * (1 - (1 - t) ** 2) + (s.side * 30 + (s.i % 4 - 1.5) * 20) * t * t + wave, s.ay + (L + (s.i * 7 % 5 - 2) * 7 * Math.min(1, L / 160)) * t]); }
+    const wd = t => w0 * (s.mid ? .22 + .78 * Math.sin(Math.min(1, t * 1.25) * Math.PI / 2) - .74 * t ** 4 : .74 + .26 * Math.sin(Math.min(1, t * 1.7) * Math.PI / 2) - .84 * t ** 5) / 2;
     const at = (k, u) => { const a = mid[Math.max(0, k - 1)], b = mid[Math.min(n, k + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, w = wd(k / n) * u; return [mid[k][0] + (b[1] - a[1]) / l * w, mid[k][1] - (b[0] - a[0]) / l * w]; };
     const le = [], ri = []; for (let k = 0; k <= n; k++) { le.push(at(k, -1)); ri.unshift(at(k, 1)); }
     const e = mid[n], shape = smooth(le) + `Q${(e[0] + s.side * 2).toFixed(1)} ${(e[1] + wd(1) * 1.1).toFixed(1)} ${ri[0][0].toFixed(1)} ${ri[0][1].toFixed(1)}` + smooth(ri).slice(1).replace(/^[\d.-]+ [\d.-]+/, '') + 'Z';
     let h = `<path d="${shape}" fill="${s.col}"/><path d="${shape}" fill="url(#f-${s.mid ? 'm' : 'l'}sh)"/>`;
-    for (let i = 0; i < fine; i++) { const u = -.86 + 1.72 * i / (fine - 1), dark = (i + s.i) % 2, p = mid.map((_, k) => at(k, u)); if ((i * 7 + s.i) % 3 === 0) p.pop(); h += `<path d="${smooth(p)}" fill="none" stroke="${mixC(s.col, dark ? -.36 : .34)}" stroke-width="${dark ? 2.6 : 3}" opacity="${dark ? .5 : .46}" stroke-linecap="round"/>`; }
+    for (let i = 0; i < fine; i++) { const u = -.86 + 1.72 * i / (fine - 1), dark = (i + s.i) % 2, p = mid.map((_, k) => at(k, u)); if ((i * 7 + s.i) % 3 === 0) p.pop(); h += `<path d="${smooth(p)}" fill="none" stroke="${mixC(s.col, dark ? -.32 : .36)}" stroke-width="${dark ? 2 : 2.6}" opacity="${dark ? .34 : .34}" stroke-linecap="round"/>`; }
     return `<g data-flat="1">${h}</g>`;
   }
   const CAPD = `M${CX - R - 17} ${HY + 44}C${CX - R - 34} ${HY - 90} ${CX - 104} ${HY - 184} ${CX} ${HY - 184}S${CX + R + 34} ${HY - 90} ${CX + R + 17} ${HY + 44}Q${CX + R - 14} ${HY - 52} ${CX} ${HY - 92}Q${CX - R + 14} ${HY - 52} ${CX - R - 17} ${HY + 44}Z`;
   function capHair() {
     const c = cap.col, px = CX + 14, py = HY - 178; let h = '';
-    for (let i = 0; i <= 40; i++) { const u = i / 20 - 1, ex = CX + u * (R + 14), ey = HY + 40 - 128 * Math.sqrt(1 - Math.min(1, u * u)) + 8, qx = CX + u * 186, qy = HY - 180 + 66 * u * u, dk = i % 2; h += `<path d="M${px + u * 10} ${py + Math.abs(u) * 3}Q${qx.toFixed(1)} ${qy.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}" stroke="${mixC(c, dk ? -.34 : .3)}" stroke-width="${2.4 + (i * 5 % 4) * .7}" opacity="${dk ? .5 : .42}"/>`; }
+    for (let i = 0; i <= 40; i++) { const u = i / 20 - 1, ex = CX + u * (R + 14), ey = HY + 40 - 128 * Math.sqrt(1 - Math.min(1, u * u)) + 8, qx = CX + u * 186, qy = HY - 180 + 66 * u * u, dk = i % 2; h += `<path d="M${px + u * 10} ${py + Math.abs(u) * 3}Q${qx.toFixed(1)} ${qy.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}" stroke="${mixC(c, dk ? -.3 : .3)}" stroke-width="${1.8 + (i * 5 % 4) * .7}" opacity="${dk ? .36 : .34}"/>`; }
     return `<g data-flat="1"><path d="${CAPD}" fill="${c}"/><path d="${CAPD}" fill="url(#f-csh)"/><g clip-path="url(#f-ccl)" fill="none" stroke-linecap="round">${h}<path d="M${px} ${py - 4}Q${px - 3} ${py + 24} ${px + 3} ${py + 52}" stroke="${mixC(c, -.5)}" stroke-width="4" opacity=".55"/></g></g>`;
   }
   const HDEF = `<defs><linearGradient id="f-lsh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1030" stop-opacity=".42"/><stop offset=".3" stop-color="#2a1030" stop-opacity=".06"/><stop offset=".55" stop-color="#fff" stop-opacity=".14"/><stop offset="1" stop-color="#2a1030" stop-opacity=".22"/></linearGradient><linearGradient id="f-msh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1030" stop-opacity=".2"/><stop offset=".35" stop-color="#fff" stop-opacity=".2"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#2a1030" stop-opacity=".26"/></linearGradient><radialGradient id="f-csh" cx=".45" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#2a1030" stop-opacity=".34"/></radialGradient><clipPath id="f-ccl"><path d="${CAPD}"/></clipPath></defs>`;
   function drawHair() {
     const side = strands.filter(s => !s.mid).sort((a, b) => Math.abs(a.ax - CX) - Math.abs(b.ax - CX));
-    back.innerHTML = HDEF + side.map(s => lock(s, 84, 10)).join('');
+    back.innerHTML = HDEF + side.map(s => lock(s, 96, 12)).join('');
     const m = strands.filter(s => s.mid).sort((a, b) => Math.abs(b.ax - CX) - Math.abs(a.ax - CX));
-    frontH.innerHTML = capHair() + m.map(s => lock(s, 54, 7)).join('')
+    frontH.innerHTML = capHair() + m.map(s => lock(s, 66, 8)).join('')
       + `<g data-flat="1" clip-path="url(#f-ccl)" fill="none" stroke="#fff" pointer-events="none"><path d="M${CX - 112} ${HY - 82}Q${CX - 74} ${HY - 142} ${CX - 4} ${HY - 138}T${CX + 96} ${HY - 96}" stroke-width="20" stroke-dasharray="5 2 9 2 3 3 12 2 6 4 4 2" opacity=".13"/><path d="M${CX - 84} ${HY - 104}Q${CX - 54} ${HY - 140} ${CX} ${HY - 138}" stroke-width="10" stroke-dasharray="4 2 9 3 3 2" opacity=".2"/></g>`;
   }
 
@@ -139,7 +150,7 @@
   colorsEl.firstChild.classList.add('sel'); svg.style.setProperty('--fc', color); toolsEl.style.setProperty('--fc', color);
 
   function grow() {
-    sfx.magic(); say('Zauberei! Die Haare wachsen!');
+    sfx.magic(); say('Zauberei! Die Haare wachsen!'); mood('h', 2600);
     const start = strands.map(s => s.L), target = strands.map(() => rand(270, 330)), t0 = performance.now();
     const step = now => {
       const t = Math.min(1, (now - t0) / 1200);
@@ -155,13 +166,15 @@
   }
   function addAcc() {
     const g = svgEl('g', { class: 'f-accitem' }, ACCS[accIdx++ % ACCS.length]); acc.appendChild(g);
-    setPos(g, CX + rand(-90, 90), HY - 120 + rand(-20, 20)); sfx.magic(); say('Schön!');
+    const [dx, dy] = [[-104, -118], [0, -196], [112, -112], [-158, -14], [160, -10]][(accIdx - 1) % 5];   // jedes Schmuckstück hat seinen eigenen Platz
+    setPos(g, CX + dx, HY + dy); sfx.magic(); say('Schön!'); mood('h', 2200);
     g.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); startSvgDrag(svg, g, e, { bounds: [40, 40, 960, 660], onDrop: () => sfx.snap(), onTap: () => { g.remove(); sfx.poof(); } }); });
   }
   /* ---- Mit dem Werkzeug über den Kopf reiben ---- */
   let active = null, lastSnip = 0, lastSay = 0, fp = [0, 0];
   const R_FOAM = makeRub({ freq: 2600, vol: .09, wob: .5 }), R_WATER = makeRub({ freq: 1500, q: .4, vol: .14, wob: .3, hold: .18 }), R_AIR = makeRub({ freq: 620, q: .5, vol: .2, wob: .1, hold: .2 }), R_BRUSH = makeRub({ freq: 1700, vol: .08, wob: .3 });
   function apply(x, y) {
+    if (/shampoo|dusche|foehn|lid/.test(tool) && face !== 'h') mood('c', 700);
     const hx = x - 20, hy = y - 20; // Spitze des Werkzeugs
     if (tool === 'shampoo') {
       if (onHair(hx, hy)) R_FOAM.on(1);
@@ -170,7 +183,7 @@
       R_WATER.on(1);
       [...foam.children].forEach(b => { if (Math.hypot(+b.dataset.x - x, +b.dataset.y - (y + 40)) < 100) b.remove(); });
       if (Math.random() < .5) { const d = svgEl('g', { class: 'f-drop' }, '<path d="M0-10q8 12 0 18-8-6 0-18z" fill="#4cc9f0"/>'); fx.appendChild(d); setPos(d, x + rand(-30, 30), y + 30); later(() => d.remove(), 600); }
-      if (!foam.children.length && Date.now() - lastSay > 4000 && active && active.hadFoam) { lastSay = Date.now(); say('Sauber und frisch!'); active.hadFoam = false; }
+      if (!foam.children.length && Date.now() - lastSay > 4000 && active && active.hadFoam) { lastSay = Date.now(); say('Sauber und frisch!'); mood('h', 2200); active.hadFoam = false; }
     } else if (tool === 'schere') {
       strands.forEach(s => {
         if (s.mid) { if (Math.abs(hx - s.ax) < 30 && hy > s.ay + 20 && hy < s.ay + Math.min(BANG, s.L)) { s.L = Math.max(24, hy - s.ay); snip(hx, hy, s.col); } return; }
@@ -190,7 +203,7 @@
       if (Math.hypot(hx - CX, hy - (CY - 60)) < R + 10 && hy < CY - 10 && cap.col !== color) { cap.col = color; hit = true; }
       R_BRUSH.on(hit ? 1 : .35); if (hit) { drawHair(); sparkle(hx, hy); if (Date.now() - lastSay > 700) { lastSay = Date.now(); tone([rand(6, 11) * 110], { dur: .09, vol: .08 }); } }
     } else if (tool === 'lippen') {
-      if (Math.hypot(hx - CX, hy - (CY + 101)) < 48) { $('#f-lips', svg).setAttribute('fill', color); $('#f-lips', svg).setAttribute('opacity', .7); if (Date.now() - lastSay > 2500) { lastSay = Date.now(); say('Schöne Lippen!'); sfx.magic(); } }
+      if (Math.hypot(hx - CX, hy - (CY + 101)) < 48) { $('#f-lips', svg).setAttribute('fill', color); $('#f-lips', svg).setAttribute('opacity', .7); if (Date.now() - lastSay > 2500) { lastSay = Date.now(); say('Schöne Lippen!'); later(() => { if (!active) mood('h', 1500); }, 1200); sfx.magic(); } }
     } else if (tool === 'rouge') {
       if (Math.hypot(Math.abs(hx - CX) - 94, hy - (CY + 66)) < 44) { const b = $('#f-blush', svg); b.setAttribute('opacity', Math.min(.75, +b.getAttribute('opacity') + .03)); R_BRUSH.on(.8, 1.4); }
     } else if (tool === 'lid') {
