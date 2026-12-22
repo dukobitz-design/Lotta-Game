@@ -43,6 +43,7 @@
     <button class="tile t-dzoo" data-go="dzoo" data-say="Dino-Zoo"><div class="tile-art" data-art="dzoo"></div><div class="tile-label">Dino-Zoo</div></button>
     <button class="tile t-kite" data-go="kite" data-say="Keitsörfen"><div class="tile-art" data-art="kite"></div><div class="tile-label">Kitesurfen</div></button>
     <button class="tile t-uni" data-go="uni" data-say="Einhorn"><div class="tile-art" data-art="uni"></div><div class="tile-label">Einhorn</div></button>
+    <button class="tile t-biene" data-go="biene" data-say="Biene und Stachelschwein"><div class="tile-art" data-art="biene"></div><div class="tile-label">Biene</div></button>
     <button class="tile t-kuni" data-go="kuni" data-say="Kunibert Kaktus"><div class="tile-art" data-art="kuni"></div><div class="tile-label">Kunibert</div></button>
     <button class="tile t-buch" data-go="kuni" data-teil="#buch" data-say="Geschichten"><div class="tile-art" data-art="buch"></div><div class="tile-label">Geschichten</div></button>
   </div>
@@ -228,6 +229,17 @@
   <div class="v-stage" id="un-stage"></div>
 </section>
 
+<!-- BIENE UND STACHELSCHWEIN -->
+<section class="screen" id="s-biene">
+  <header class="topbar">
+    <button class="btn home" data-go="home" data-icon="home" data-say="Nach Hause" aria-label="Nach Hause"></button>
+    <div class="spacer"></div>
+    <button class="btn bi-note" id="bi-lied" data-icon="note" aria-label="Für Eltern: eigenes Lied wählen, gedrückt halten"></button>
+    <button class="btn" id="bi-menu" data-icon="sw_biene" data-say="Etwas anderes" aria-label="Etwas anderes"></button>
+  </header>
+  <div class="v-stage" id="bi-stage"></div>
+</section>
+
 <!-- KUNIBERT KAKTUS: eigenes kleines Spiel in einer Datei, läuft hier im Rahmen -->
 <section class="screen" id="s-kuni"><div class="ku-wait" id="ku-wait"></div></section>
 
@@ -266,6 +278,7 @@
 <script src="js/dinozoo.js"></script>
 <script src="js/kite.js"></script>
 <script src="js/unicorn.js"></script>
+<script src="js/biene.js"></script>
 <script src="js/voicepick.js"></script>
 <script src="js/app.js"></script>
 </body>

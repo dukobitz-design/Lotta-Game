@@ -947,3 +947,18 @@ svg { display: block; }
 @media (orientation: landscape) and (min-height: 700px) and (min-width: 1100px) and (max-width: 1299px) { .x-item { min-width: 70px; width: 72px; } .x-tray { gap: 6px; } }
 @media (orientation: landscape) and (min-height: 700px) and (max-width: 1099px) { .x-tray { display: grid; grid-template-columns: repeat(7, 72px); justify-content: center; } }
 @keyframes hopp { 30% { transform: translateY(-14%) scale(1.06, .97); } 60% { transform: none; } 75% { transform: scale(1.05, .94); } } .un-santa-e.hopp { animation: hopp .6s ease-out; } .un-santa-e { cursor: pointer; }
+
+/* Biene und Stachelschwein */
+.t-biene { --a: #fff0b3; --b: #f2a516; --d: #a86a00; }
+#s-biene { background: linear-gradient(#dff3ff, #eaf9d8); }
+.bi-menu .un-head img { width: clamp(110px, 20vmin, 200px); animation: boing 2s infinite; } .bi-menu .un-card { box-shadow: 0 9px 0 #f0c766, 0 16px 28px rgba(60, 40, 110, .2); }
+.bi-end .g-go.alt img { width: 66px; height: 60px; object-fit: contain; }
+.v-end.bi-end { flex-direction: row; flex-wrap: wrap; align-items: flex-end; align-content: flex-end; justify-content: center; }
+.bi-fest { position: absolute; right: 18px; top: 18px; z-index: 4; display: none; } .bi-fest.show { display: flex; }
+.bi-note { opacity: .75; overflow: hidden; }
+.bi-name { font-weight: 700; margin: 0; overflow-wrap: anywhere; }
+.bi-row { display: flex; flex-wrap: wrap; gap: 10px; } .bi-row > * { position: relative; overflow: hidden; border-radius: 18px; padding: 14px 20px; font: 700 18px var(--font); color: #fff; background: #9b5de5; }
+.bi-row .bi-hoer { background: #3f9a2c; } .bi-row .bi-weg { background: #d63c3c; } .bi-box:not(.hat) .bi-hoer, .bi-box:not(.hat) .bi-weg { display: none; }
+.bi-wahl input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 60px; }
+@media (max-height: 540px) { .bi-menu .un-head img { width: 74px; } }
+@media (prefers-reduced-motion: reduce) { .bi-menu .un-head img { animation: none; } }

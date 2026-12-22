@@ -128,14 +128,15 @@ const JINGLE = {
   boot: [[440, 554, 659, 554, 880], 'triangle', .13, .16],
   heli: [[523, 698, 880, 1047], 'triangle', .1, .16],
   kite: [[587, 740, 880, 1175, 880, 1175], 'triangle', .09, .14],
-  uni: [[1047, 1175, 1319, 1568, 1760, 2093], 'sine', .08, .12]
+  uni: [[1047, 1175, 1319, 1568, 1760, 2093], 'sine', .08, .12],
+  biene: [[523, 659, 784, 880, 784, 1047], 'triangle', .12, .15]
 };
 // ... und sein eigenes Konfetti
 const KONFETTI = {
   zahlen: ['#1', '#2', '#3', '#4', '#5'], abc: ['#A', '#B', '#C', '#L', '#O', '#T'], maus: ['cheese', 'cheese', 'flower'],
   xmas: ['snowflake', 'snowflake', 'star', 'bell'], dino: ['heart', 'strawberry', 'blossom'], dzoo: ['banana', 'carrot', 'peanuts', 'heart'],
   friseur: ['bow', 'heart', 'blossom'], flug: ['star', 'cloud', 'balloon'], auto: ['star', 'trophy', 'star'], boot: ['shell', 'fish-orange', 'fish-blue'],
-  heli: ['gift', 'balloon', 'heart'], kite: ['dolphin', 'shell', 'star'], uni: ['lollipop', 'rainbow', 'star', 'candy']
+  heli: ['gift', 'balloon', 'heart'], kite: ['dolphin', 'shell', 'star'], uni: ['lollipop', 'rainbow', 'star', 'candy'], biene: ['blossom', 'flower', 'heart', 'ladybug']
 };
 const sfx = {
   touch: () => tone([1320], { dur: .035, vol: .035 }),
@@ -319,7 +320,7 @@ const ICON = {
   home: C(`<path d="M8 22v20h32V22L24 9z" fill="#ffd23f" ${INK}/><path d="M24 5 3 23l3.2 3.4L24 11.5l17.8 14.9L45 23z" fill="#ff5d8f" ${INK}/><rect x="19" y="29" width="10" height="13" rx="2.5" fill="#9b5de5" ${INK}/><rect x="31" y="26" width="6" height="6" rx="1.5" fill="#bfe9ff" ${INK}/>`),
   undo: C(`<path d="M21 6 5 19l16 13v-8c10 0 16 4 20 14 2-14-5-23-20-24z" fill="#ff9f1c" ${INK}/><path d="M24 18c5 1 8 3 10 6" stroke="#fff" stroke-width="2.5" fill="none" opacity=".7"/>`),
   // „Anderes Auto“, „anderes Boot“ …: das Ding selbst mit einem Tausch-Pfeil
-  ...Object.fromEntries(Object.entries({ sw_auto: 'car-cabrio', sw_flug: 'plane-prop', sw_boot: 'boat-sail', sw_heli: 'heli-small', sw_kite: 'umbrella', sw_uni: 'rainbow', sw_maus: 'cheese', sw_xmas: 'fir' }).map(([k, n]) => [k, C(`<image href="img/${n}.webp" x="1" y="0" width="46" height="37"/><circle cx="35" cy="35" r="12.5" fill="#6cc551" stroke="#fff" stroke-width="2.5"/><path d="M41 35a6 6 0 1 1-2-4.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M41.6 27v5.4h-5.4z" fill="#fff" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/>`)])),
+  ...Object.fromEntries(Object.entries({ sw_auto: 'car-cabrio', sw_flug: 'plane-prop', sw_boot: 'boat-sail', sw_heli: 'heli-small', sw_kite: 'umbrella', sw_uni: 'rainbow', sw_biene: 'bee', sw_maus: 'cheese', sw_xmas: 'fir' }).map(([k, n]) => [k, C(`<image href="img/${n}.webp" x="1" y="0" width="46" height="37"/><circle cx="35" cy="35" r="12.5" fill="#6cc551" stroke="#fff" stroke-width="2.5"/><path d="M41 35a6 6 0 1 1-2-4.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M41.6 27v5.4h-5.4z" fill="#fff" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/>`)])),
   newpage: C(`<path d="M10 4h20l8 8v32H10z" fill="#fff" ${INK}/><path d="M30 4v8h8" fill="#e3d1ff" ${INK}/><path d="M24 17l2.8 6.2 6.2 2.8-6.2 2.8L24 35l-2.8-6.2-6.2-2.8 6.2-2.8z" fill="#ffd23f" stroke="#e8a200" stroke-width="1.6"/><circle cx="16" cy="37" r="2.2" fill="#ff5d8f"/><circle cx="33" cy="38" r="1.8" fill="#4cc9f0"/><circle cx="15" cy="14" r="1.6" fill="#2bb3a3"/>`),
   save: C(`<rect x="4" y="14" width="40" height="28" rx="7" fill="#4cc9f0" ${INK}/><path d="M16 14l3-6h10l3 6" fill="#4cc9f0" ${INK}/><circle cx="24" cy="28" r="9" fill="#fff" ${INK}/><circle cx="24" cy="28" r="4.5" fill="#9b5de5"/><circle cx="22" cy="26" r="1.5" fill="#fff"/><circle cx="37" cy="20" r="2.2" fill="#ffd23f"/>`),
   grid: C(`<rect x="4" y="4" width="18" height="18" rx="4" fill="#ffb3cf" ${INK}/><rect x="26" y="4" width="18" height="18" rx="4" fill="#ffe08a" ${INK}/><rect x="4" y="26" width="18" height="18" rx="4" fill="#b8f2e6" ${INK}/><rect x="26" y="26" width="18" height="18" rx="4" fill="#e3d1ff" ${INK}/><path d="M13 18c-5-3-6-6-4-8 1.5-1.5 3.5-.5 4 1 .5-1.5 2.5-2.5 4-1 2 2 1 5-4 8z" fill="#ff5d8f"/><path d="M35 7.5l1.8 3.8 4 .5-3 2.8.8 4-3.6-2-3.6 2 .8-4-3-2.8 4-.5z" fill="#f2b700"/><circle cx="13" cy="35" r="5" fill="#2bb3a3"/><path d="M30 40l5-9 5 9z" fill="#9b5de5"/>`),
@@ -348,6 +349,7 @@ const ICON = {
   m_zug: `<svg class="ico" viewBox="0 0 24 24"><rect x="2" y="8" width="8" height="8" rx="1.5" fill="#9b5de5"/><rect x="11" y="10" width="5.5" height="6" rx="1.2" fill="#ff8fc3"/><rect x="17.5" y="10" width="5" height="6" rx="1.2" fill="#4cc9f0"/><rect x="4" y="5" width="3" height="3" fill="#9b5de5"/><circle cx="4.5" cy="18" r="1.8" fill="#444"/><circle cx="8" cy="18" r="1.8" fill="#444"/><circle cx="13.7" cy="18" r="1.5" fill="#444"/><circle cx="20" cy="18" r="1.5" fill="#444"/></svg>`
 };
 ICON.trash = ICON.bin;
+ICON.note = C(`<path d="M18 35V11l21-5v24" fill="none" stroke="#9b5de5" stroke-width="5"/><ellipse cx="13" cy="36" rx="7" ry="5.500" fill="#ff5d8f" ${INK}/><ellipse cx="34" cy="31" rx="7" ry="5.500" fill="#ff5d8f" ${INK}/>`);
 ICON.lights = C(`<path d="M24 4a13 13 0 0 0-7 24v5h14v-5A13 13 0 0 0 24 4z" fill="#ffe066" ${INK}/><rect x="17" y="33" width="14" height="8" rx="2" fill="#bcc8d8" ${INK}/><path d="M6 10l4 3M42 10l-4 3M3 22h5M45 22h-5" stroke="#ffb703" stroke-width="3"/><path d="M20 20q4 4 8 0" fill="none" stroke="#e8a200" stroke-width="2"/>`);
 
 /* ---------- Große Ja/Nein-Frage (z. B. „Alles weg?“) ---------- */
