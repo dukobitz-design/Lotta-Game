@@ -202,6 +202,8 @@
   const segG = $('.un-segs', paintBox), glowG = $('.un-glow', paintBox), rbSvg = $('.un-rb', paintBox), bubble = $('.un-bubble', paintBox), bowl = $('.un-bowl', paintBox), brushEl = $('.un-brush', paintBox), sleigh = $('.un-sleigh', paintBox);
   const pt = { arc: 0, painted: null, brush: null, bowl: [], wrong: 0, nagT: 0, busy: false };
   function santa(t, speak = true) { bubble.textContent = t; bubble.classList.remove('pop'); void bubble.offsetWidth; bubble.classList.add('pop'); if (speak) say(t); }
+  // Weihnachtsmann und Einhorn antippen: sie freuen sich
+  $('.un-santa-e', paintBox).addEventListener('click', e => { const t = e.currentTarget; t.classList.remove('hopp'); void t.offsetWidth; t.classList.add('hopp'); tone([196, 175, 165], { dur: .2, type: 'triangle', gap: .22, vol: .2 }); say(pick(['Ho ho ho!', 'Ho ho ho! Das kitzelt!', 'Ho ho ho! Du malst toll!'])); });
   function startPaint() {
     mode = 'paint'; stopLoop(); hideAll(); paintBox.style.display = ''; stage.dataset.phase = 'paint';
     pt.arc = 0; segG.innerHTML = ''; bubble.textContent = 'Ho ho ho!'; sleigh.classList.remove('fly'); paintBox.classList.remove('done');

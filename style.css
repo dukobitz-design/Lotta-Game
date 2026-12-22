@@ -946,3 +946,4 @@ svg { display: block; }
 @media (orientation: portrait) and (min-width: 600px) { .k-spot, .un-card { width: min(68%, 26vh); } }
 @media (orientation: landscape) and (min-height: 700px) and (min-width: 1100px) and (max-width: 1299px) { .x-item { min-width: 70px; width: 72px; } .x-tray { gap: 6px; } }
 @media (orientation: landscape) and (min-height: 700px) and (max-width: 1099px) { .x-tray { display: grid; grid-template-columns: repeat(7, 72px); justify-content: center; } }
+@keyframes hopp { 30% { transform: translateY(-14%) scale(1.06, .97); } 60% { transform: none; } 75% { transform: scale(1.05, .94); } } .un-santa-e.hopp { animation: hopp .6s ease-out; } .un-santa-e { cursor: pointer; }

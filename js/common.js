@@ -113,6 +113,30 @@ function whoosh({ from = 400, to = 1800, dur = .3, vol = .12, q = 1.2 } = {}) {
   g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * .25); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
   n.connect(f); f.connect(g); g.connect(soundBus(a)); n.start(t, Math.random() * .5); n.stop(t + dur + .05);
 }
+// Jedes Spiel hat seinen eigenen kleinen Jubelklang: Töne, Klangart, Abstand, Lautstärke
+const JINGLE = {
+  home: [[523, 659, 784, 1047, 1319], 'triangle', .09, .15],
+  zahlen: [[523, 587, 659, 698, 784, 1047], 'triangle', .08, .15],
+  abc: [[659, 784, 659, 1047, 1319], 'triangle', .1, .15],
+  maus: [[784, 988, 1175, 988, 1175, 1568], 'triangle', .075, .13],
+  xmas: [[1319, 1319, 1319, 1568, 1047, 1175, 1319], 'sine', .13, .13],
+  dino: [[392, 523, 659, 523, 784], 'triangle', .11, .17],
+  dzoo: [[392, 494, 587, 784, 587, 784], 'triangle', .1, .16],
+  friseur: [[880, 1109, 1319, 1760], 'sine', .08, .13],
+  flug: [[392, 523, 659, 784, 1047], 'triangle', .11, .16],
+  auto: [[392, 392, 392, 523, 659, 784], 'square', .1, .06],
+  boot: [[440, 554, 659, 554, 880], 'triangle', .13, .16],
+  heli: [[523, 698, 880, 1047], 'triangle', .1, .16],
+  kite: [[587, 740, 880, 1175, 880, 1175], 'triangle', .09, .14],
+  uni: [[1047, 1175, 1319, 1568, 1760, 2093], 'sine', .08, .12]
+};
+// ... und sein eigenes Konfetti
+const KONFETTI = {
+  zahlen: ['#1', '#2', '#3', '#4', '#5'], abc: ['#A', '#B', '#C', '#L', '#O', '#T'], maus: ['cheese', 'cheese', 'flower'],
+  xmas: ['snowflake', 'snowflake', 'star', 'bell'], dino: ['heart', 'strawberry', 'blossom'], dzoo: ['banana', 'carrot', 'peanuts', 'heart'],
+  friseur: ['bow', 'heart', 'blossom'], flug: ['star', 'cloud', 'balloon'], auto: ['star', 'trophy', 'star'], boot: ['shell', 'fish-orange', 'fish-blue'],
+  heli: ['gift', 'balloon', 'heart'], kite: ['dolphin', 'shell', 'star'], uni: ['lollipop', 'rainbow', 'star', 'candy']
+};
 const sfx = {
   touch: () => tone([1320], { dur: .035, vol: .035 }),
   tap: () => tone([990], { dur: .05, vol: .06 }),
@@ -123,7 +147,7 @@ const sfx = {
   splash: () => { whoosh({ from: 700, to: 2600, dur: .16, vol: .22, q: .7 }); later(() => whoosh({ from: 2200, to: 500, dur: .4, vol: .16, q: .7 }), 90); },
   swish: () => whoosh({ from: 350, to: 2200, dur: .32, vol: .1 }),
   soft: () => tone([392, 330], { dur: .16, type: 'sine', vol: .12, gap: .13 }),
-  win: () => { tone([523, 659, 784, 1047, 1319], { dur: .2, type: 'triangle', gap: .09, vol: .15 }); buzz([12, 40, 18]); later(() => tone([1568, 2093, 2637], { dur: .1, vol: .04, gap: .06 }), 460); },
+  win: () => { const w = JINGLE[currentScreen] || JINGLE.home; tone(w[0], { dur: .2, type: w[1], gap: w[2], vol: w[3] }); buzz([12, 40, 18]); later(() => tone([1568, 2093, 2637], { dur: .1, vol: .04, gap: .06 }), 460); },
   toot: () => tone([392, 392], { dur: .3, type: 'sawtooth', vol: .08, gap: .38 }),
   magic: () => tone([1047, 1319, 1568, 2093], { dur: .12, type: 'sine', vol: .08, gap: .05 })
 };
@@ -219,11 +243,12 @@ const Confetti = (() => {
   addEventListener('resize', resize); resize();
   const COLS = ['#ff5d8f', '#ffca3a', '#8ac926', '#4cc9f0', '#9b5de5', '#ff8fab', '#f15bb5', '#00bbf9'];
   function burst(x = innerWidth / 2, y = innerHeight / 3, n = 90) {
-    if (stale()) return; if (calmMotion.matches) n = Math.min(n, 16);
+    if (stale()) return; if (calmMotion.matches) n = Math.min(n, 16); const eigen = KONFETTI[currentScreen];
     for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2, s = 4 + Math.random() * 10;
       parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 7, r: 7 + Math.random() * 9, c: COLS[i % COLS.length],
         rot: Math.random() * 6, vr: (Math.random() - .5) * .4, life: 100 + Math.random() * 50, k: Math.random() < .45 ? 'star' : Math.random() < .5 ? 'heart' : 'rect' });
+      if (eigen && i % 3 === 0) { const p = parts[parts.length - 1], w = pick(eigen); if (w[0] === '#') p.txt = w.slice(1); else p.im = spr(w); p.r = 20 + Math.random() * 12; p.vr *= .35; p.rot = (Math.random() - .5) * .8; }
     }
     if (!raf) raf = requestAnimationFrame(step);
   }
@@ -245,7 +270,9 @@ const Confetti = (() => {
       p.vy += p.g || .32; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.rot += p.vr;
       ctx.save(); ctx.translate(p.x * d, p.y * d); ctx.rotate(p.rot); ctx.fillStyle = p.c;
       const r = p.r * d * Math.min(1, p.life / 14);
-      if (p.k === 'star') star(r); else if (p.k === 'heart') heart(r * .8); else ctx.fillRect(-r / 2, -r / 4, r, r / 2);
+      if (p.txt) { ctx.font = `700 ${r * 1.7}px Fredoka, "Arial Rounded MT Bold", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = r * .22; ctx.lineJoin = 'round'; ctx.strokeStyle = '#fff'; ctx.strokeText(p.txt, 0, 0); ctx.fillText(p.txt, 0, 0); }
+      else if (p.im) { const im = p.im; if (im.complete && im.naturalWidth) { const f = 2 * r / Math.max(im.naturalWidth, im.naturalHeight); ctx.drawImage(im, -im.naturalWidth * f / 2, -im.naturalHeight * f / 2, im.naturalWidth * f, im.naturalHeight * f); } }
+      else if (p.k === 'star') star(r); else if (p.k === 'heart') heart(r * .8); else ctx.fillRect(-r / 2, -r / 4, r, r / 2);
       ctx.restore();
     }
     raf = parts.length ? requestAnimationFrame(step) : (ctx.clearRect(0, 0, c.width, c.height), null);
