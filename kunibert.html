@@ -635,13 +635,12 @@ const IC = {
 };
 $('#bHome').innerHTML = $('#eHome').innerHTML = IC.home; $('#eAgain').innerHTML = IC.again;
 /* Knöpfe lösen beim Loslassen aus, auch wenn der Finger etwas rutscht. */
-let busy = 0;
 function press(b, fn) {
-  let id = null; const off = () => { id = null; b.classList.remove('dn'); };
+  let id = null, busy = 0; const gap = b.id === 'bHome' || b.id === 'lHome' ? 800 : 300; const off = () => { id = null; b.classList.remove('dn'); };
   b.addEventListener('pointerdown', e => { if (e.button > 0) return; e.preventDefault(); id = e.pointerId; b.classList.add('dn'); audio(); snd.tap(); lastTouch = performance.now(); unhint(); try { b.setPointerCapture(id); } catch (_) {} });
   b.addEventListener('pointerup', e => { if (e.pointerId !== id) return; const r = b.getBoundingClientRect(); off(); if (e.clientX > r.left - 40 && e.clientX < r.right + 40 && e.clientY > r.top - 40 && e.clientY < r.bottom + 40) run(); });
   b.addEventListener('pointercancel', off); b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); run(); } });
-  const run = () => { const n = performance.now(); if (n - busy < 350) return; busy = n; fn(); };
+  const run = () => { const n = performance.now(); if (n - busy < gap) return; busy = n; fn(); };
 }
 GAMES.forEach(([n, s, pic]) => { const b = document.createElement('button'); b.className = 'g'; b.setAttribute('aria-label', n); b.innerHTML = pic; $('#menu').appendChild(b); press(b, () => { home.greeted = true; snd.hop(); go(s); }); });
 press($('#bHome'), () => { if (scene === home) { if (HOST) { clearAll(); wind.stop(); HOST.home(); } } else { leave(); go(home); } }); press($('#eHome'), () => { leave(); go(home); }); press($('#eAgain'), () => { const s = scene; leave(); go(s); });
