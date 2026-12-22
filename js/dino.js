@@ -77,7 +77,7 @@
     return g;
   }
   function clearScene() {
-    token++; props.innerHTML = ''; front.innerHTML = ''; tray.innerHTML = '';
+    token++; props.innerHTML = ''; front.innerHTML = ''; tray.innerHTML = ''; tray.classList.toggle('flach', mode === 'zaehne');
     part('.d-dirt').innerHTML = ''; night.setAttribute('opacity', 0); zzz.setAttribute('opacity', 0); stopMelody();
     $('.d-inner', dino).classList.remove('dance'); want.innerHTML = '';
   }

@@ -27,7 +27,7 @@
   $$('.z-card', zielBox).forEach(b => b.addEventListener('click', () => { ziel = ZIELE[b.dataset.z]; sfx.magic(); startRunway(); }));
   // Am Ziel: nochmal fliegen
   const endBox = document.createElement('div'); endBox.className = 'v-end'; stage.appendChild(endBox);
-  endBox.innerHTML = `<button class="g-go" id="fl-again">${ICON.check}<b>Nochmal fliegen</b></button>`;
+  endBox.innerHTML = `<button class="g-go" id="fl-again">${ICON.again}<b>Nochmal fliegen</b></button>`;
   $('#fl-again').addEventListener('click', () => { sfx.pop(); showZiel(); });
 
   const garage = makeGarage(stage, {

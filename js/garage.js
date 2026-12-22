@@ -184,7 +184,7 @@ function makeGarage(host, { kinds, question, paintSay, goLabel, onGo, cls }) {
     box.innerHTML = `<div class="g-paint"><div class="g-prev">${prevSVG()}</div>
       <div class="g-side"><div class="g-sw">${VCOLORS.map(c => `<button class="swatch${c === color ? ' sel' : ''}" style="--c:${c}" data-c="${c}" aria-label="Farbe"></button>`).join('')}</div>
       <div class="g-dec">${DECALS.map(d => `<button class="g-decb${d === decal ? ' sel' : ''}" data-d="${d}" aria-label="Aufkleber"><svg viewBox="-16 -16 32 32">${d ? decalSVG(d, 0, 0, 26) : `<path d="M-9-9 9 9M9-9-9 9" stroke="#c8b8e8" stroke-width="4" stroke-linecap="round"/>`}</svg></button>`).join('')}</div>
-      <button class="g-go" aria-label="${goLabel}">${ICON.check}<b>${goLabel}</b></button></div></div>`;
+      <button class="g-go" aria-label="${goLabel}">${ICON.go}<b>${goLabel}</b></button></div></div>`;
     const prev = $('.g-prev', wrap);
     const upd = () => { prev.innerHTML = prevSVG(); prev.classList.remove('boing'); void prev.offsetWidth; prev.classList.add('boing'); };
     $$('.swatch', wrap).forEach(b => b.addEventListener('click', () => { color = b.dataset.c; $$('.swatch', wrap).forEach(x => x.classList.toggle('sel', x === b)); sfx.pop(); upd(); }));

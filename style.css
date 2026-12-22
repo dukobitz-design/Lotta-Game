@@ -894,3 +894,6 @@ svg { display: block; }
   .wagon .slot { width: clamp(128px, 17vmin, 180px); height: clamp(128px, 17vmin, 180px); } .wagon .ntile { width: 100%; height: 100%; }
 }
 @media (min-width: 740px) and (min-height: 900px) and (orientation: portrait) { .wagon .slot { width: 102px; height: 102px; } .wagon .ntile { width: 100%; height: 100%; } .wagon .ntile span, .wagon .slot .ghost { font-size: 74px; } .loco { width: 128px; } }
+/* Dino: ohne Tablett rückt das Zimmer etwas hoch, damit unten nichts abgeschnitten ist */
+@media (min-height: 561px) { #d-tray:empty:not(.flach) { display: block !important; height: 5vh; min-height: 0; padding: 0; pointer-events: none; } }
+@media (min-height: 561px) and (orientation: portrait) { #d-tray:empty { height: 13vh; } }

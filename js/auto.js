@@ -180,7 +180,7 @@
       endBox.innerHTML = `<div class="c-win"><div class="g-q">${picHTML('🏆')} Lotta gewinnt!</div>
         <div class="c-podium">${pod(order[1], 2, 90)}${pod(order[0], 1, 130)}${pod(order[2], 3, 60)}</div>
         <div class="c-stars">${picHTML('⭐')} ${stars} Sterne gesammelt</div>
-        <div class="c-btns"><button class="g-go" id="au-again">${ICON.check}<b>Nochmal fahren</b></button><button class="g-go alt" id="au-new">${ICON.newpage}<b>Anderes Auto</b></button></div></div>`;
+        <div class="c-btns"><button class="g-go" id="au-again">${ICON.again}<b>Nochmal fahren</b></button><button class="g-go alt" id="au-new">${ICON.newpage}<b>Anderes Auto</b></button></div></div>`;
       endBox.classList.add('show');
       $('#au-again').addEventListener('click', once(() => { sfx.pop(); startRace(); }));
       $('#au-new').addEventListener('click', () => { sfx.pop(); showGarage(); });

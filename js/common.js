@@ -305,6 +305,8 @@ const ICON = {
   bin: C(`<path d="M9 14h30l-3 28H12z" fill="#7cc6ff" ${INK}/><rect x="6" y="9" width="36" height="6" rx="3" fill="#3d8bfd" ${INK}/><path d="M19 9V6h10v3" fill="none" ${INK}/><path d="M18 21v15M24 21v15M30 21v15" stroke="#fff" stroke-width="3"/>`),
   yes: C(`<circle cx="24" cy="24" r="21" fill="#6cc551" stroke="#3f9a2c" stroke-width="3"/><path d="m13 25 8 8 15-17" fill="none" stroke="#fff" stroke-width="6"/>`),
   no: C(`<circle cx="24" cy="24" r="21" fill="#ff6b6b" stroke="#d63c3c" stroke-width="3"/><path d="m15 15 18 18M33 15 15 33" stroke="#fff" stroke-width="6"/>`),
+  again: C(`<circle cx="24" cy="24" r="21" fill="#fff"/><path d="M34.500 17.500A12 12 0 1 0 36 26" fill="none" stroke="#3f9a2c" stroke-width="5.500" stroke-linecap="round"/><path d="M38 9.500 37 21 26.500 17.500Z" fill="#3f9a2c" stroke="#3f9a2c" stroke-width="2" stroke-linejoin="round"/>`),
+  go: C(`<circle cx="24" cy="24" r="21" fill="#fff"/><path d="M18 13.500v21L36 24z" fill="#3f9a2c" stroke="#3f9a2c" stroke-width="3" stroke-linejoin="round"/>`),
   check: C(`<circle cx="24" cy="24" r="21" fill="#6cc551" stroke="#3f9a2c" stroke-width="3"/><path d="m13 25 8 8 15-17" fill="none" stroke="#fff" stroke-width="6"/>`),
   backspace: C(`<path d="M17 9h25a3 3 0 0 1 3 3v24a3 3 0 0 1-3 3H17L3 24z" fill="#ff9f1c" ${INK}/><path d="m22 17 14 14M36 17 22 31" stroke="#fff" stroke-width="5"/>`),
   mouth: C(`<path d="M6 12h36a3 3 0 0 1 3 3v19a3 3 0 0 1-3 3H22l-10 8v-8H6a3 3 0 0 1-3-3V15a3 3 0 0 1 3-3z" fill="#4cc9f0" ${INK}/><circle cx="14" cy="24.5" r="3" fill="#fff"/><circle cx="24" cy="24.5" r="3" fill="#fff"/><circle cx="34" cy="24.5" r="3" fill="#fff"/>`),

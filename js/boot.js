@@ -20,7 +20,7 @@
   stage.appendChild(horn);
   horn.addEventListener('click', () => { tone([196, 196], { dur: .45, type: 'sawtooth', vol: .09, gap: .55 }); hornT = 1.2; });
   const endBox = document.createElement('div'); endBox.className = 'v-end'; stage.appendChild(endBox);
-  endBox.innerHTML = `<button class="g-go" id="bo-again">${ICON.check}<b>Nochmal fahren</b></button>`;
+  endBox.innerHTML = `<button class="g-go" id="bo-again">${ICON.again}<b>Nochmal fahren</b></button>`;
   $('#bo-again').addEventListener('click', once(() => { sfx.pop(); startTrip(); }));
 
   function hideAll() { garage.hide(); endBox.classList.remove('show'); horn.classList.remove('show'); S.cv.style.display = 'none'; stopLoop(); engine.stop(); }

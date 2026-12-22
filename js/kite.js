@@ -81,7 +81,7 @@
     setup.innerHTML = `<div class="k-q">Welche Farbe hat dein Kite?</div>
       <div class="k-prev">${kiteSVG(kiteCol)}<b>${kiteSize} m</b></div>
       <div class="k-cols">${KCOLORS.map(c => `<button class="swatch${c === kiteCol ? ' sel' : ''}" style="--c:${c}" data-c="${c}" aria-label="Farbe"></button>`).join('')}</div>
-      <button class="g-go" id="ki-go">${ICON.check}<b>Los!</b></button>`;
+      <button class="g-go" id="ki-go">${ICON.go}<b>Los!</b></button>`;
     $$('.k-cols .swatch', setup).forEach(b => b.addEventListener('click', () => { kiteCol = b.dataset.c; $$('.k-cols .swatch', setup).forEach(x => x.classList.toggle('sel', x === b)); $('.k-prev', setup).innerHTML = kiteSVG(kiteCol) + `<b>${kiteSize} m</b>`; sfx.pop(); }));
     $('#ki-go').addEventListener('click', once(() => { sfx.win(); startRide(); }));
   }
@@ -92,7 +92,7 @@
   stage.appendChild(jumpBtn);
   jumpBtn.addEventListener('pointerdown', e => { e.preventDefault(); doJump(); });
   const endBox = document.createElement('div'); endBox.className = 'v-end'; stage.appendChild(endBox);
-  endBox.innerHTML = `<button class="g-go" id="ki-again">${ICON.check}<b>Nochmal kiten</b></button>`;
+  endBox.innerHTML = `<button class="g-go" id="ki-again">${ICON.again}<b>Nochmal kiten</b></button>`;
   $('#ki-again').addEventListener('click', once(() => { sfx.pop(); showSpots(); }));
 
   /* ---------- Fahren ---------- */

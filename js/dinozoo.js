@@ -24,7 +24,7 @@
     <div class="dz-party"></div>
   </div>
   <footer class="bottombar dz-foods" id="dz-foods"></footer>
-  <div class="v-end dz-end"><button class="g-go" id="dz-again">${ICON.check}<b>Nochmal füttern</b></button></div>`);
+  <div class="v-end dz-end"><button class="g-go" id="dz-again">${ICON.again}<b>Nochmal füttern</b></button></div>`);
   const animalEl = $('.dz-animal', scr), bubble = $('.dz-bubble', scr), foods = $('#dz-foods'), prog = $('#dz-prog'), dinoEl = $('.dz-dino', scr), pen = $('.dz-pen', scr), party = $('.dz-party', scr), endBox = $('.dz-end', scr);
 
   let round = [], idx = 0, busy = false, token = 0, tries = 0;

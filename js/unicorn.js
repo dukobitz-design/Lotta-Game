@@ -33,7 +33,7 @@
   }
   function hideAll() { menu.style.display = 'none'; S.cv.style.display = 'none'; paintBox.style.display = 'none'; candyBar.style.display = 'none'; }
   function showEnd(label, again) {
-    endBox.innerHTML = `<button class="g-go" id="un-again">${ICON.check}<b>${label}</b></button><button class="g-go alt" id="un-back">${uniSVG}<b>Etwas anderes</b></button>`;
+    endBox.innerHTML = `<button class="g-go" id="un-again">${ICON.again}<b>${label}</b></button><button class="g-go alt" id="un-back">${uniSVG}<b>Etwas anderes</b></button>`;
     endBox.classList.add('show');
     $('#un-again').addEventListener('click', once(() => { sfx.pop(); endBox.classList.remove('show'); again(); }));
     $('#un-back').addEventListener('click', once(() => { sfx.pop(); showMenu(); }));
@@ -335,10 +335,14 @@
     const chew = cd.eatT > 0 ? Math.sin(T * 18) * .05 : 0; if (cd.eatT > 0) cd.eatT -= dt;
     drawUni(ux, uy, uw, chew, true);
     const jx = W * .1, jy = H * .78;
-    ctx.fillStyle = 'rgba(200,235,255,.55)'; ctx.strokeStyle = '#9fcfe8'; ctx.lineWidth = 4; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(jx - 60, jy - 110, 120, 150, 24) : ctx.rect(jx - 60, jy - 110, 120, 150); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#ff8fc3'; ctx.fillRect(jx - 50, jy - 124, 100, 16);
-    for (let i = 0; i < Math.min(cd.jar, 12); i++) emoji(pick ? ['🍭', '🍬'][i % 2] : '🍬', jx - 34 + (i % 4) * 23, jy + 20 - Math.floor(i / 4) * 30, 26);
-    ctx.fillStyle = '#4a3560'; ctx.font = '900 26px Fredoka, ui-rounded, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(cd.jar, jx, jy - 140);
+    const rr = (x, y, w, h, r) => { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); };
+    ctx.fillStyle = 'rgba(80,60,120,.16)'; ctx.beginPath(); ctx.ellipse(jx, jy + 44, 78, 12, 0, 0, 7); ctx.fill();
+    const gl = ctx.createLinearGradient(jx - 72, 0, jx + 72, 0); gl.addColorStop(0, 'rgba(255,255,255,.85)'); gl.addColorStop(.25, 'rgba(214,240,255,.5)'); gl.addColorStop(.8, 'rgba(190,228,250,.55)'); gl.addColorStop(1, 'rgba(255,255,255,.8)');
+    ctx.fillStyle = gl; rr(jx - 72, jy - 116, 144, 160, 34); ctx.fill();
+    for (let i = 0; i < Math.min(cd.jar, 12); i++) { ctx.save(); ctx.translate(jx - 40 + (i % 3) * 40 + (Math.floor(i / 3) % 2 ? 6 : -4), jy + 14 - Math.floor(i / 3) * 33); ctx.rotate(((i * 47) % 60 - 30) * Math.PI / 180); emoji(['🍭', '🍬'][i % 2], 0, 0, 44); ctx.restore(); }
+    ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 5; rr(jx - 72, jy - 116, 144, 160, 34); ctx.stroke(); ctx.lineWidth = 8; ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.beginPath(); ctx.moveTo(jx - 54, jy - 78); ctx.lineTo(jx - 54, jy - 6); ctx.stroke();
+    const lid = ctx.createLinearGradient(0, jy - 146, 0, jy - 112); lid.addColorStop(0, '#ffb3d6'); lid.addColorStop(1, '#f0609f'); ctx.fillStyle = lid; rr(jx - 66, jy - 144, 132, 34, 14); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(jx, jy - 162, 25, 0, 7); ctx.fill(); ctx.fillStyle = '#4a3560'; ctx.font = '700 30px Fredoka, ui-rounded, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(cd.jar, jx, jy - 160); ctx.textBaseline = 'alphabetic';
     if (cd.phase === 'wind' || cd.phase === 'done') {
       drawLolli(g.x, g.y, g.R, cd.rings, cd.acc, cd.cur, cd.phase === 'done' ? Math.sin(T * 3) * .06 : 0);
       if (cd.phase === 'wind' && !cd.down && cd.rings.length < 2) { const a = T * 3; emoji('👆', g.x + Math.cos(a) * g.R * .6, g.y + Math.sin(a) * g.R * .6 + 20, 54); }
