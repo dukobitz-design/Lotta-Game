@@ -56,35 +56,40 @@
     foam.innerHTML = ''; acc.innerHTML = ''; fx.innerHTML = '';
     drawHair();
   }
-  function strandPath(s) {
-    // Mittlere Strähnen werden zum Pony und sind kurz
-    if (s.mid) { const L = Math.min(s.L, BANG); return `M${s.ax} ${s.ay}Q${s.ax + (s.ax - CX) * .3} ${s.ay + L * .6} ${s.ax + (s.ax - CX) * .2} ${s.ay + L}`; }
-    const ox = s.side * (Math.abs(s.ax - CX) < 100 ? 70 : 40);
-    const ex = s.ax + ox + s.side * 18, ey = s.ay + s.L;
-    if (curl > .05) {
-      let d = `M${s.ax} ${s.ay}`; const n = Math.max(2, Math.round(s.L / 55));
-      for (let k = 1; k <= n; k++) {
-        const t = k / n, x = s.ax + ox * Math.min(1, t * 2) + s.side * 18 * t, y = s.ay + s.L * t;
-        d += ` Q${x + (k % 2 ? 1 : -1) * 40 * curl} ${y - s.L / n / 2} ${x} ${y}`;
-      }
-      return d;
-    }
-    return `M${s.ax} ${s.ay}C${s.ax + ox} ${s.ay + 40} ${s.ax + ox} ${s.ay + s.L * .5} ${ex} ${ey}`;
-  }
   function strandAt(s, y) { // ungefähre x-Position einer Strähne bei Höhe y
     const t = clamp((y - s.ay) / Math.max(1, s.L), 0, 1);
     const ox = s.mid ? 0 : s.side * (Math.abs(s.ax - CX) < 100 ? 70 : 40);
     return s.ax + ox * Math.min(1, t * 2) + (s.mid ? 0 : s.side * 18 * t);
   }
-  function drawHair() {
-    const sw = 46;
-    const lock = (p, col, w) => `<g data-flat="1" fill="none" stroke-linecap="round"><path d="${p}" stroke="${shadeC(col)}" stroke-width="${w + 5}"/><path d="${p}" stroke="${col}" stroke-width="${w}"/><path d="${p}" stroke="#2a1030" stroke-width="${w * .2}" opacity=".14" transform="translate(${w * .28} 2)"/><path d="${p}" stroke="#fff" stroke-width="${w * .2}" opacity=".3" transform="translate(${-w * .2} 0)"/><path d="${p}" stroke="#fff" stroke-width="${w * .07}" opacity=".35" transform="translate(${w * .06} 0)"/></g>`;
-    back.innerHTML = strands.filter(s => !s.mid).map(s => lock(strandPath(s), s.col, sw)).join('');
-    frontH.innerHTML = strands.filter(s => s.mid).map(s => lock(strandPath(s), s.col, 38)).join('')
-      + `<path d="M${CX - R - 16} ${HY + 34}A${R + 16} 214 0 0 1 ${CX + R + 16} ${HY + 34}Q${CX + R - 12} ${HY - 60} ${CX} ${HY - 90}Q${CX - R + 12} ${HY - 60} ${CX - R - 16} ${HY + 34}z" fill="${cap.col}" stroke="${shadeC(cap.col)}" stroke-width="3"/>`
-      + `<g data-flat="1" fill="none" stroke="#fff" stroke-linecap="round"><path d="M${CX - 104} ${HY - 78}Q${CX - 62} ${HY - 146} ${CX + 6} ${HY - 152}" stroke-width="11" opacity=".32"/><path d="M${CX + 36} ${HY - 148}q24 7 42 22" stroke-width="8" opacity=".26"/></g>`;
+  // Eine Strähne ist ein Band mit vielen feinen Haaren: oben breit, unten schmal
+  const mixC = (hex, k) => { const [r, g, b] = hexToRgb(hex), f = v => (k < 0 ? v * (1 + k) : v + (255 - v) * k) | 0; return `rgb(${f(r)},${f(g)},${f(b)})`; };
+  const smooth = p => { let d = `M${p[0][0].toFixed(1)} ${p[0][1].toFixed(1)}`; for (let i = 1; i < p.length - 1; i++) d += `Q${p[i][0].toFixed(1)} ${p[i][1].toFixed(1)} ${((p[i][0] + p[i + 1][0]) / 2).toFixed(1)} ${((p[i][1] + p[i + 1][1]) / 2).toFixed(1)}`; const e = p[p.length - 1]; return d + `L${e[0].toFixed(1)} ${e[1].toFixed(1)}`; };
+  function lock(s, w0, fine) {
+    const L = s.mid ? Math.min(s.L, BANG) : s.L, n = s.mid ? 5 : Math.max(5, Math.round(L / 26)), ox = s.side * (Math.abs(s.ax - CX) < 100 ? 70 : 40), mid = [];
+    if (s.mid) for (let k = 0; k <= n; k++) { const t = k / n, d = s.ax - CX, x0 = CX + 14 + d * .16, y0 = HY - 176, x1 = CX + d * 1.32, y1 = s.ay + L + Math.abs(d) * .06, qx = CX + d * 1.28, qy = HY - 168; mid.push([(1 - t) ** 2 * x0 + 2 * t * (1 - t) * qx + t * t * x1, (1 - t) ** 2 * y0 + 2 * t * (1 - t) * qy + t * t * y1]); }
+    else for (let k = 0; k <= n; k++) { const t = k / n, wave = Math.sin(t * L / 34 + s.i) * 17 * curl * Math.min(1, t * 3); mid.push([s.ax + ox * (1 - (1 - t) ** 2) + (s.side * 18 + (s.i % 4 - 1.5) * 13) * t * t + wave, s.ay + L * t]); }
+    const wd = t => w0 * (s.mid ? .22 + .78 * Math.sin(Math.min(1, t * 1.25) * Math.PI / 2) - .5 * t ** 5 : .74 + .26 * Math.sin(Math.min(1, t * 1.7) * Math.PI / 2) - .5 * t ** 3) / 2;
+    const at = (k, u) => { const a = mid[Math.max(0, k - 1)], b = mid[Math.min(n, k + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, w = wd(k / n) * u; return [mid[k][0] + (b[1] - a[1]) / l * w, mid[k][1] - (b[0] - a[0]) / l * w]; };
+    const le = [], ri = []; for (let k = 0; k <= n; k++) { le.push(at(k, -1)); ri.unshift(at(k, 1)); }
+    const e = mid[n], shape = smooth(le) + `Q${(e[0] + s.side * 2).toFixed(1)} ${(e[1] + wd(1) * 1.1).toFixed(1)} ${ri[0][0].toFixed(1)} ${ri[0][1].toFixed(1)}` + smooth(ri).slice(1).replace(/^[\d.-]+ [\d.-]+/, '') + 'Z';
+    let h = `<path d="${shape}" fill="${s.col}"/><path d="${shape}" fill="url(#f-${s.mid ? 'm' : 'l'}sh)"/>`;
+    for (let i = 0; i < fine; i++) { const u = -.86 + 1.72 * i / (fine - 1), dark = (i + s.i) % 2, p = mid.map((_, k) => at(k, u)); if ((i * 7 + s.i) % 3 === 0) p.pop(); h += `<path d="${smooth(p)}" fill="none" stroke="${mixC(s.col, dark ? -.36 : .34)}" stroke-width="${dark ? 2.6 : 3}" opacity="${dark ? .5 : .46}" stroke-linecap="round"/>`; }
+    return `<g data-flat="1">${h}</g>`;
   }
-  function shadeC(hex) { const [r, g, b] = hexToRgb(hex); return `rgb(${r * .7 | 0},${g * .7 | 0},${b * .7 | 0})`; }
+  const CAPD = `M${CX - R - 17} ${HY + 44}C${CX - R - 34} ${HY - 90} ${CX - 104} ${HY - 184} ${CX} ${HY - 184}S${CX + R + 34} ${HY - 90} ${CX + R + 17} ${HY + 44}Q${CX + R - 14} ${HY - 52} ${CX} ${HY - 92}Q${CX - R + 14} ${HY - 52} ${CX - R - 17} ${HY + 44}Z`;
+  function capHair() {
+    const c = cap.col, px = CX + 14, py = HY - 178; let h = '';
+    for (let i = 0; i <= 40; i++) { const u = i / 20 - 1, ex = CX + u * (R + 14), ey = HY + 40 - 128 * Math.sqrt(1 - Math.min(1, u * u)) + 8, qx = CX + u * 186, qy = HY - 180 + 66 * u * u, dk = i % 2; h += `<path d="M${px + u * 10} ${py + Math.abs(u) * 3}Q${qx.toFixed(1)} ${qy.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}" stroke="${mixC(c, dk ? -.34 : .3)}" stroke-width="${2.4 + (i * 5 % 4) * .7}" opacity="${dk ? .5 : .42}"/>`; }
+    return `<g data-flat="1"><path d="${CAPD}" fill="${c}"/><path d="${CAPD}" fill="url(#f-csh)"/><g clip-path="url(#f-ccl)" fill="none" stroke-linecap="round">${h}<path d="M${px} ${py - 4}Q${px - 3} ${py + 24} ${px + 3} ${py + 52}" stroke="${mixC(c, -.5)}" stroke-width="4" opacity=".55"/></g></g>`;
+  }
+  const HDEF = `<defs><linearGradient id="f-lsh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1030" stop-opacity=".42"/><stop offset=".3" stop-color="#2a1030" stop-opacity=".06"/><stop offset=".55" stop-color="#fff" stop-opacity=".14"/><stop offset="1" stop-color="#2a1030" stop-opacity=".22"/></linearGradient><linearGradient id="f-msh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1030" stop-opacity=".2"/><stop offset=".35" stop-color="#fff" stop-opacity=".2"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#2a1030" stop-opacity=".26"/></linearGradient><radialGradient id="f-csh" cx=".45" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#2a1030" stop-opacity=".34"/></radialGradient><clipPath id="f-ccl"><path d="${CAPD}"/></clipPath></defs>`;
+  function drawHair() {
+    const side = strands.filter(s => !s.mid).sort((a, b) => Math.abs(a.ax - CX) - Math.abs(b.ax - CX));
+    back.innerHTML = HDEF + side.map(s => lock(s, 84, 10)).join('');
+    const m = strands.filter(s => s.mid).sort((a, b) => Math.abs(b.ax - CX) - Math.abs(a.ax - CX));
+    frontH.innerHTML = capHair() + m.map(s => lock(s, 54, 7)).join('')
+      + `<g data-flat="1" clip-path="url(#f-ccl)" fill="none" stroke="#fff" pointer-events="none"><path d="M${CX - 112} ${HY - 82}Q${CX - 74} ${HY - 142} ${CX - 4} ${HY - 138}T${CX + 96} ${HY - 96}" stroke-width="20" stroke-dasharray="5 2 9 2 3 3 12 2 6 4 4 2" opacity=".13"/><path d="M${CX - 84} ${HY - 104}Q${CX - 54} ${HY - 140} ${CX} ${HY - 138}" stroke-width="10" stroke-dasharray="4 2 9 3 3 2" opacity=".2"/></g>`;
+  }
 
   /* ---- Werkzeuge ---- */
   const BUB = '<circle r="16" fill="#fff" opacity=".92" stroke="#cfe6fb" stroke-width="3"/><circle cx="-5" cy="-5" r="4" fill="#cfe6fb"/>';

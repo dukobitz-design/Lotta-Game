@@ -878,3 +878,19 @@ svg { display: block; }
   .x-tray { display: grid; grid-template-columns: repeat(7, 98px); gap: 10px; justify-content: center; } .x-item { width: 98px; height: 98px; }
   .slot { width: 178px; height: 178px; } .ntile { width: 160px; height: 160px; } .ntile span { font-size: 116px; } .wagon .slot { width: 128px; height: 128px; }
 }
+/* Runde 14: Reihen ohne einzelne Nachzügler, Zahlen größer */
+@media (orientation: portrait) and (max-width: 560px) {
+  #d-tray { display: grid; grid-template-columns: repeat(4, auto); justify-content: center; gap: 10px 14px; }
+  .x-tray { display: grid; grid-template-columns: repeat(5, 60px); justify-content: center; gap: 8px 12px; } .x-item { width: 60px; height: 60px; }
+  .f-tools { display: grid; grid-template-columns: repeat(4, 64px); justify-content: center; gap: 8px 16px; } .f-tool { width: 64px; height: 64px; } .f-tool .ico { width: 48px; height: 48px; }
+}
+@media (orientation: portrait) and (min-width: 700px) {
+  .bottombar .colors { display: grid; grid-template-columns: repeat(7, 62px); gap: 12px 26px; justify-content: center; max-width: none; } .bottombar .colors .swatch { width: 62px; height: 62px; }
+  .b-colors { flex-wrap: nowrap; gap: 9px; justify-content: center; flex: 1; } #s-bauen .spacer { display: none; } #s-bauen .swatch.small { width: 48px; height: 48px; flex: none; }
+}
+@media (orientation: landscape) and (min-width: 1000px) and (min-height: 700px) {
+  .slot { width: clamp(170px, 24vmin, 250px); height: clamp(170px, 24vmin, 250px); } .slot .ghost { font-size: clamp(110px, 16vmin, 170px); }
+  .ntile { width: clamp(150px, 21vmin, 220px); height: clamp(150px, 21vmin, 220px); } .ntile span { font-size: clamp(104px, 15vmin, 160px); }
+  .wagon .slot { width: clamp(128px, 17vmin, 180px); height: clamp(128px, 17vmin, 180px); } .wagon .ntile { width: 100%; height: 100%; }
+}
+@media (min-width: 740px) and (min-height: 900px) and (orientation: portrait) { .wagon .slot { width: 102px; height: 102px; } .wagon .ntile { width: 100%; height: 100%; } .wagon .ntile span, .wagon .slot .ghost { font-size: 74px; } .loco { width: 128px; } }
