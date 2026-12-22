@@ -21,7 +21,7 @@
   horn.addEventListener('click', () => { tone([196, 196], { dur: .45, type: 'sawtooth', vol: .09, gap: .55 }); hornT = 1.2; });
   const endBox = document.createElement('div'); endBox.className = 'v-end'; stage.appendChild(endBox);
   endBox.innerHTML = `<button class="g-go" id="bo-again">${ICON.check}<b>Nochmal fahren</b></button>`;
-  $('#bo-again').addEventListener('click', () => { sfx.pop(); startTrip(); });
+  $('#bo-again').addEventListener('click', once(() => { sfx.pop(); startTrip(); }));
 
   function hideAll() { garage.hide(); endBox.classList.remove('show'); horn.classList.remove('show'); S.cv.style.display = 'none'; stopLoop(); engine.stop(); }
   function showGarage() { hideAll(); phase = 'garage'; garage.pick(); }
@@ -36,19 +36,13 @@
     say('Leinen los! Tipp aufs Wasser, dann fährt das Boot dorthin. Hol die Tiere und bring sie zur Insel!');
     engine.start(); last = 0; startLoop();
   }
-  S.cv.addEventListener('pointerdown', e => {
-    if (phase !== 'sail') return; const p = S.pt(e); if (p.y < S.H * .42) return;
+  const steer = e => {
+    if (phase !== 'sail' && phase !== 'party') return false; const p = S.pt(e); if (p.y < S.H * .42) return;
+    if (phase === 'party') { burst(p.x, p.y, 10, ['#fff', '#bfe9ff']); sfx.splash(); return false; }
     let best = 0, bd = 1e9; for (let i = 0; i < 3; i++) { const dd = Math.abs(laneY(i) - p.y); if (dd < bd) { bd = dd; best = i; } }
-    if (best !== lane) { lane = best; sfx.click(); }
-  });
-  let down = false;
-  S.cv.addEventListener('pointerdown', () => { down = true; });
-  ['pointerup', 'pointercancel'].forEach(ev => S.cv.addEventListener(ev, () => { down = false; }));
-  S.cv.addEventListener('pointermove', e => {
-    if (phase !== 'sail' || !down) return;
-    const p = S.pt(e); if (p.y < S.H * .42) return;
-    let best = 0, bd = 1e9; for (let i = 0; i < 3; i++) { const dd = Math.abs(laneY(i) - p.y); if (dd < bd) { bd = dd; best = i; } } lane = best;
-  });
+    if (best !== lane) { lane = best; whoosh({ from: 500, to: 1500, dur: .3, vol: .1, q: .7 }); buzz(6); }
+  };
+  oneFinger(S.cv, { down: e => { if (steer(e) === false) return false; const p = S.pt(e); if (p.y > S.H * .42) burst(p.x, p.y, 5, ['#fff', '#bfe9ff']); }, move: steer });
 
   const emoji = (e, x, y, size, flip) => drawPic(ctx, e, x, y, size, flip);
   function burst(x, y, n, cols) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, s = 60 + Math.random() * 160; parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 80, l: .6 + Math.random() * .4, c: pick(cols) }); } }
@@ -118,8 +112,8 @@
       phase = 'party'; engine.stop(); horn.classList.remove('show');
       const ix = island.x - d;
       jumpers = aboard.map((a, i) => ({ e: a[0], t: -i * .35, x0: bx + w * .5, y0: laneY(ly) - h * .3, x1: ix + W * (.14 + i * .1), y1: H * .44 }));
-      setTimeout(() => { sfx.win(); Confetti.burst(innerWidth / 2, innerHeight * .35); say('Alle sind auf der Insel! Danke, Kapitänin Lotta! ' + lobText()); }, 400 + aboard.length * 350);
-      setTimeout(() => { if (phase === 'party') endBox.classList.add('show'); }, 2500 + aboard.length * 350);
+      later(() => { sfx.win(); Confetti.burst(innerWidth / 2, innerHeight * .35); say('Alle sind auf der Insel! Danke, Kapitänin Lotta! ' + lobText()); }, 400 + aboard.length * 350);
+      later(() => { if (phase === 'party') endBox.classList.add('show'); }, 2500 + aboard.length * 350);
     }
     if (phase === 'arrive' && island && island.x - d < W * .35) speed = Math.max(0, speed - 200 * dt);
     // Boot und Tiere je nach Spur von hinten nach vorne zeichnen
@@ -141,9 +135,9 @@
       wave(laneY(l) + 26, 5, 50, d * (0.8 + l * .15) + l * 90, ['rgba(61,183,230,.75)', 'rgba(43,160,214,.8)', 'rgba(30,140,200,.85)'][l]);
     }
     // Zähler: Plätze im Boot
-    const s = 50, x0 = W / 2 - GOAL * s / 2;
+    const s = Math.min(50, W / 9), x0 = W / 2 - GOAL * s / 2;
     ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x0 - 12, 10, GOAL * s + 24, s + 12, 22) : ctx.rect(x0 - 12, 10, GOAL * s + 24, s + 12); ctx.fill();
-    for (let i = 0; i < GOAL; i++) { if (aboard[i]) emoji(aboard[i][0], x0 + i * s + s / 2, 16 + s / 2, 40); else { ctx.fillStyle = '#cfeaf7'; ctx.beginPath(); ctx.arc(x0 + i * s + s / 2, 16 + s / 2, 12, 0, 7); ctx.fill(); } }
+    for (let i = 0; i < GOAL; i++) { if (aboard[i]) emoji(aboard[i][0], x0 + i * s + s / 2, 16 + s / 2, s * .8); else { ctx.fillStyle = '#cfeaf7'; ctx.beginPath(); ctx.arc(x0 + i * s + s / 2, 16 + s / 2, 12, 0, 7); ctx.fill(); } }
     // Funkeln
     parts = parts.filter(p => (p.l -= dt) > 0);
     for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; ctx.globalAlpha = Math.min(1, p.l * 2); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, 7); ctx.fill(); }
@@ -154,7 +148,7 @@
 
   $('#bo-garage').addEventListener('click', () => { sfx.pop(); showGarage(); });
   registerScreen('boot', {
-    enter() { if (!boat || phase === 'garage') showGarage(); else startTrip(); },
+    enter() { if (!boat || phase === 'garage') showGarage(); else { S.resize(); if (phase !== 'party') engine.start(); startLoop(); } },
     leave() { stopLoop(); engine.stop(); }
   });
 })();

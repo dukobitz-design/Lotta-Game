@@ -17,18 +17,44 @@ ART.kite = tile(crop('strand', 380, 330, 440) + '<path d="M96 34 104 98M150 26 1
 ART.uni = tile(crop('wolken', 330, 330, 440) + fig('unicorn', 20, 6, 160, 151));
 ART.zahlen = tile(crop('wiese', 380, 170, 300) + fig('tile-numbers', 12, 12, 176, 140)); ART.abc = tile(crop('wolken', 420, 380, 420) + fig('tile-letters', 12, 12, 176, 136));
 ART.bauen = tile(crop('zimmer', 300, 430, 420) + fig('tile-bricks', 26, 4, 148, 150)); ART.malen = tile(crop('wolken', 420, 260, 360) + fig('tile-palette', 18, 6, 164, 148)); ART.ausmalen = tile(crop('salon', 420, 260, 360) + fig('tile-crayons', 26, 4, 148, 150));
+ART.kuni = tile(crop('strand', 420, 360, 420) + '<image href="img/kunibert.svg" x="26" y="4" width="148" height="154"/>');
+ART.buch = tile(crop('nacht', 470, 300, 420) + '<g stroke="#5a3a1e" stroke-width="3.5" stroke-linejoin="round"><path d="M100 50C76 34 42 32 10 42V146C42 138 76 142 100 156 124 142 158 138 190 146V42C158 32 124 34 100 50Z" fill="#e5484d"/><path d="M100 46C78 32 48 30 20 38V136C48 130 78 134 100 147 122 134 152 130 180 136V38C152 30 122 32 100 46Z" fill="#fffaf0"/><path d="M100 46V147" fill="none" stroke-width="2.5"/></g><image href="img/kunibert.svg" x="24" y="38" width="72" height="92"/><path d="M114 60q26-11 52-7M114 78q26-11 52-7M114 96q26-11 52-7M114 114q26-11 34-9" fill="none" stroke="#cdbfa6" stroke-width="5" stroke-linecap="round"/>' + fig('star', 142, 0, 40, 40));
 $$('[data-art]').forEach(el => { el.innerHTML = ART[el.dataset.art]; });
 injectIcons();
 
 // Navigation
+let kuniTeil = '';
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-go]');
   if (!b) return;
   if (b.dataset.say) say(b.dataset.say, { label: true });
   sfx.pop();
-  const go = b.dataset.go;
-  if (b.classList.contains('tile')) irisTo(go, b);
-  else showScreen(go);
+  const go = b.dataset.go; kuniTeil = b.dataset.teil || '';
+  irisTo(go, b, go === 'home' ? '#ffb3cf' : '');
+});
+
+// Startseite: So viele Spalten, dass alle Kacheln und der Titel immer ganz zu sehen sind
+function fitHome() {
+  const home = $('#s-home'), box = $('.tiles', home), n = box.children.length, cs = getComputedStyle(home);
+  const W = innerWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), H = innerHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const title = clamp(Math.min(W * .24, H * .19), 46, 200), gap = clamp(Math.min(W, H) * .02, 7, 22), room = H - title * 1.12 - gap * 2 - 10;
+  let best = 0, cols = 4;
+  for (let c = 3; c <= 9; c++) {
+    const rows = Math.ceil(n / c), t = Math.min((W * .965 - gap * (c - 1)) / c, ((room - gap * (rows - 1)) / rows - 10) / .985);
+    if (t > best) { best = t; cols = c; }
+  }
+  best = Math.min(best, 236);
+  home.style.setProperty('--tile', best + 'px'); home.style.setProperty('--gap', gap + 'px'); home.style.setProperty('--title', title + 'px');
+  box.style.width = Math.ceil(best * cols + gap * (cols - 1) + 2) + 'px';
+}
+fitHome(); addEventListener('resize', fitHome); addEventListener('orientationchange', () => setTimeout(fitHome, 250));
+
+// Kunibert Kaktus: das Spiel liegt in einer eigenen Datei und bekommt Ton und Stimme von hier
+const setSound = v => { soundOn = v; store.set('sound', v); updSound(); if (!v) { stopMelody(); if ('speechSynthesis' in window) speechSynthesis.cancel(); } };
+window.LottaHost = { sound(v) { if (v !== undefined) setSound(v); return soundOn; }, audio, voice: () => deVoice, home() { irisTo('home', $('#s-kuni'), '#ffb3cf'); } };
+registerScreen('kuni', {
+  enter() { const f = document.createElement('iframe'); f.src = 'kunibert.html' + kuniTeil; f.title = 'Kunibert Kaktus'; f.allow = 'autoplay'; $('#s-kuni').appendChild(f); },
+  leave() { $$('#s-kuni iframe').forEach(f => f.remove()); }
 });
 
 // Knöpfe sagen, was sie tun
@@ -43,7 +69,7 @@ $('#title').addEventListener('click', () => { say(pick(['Hallo Lotta! Schön, da
 const st = $('#sound-toggle');
 const updSound = () => { st.innerHTML = soundOn ? ICON.speaker : ICON.mute; st.classList.toggle('off', !soundOn); };
 updSound();
-st.addEventListener('click', () => { soundOn = !soundOn; store.set('sound', soundOn); updSound(); if (soundOn) say('Ton an'); else if ('speechSynthesis' in window) speechSynthesis.cancel(); });
+st.addEventListener('click', () => { setSound(!soundOn); if (soundOn) { sfx.pop(); say('Ton an'); } });
 
 // Speichern-Fenster
 $('#savebox-close').addEventListener('click', () => $('#savebox').classList.remove('show'));
@@ -57,4 +83,10 @@ document.addEventListener('contextmenu', e => { if (!e.target.closest('#savebox'
 // Offline
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  // Neue Version fertig geladen: still übernehmen, aber nie mitten im Spiel
+  let fresh = false; const had = !!navigator.serviceWorker.controller;
+  const swap = () => { if (fresh && currentScreen === 'home') location.reload(); };
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) { fresh = true; swap(); } });
+  document.addEventListener('visibilitychange', swap);
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 }

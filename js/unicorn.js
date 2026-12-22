@@ -16,7 +16,7 @@
   const endBox = document.createElement('div'); endBox.className = 'v-end'; stage.appendChild(endBox);
   const ARTS = {
     slide: `<svg viewBox="0 0 200 140">${crop('wolken', 380, 330, 400)}${[0, 1, 2, 3, 4, 5].map(i => `<path d="M14 ${40 + i * 7}Q100 ${-10 + i * 7} 186 ${110 + i * 4}" stroke="${RAINBOW[i].c}" stroke-width="8" fill="none"/>`).join('')}${fig('cloud', -18, 32, 76, 43)}${fig('cloud', 146, 96, 76, 43)}<g transform="translate(70 4) scale(.36)">${UNI}</g></svg>`,
-    paint: `<svg viewBox="0 0 200 140">${crop('wiese', 380, 330, 400)}${[0, 1, 2, 3, 4, 5].map(i => `<path d="M${40 + i * 10} 130A${70 - i * 10} ${70 - i * 10} 0 0 1 ${180 - i * 10} 130" stroke="${i < 3 ? RAINBOW[i].c : '#e4e0ea'}" stroke-width="9" fill="none" ${i < 3 ? '' : 'stroke-dasharray="6 5"'}/>`).join('')}${fig('santa', -4, 68, 70, 72)}<text x="110" y="128" font-size="26" text-anchor="middle">🖌️</text></svg>`,
+    paint: `<svg viewBox="0 0 200 140">${crop('wiese', 380, 330, 400)}${[0, 1, 2, 3, 4, 5].map(i => `<path d="M${40 + i * 10} 130A${70 - i * 10} ${70 - i * 10} 0 0 1 ${180 - i * 10} 130" stroke="${i < 3 ? RAINBOW[i].c : '#e4e0ea'}" stroke-width="9" fill="none" ${i < 3 ? '' : 'stroke-dasharray="6 5"'}/>`).join('')}${fig('santa', -4, 68, 70, 72)}${fig('tile-palette', 86, 96, 44, 40)}</svg>`,
     candy: `<svg viewBox="0 0 200 140">${crop('salon', 380, 200, 400)}${fig('lollipop', 40, 8, 110, 128)}<g transform="translate(140 74) scale(.28)">${UNI}</g></svg>`
   };
   function showMenu() {
@@ -28,15 +28,15 @@
         <button class="un-card" data-m="paint">${ARTS.paint}<b>Regenbogen malen</b></button>
         <button class="un-card" data-m="candy">${ARTS.candy}<b>Zuckerl machen</b></button>
       </div>`;
-    $$('.un-card', menu).forEach(b => b.addEventListener('click', () => { sfx.pop(); ({ slide: startSlide, paint: startPaint, candy: startCandy })[b.dataset.m](); }));
+    $$('.un-card', menu).forEach(b => b.addEventListener('click', () => { if (mode !== 'menu') return; sfx.pop(); ({ slide: startSlide, paint: startPaint, candy: startCandy })[b.dataset.m](); }));
     say('Was macht das Einhorn heute? Rutschen, Regenbogen malen, oder Zuckerl machen?');
   }
   function hideAll() { menu.style.display = 'none'; S.cv.style.display = 'none'; paintBox.style.display = 'none'; candyBar.style.display = 'none'; }
   function showEnd(label, again) {
     endBox.innerHTML = `<button class="g-go" id="un-again">${ICON.check}<b>${label}</b></button><button class="g-go alt" id="un-back">${uniSVG}<b>Etwas anderes</b></button>`;
     endBox.classList.add('show');
-    $('#un-again').addEventListener('click', () => { sfx.pop(); endBox.classList.remove('show'); again(); });
-    $('#un-back').addEventListener('click', () => { sfx.pop(); showMenu(); });
+    $('#un-again').addEventListener('click', once(() => { sfx.pop(); endBox.classList.remove('show'); again(); }));
+    $('#un-back').addEventListener('click', once(() => { sfx.pop(); showMenu(); }));
   }
 
   /* ---------- gemeinsame Zeichenfläche ---------- */
@@ -88,19 +88,21 @@
     else say(pick(['Und noch eine Rutsche!', 'Mal den nächsten Regenbogen!', 'Wohin rutscht das Einhorn jetzt?']));
   }
   const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-  S.cv.addEventListener('pointerdown', e => {
+  const finger = oneFinger(S.cv, { down: e => {
     if (mode === 'slide') {
-      if (sl.phase !== 'draw') return; const p = S.pt(e);
-      if (dist(p, { x: sl.a.x, y: sl.a.y - 50 }) > Math.max(130, S.W * .12)) { sl.hintT = 2; sfx.soft(); say('Fang beim Einhorn an!'); return; }
-      S.cv.setPointerCapture?.(e.pointerId); sl.drawing = true; sl.fade = 0; sl.path = [{ x: sl.a.x + 30, y: sl.a.y }, p];
+      const p = S.pt(e); if (sl.phase !== 'draw') { tapSky(p); return false; }
+      if (dist(p, { x: sl.a.x, y: sl.a.y - 50 }) > Math.max(130, S.W * .12)) { sl.hintT = 2; sfx.soft(); say('Fang beim Einhorn an!'); return false; }
+      sl.drawing = true; sl.fade = 0; sl.path = [{ x: sl.a.x + 30, y: sl.a.y }, p];
     } else if (mode === 'candy') candyDown(e);
-  });
-  S.cv.addEventListener('pointermove', e => {
+  }, move: e => {
     if (mode === 'slide') {
       if (!sl.drawing) return; const p = S.pt(e), lp = sl.path[sl.path.length - 1];
-      if (dist(p, lp) > 7) { sl.path.push(p); if (sl.path.length % 4 === 0) tone([400 + Math.min(800, sl.path.length * 6)], { dur: .04, type: 'sine', vol: .03 }); }
+      if (dist(p, lp) > 7) { sl.path.push({ x: lp.x + (p.x - lp.x) * .8, y: lp.y + (p.y - lp.y) * .8 }); if (sl.path.length % 5 === 0) tone([PENTA[Math.min(PENTA.length - 1, Math.floor(sl.path.length / 5))]], { dur: .08, vol: .05 }); }
     } else if (mode === 'candy') candyMove(e);
-  });
+  }, up: e => upH(e) });
+  // Himmel antippen: Funkeln und ein Glöckchen
+  const PENTA = [262, 294, 330, 392, 440, 523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760];
+  function tapSky(p) { burst(p.x, p.y, 10, ['#fff', '#ffd23f', '#ff8fc3']); tone([pick(PENTA)], { dur: .12, vol: .08 }); }
   const upH = e => {
     if (mode === 'candy') { candyUp(e); return; }
     if (mode !== 'slide' || !sl.drawing) return; sl.drawing = false;
@@ -112,13 +114,12 @@
       sl.phase = 'slide'; sl.prog = 0; sfx.magic(); whoosh({ from: 1600, to: 400, dur: 1.1, vol: .08 }); say(pick(['Huiiii!', 'Juhuuu!', 'Wiiiie!']));
     } else { sl.fade = 1; sfx.soft(); say('Mal den Regenbogen ganz bis zur Wolke!'); }
   };
-  ['pointerup', 'pointercancel'].forEach(ev => S.cv.addEventListener(ev, upH));
   function rainbowPath(pts, w, alpha = 1) {
     if (pts.length < 2) return;
     ctx.save(); ctx.globalAlpha = alpha; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     RAINBOW.forEach((r, i) => {
       ctx.strokeStyle = r.c; ctx.lineWidth = w * (1 - i / 6);
-      ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); for (let j = 1; j < pts.length; j++) ctx.lineTo(pts[j].x, pts[j].y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); for (let j = 1; j < pts.length - 1; j++) ctx.quadraticCurveTo(pts[j].x, pts[j].y, (pts[j].x + pts[j + 1].x) / 2, (pts[j].y + pts[j + 1].y) / 2); ctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y); ctx.stroke();
     });
     ctx.restore();
   }
@@ -157,8 +158,8 @@
       sl.stars.forEach(s => { if (!s.got && dist(s, { x: pt.x, y: pt.y - uw * .35 }) < uw * .6) { s.got = true; sl.got++; sfx.magic(); burst(s.x, s.y, 14, ['#ffd23f', '#fff', '#ff8fc3']); } });
       if (sl.prog >= total) {
         sl.phase = 'land'; sl.landT = 0; sl.count++; sfx.win();
-        if (sl.count >= SLIDES) { Confetti.burst(innerWidth / 2, innerHeight * .4); say('Das Einhorn ist im Regenbogen-Schloss! Du hast ' + (sl.got > 10 ? 'ganz viele' : ZAHLWORT[sl.got] || sl.got) + ' Sachen eingesammelt. ' + lobText()); playMelody([['C5', 1], ['E5', 1], ['G5', 1], ['C6', 2], ['G5', 1], ['C6', 3]], { bpm: 170 }); setTimeout(() => { if (mode === 'slide') showEnd('Nochmal rutschen', startSlide); }, 2600); }
-        else setTimeout(() => { if (mode === 'slide' && sl.phase === 'land') { sl.phase = 'jump'; sl.jT = 0; } }, 900);
+        if (sl.count >= SLIDES) { Confetti.burst(innerWidth / 2, innerHeight * .4); say('Das Einhorn ist im Regenbogen-Schloss! Du hast ' + (sl.got > 10 ? 'ganz viele' : ZAHLWORT[sl.got] || sl.got) + ' Sachen eingesammelt. ' + lobText()); playMelody([['C5', 1], ['E5', 1], ['G5', 1], ['C6', 2], ['G5', 1], ['C6', 3]], { bpm: 170 }); later(() => { if (mode === 'slide') showEnd('Nochmal rutschen', startSlide); }, 2600); }
+        else later(() => { if (mode === 'slide' && sl.phase === 'land') { sl.phase = 'jump'; sl.jT = 0; } }, 900);
       }
     } else if (sl.phase === 'land') {
       drawUni(sl.b.x, sl.b.y - 14 - Math.abs(Math.sin(T * 6)) * 14, uw);
@@ -200,7 +201,7 @@
     mode = 'paint'; stopLoop(); hideAll(); paintBox.style.display = ''; stage.dataset.phase = 'paint';
     pt.arc = 0; segG.innerHTML = ''; bubble.textContent = 'Ho ho ho!'; sleigh.classList.remove('fly'); paintBox.classList.remove('done');
     say('Ho ho ho! Mein Schlitten braucht einen Regenbogen. Hilfst du mir beim Malen?');
-    setTimeout(() => { if (mode === 'paint') nextArc(); }, 300);
+    later(() => { if (mode === 'paint') nextArc(); }, 300);
   }
   function setBrush(n) { pt.brush = n; brushEl.style.setProperty('--c', n ? col(n) : '#fff'); brushEl.classList.toggle('full', !!n); }
   function setBowl(list) { pt.bowl = list; const i = $('i', bowl); i.style.background = list.length === 0 ? '#fff' : list.length === 1 ? col(list[0]) : `linear-gradient(90deg, ${col(list[0])} 50%, ${col(list[1])} 50%)`; }
@@ -212,7 +213,7 @@
     glowG.innerHTML = `<path d="${arcD(r, Math.PI, 2 * Math.PI)}" stroke="${RAINBOW[pt.arc].c}" stroke-width="${BW - 3}" fill="none" stroke-linecap="round" class="un-target"/>`;
     bowl.classList.toggle('show', !!RECIPE[need]);
     const delay = pt.arc === 0 ? 5200 : 200;
-    setTimeout(() => {
+    later(() => {
       if (mode !== 'paint') return;
       if (RECIPE[need]) santa(`Jetzt brauchen wir ${need}. ${need} gibt es nicht im Topf. Mische zwei Farben in der Schüssel!`);
       else santa(`Jetzt brauchen wir ${need}. Tipp auf den Farbtopf ${need}!`);
@@ -232,22 +233,20 @@
     if (pt.bowl.length === 2) {
       const [a, c] = pt.bowl, key = [a, c].sort((x, y) => ['Rot', 'Gelb', 'Blau'].indexOf(x) - ['Rot', 'Gelb', 'Blau'].indexOf(y)).join('+'), res = a === c ? a : MIX[key];
       pt.busy = true; bowl.classList.add('stir');
-      setTimeout(() => {
+      later(() => {
         bowl.classList.remove('stir'); pt.busy = false; $('i', bowl).style.background = col(res);
         if (res === need) { setBrush(res); sfx.magic(); santa(`${a} und ${c} gibt ${res}! Toll gemischt! Jetzt reib über den Streifen.`); }
         else {
           pt.wrong++; sfx.soft(); santa(`Oh, das ist ${res} geworden. Für ${need} brauchen wir ${RECIPE[need][0]} und ${RECIPE[need][1]}.`);
           if (pt.wrong >= 1) $$('.un-pot', paintBox).forEach(x => x.classList.toggle('glow', RECIPE[need].includes(x.dataset.n)));
-          setTimeout(() => setBowl([]), 1500);
+          later(() => setBowl([]), 1500);
         }
       }, 900);
     }
   }));
   function svgPt(e) { const r = rbSvg.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * 400, y: (e.clientY - r.top) / r.height * 236 }; }
-  let pDown = false;
-  rbSvg.addEventListener('pointerdown', e => { if (mode !== 'paint') return; pDown = true; rbSvg.setPointerCapture?.(e.pointerId); paintAt(e); });
-  rbSvg.addEventListener('pointermove', e => { if (pDown) paintAt(e); });
-  ['pointerup', 'pointercancel'].forEach(ev => rbSvg.addEventListener(ev, () => { pDown = false; }));
+  const smear = makeRub({ freq: 1500, vol: .1, wob: .3 });
+  oneFinger(rbSvg, { down: e => { if (mode !== 'paint') return false; paintAt(e); }, move: paintAt, up: () => smear.stop() });
   function paintAt(e) {
     if (pt.arc >= 6 || pt.busy) return;
     const p = svgPt(e), dx = p.x - CX, dy = p.y - CY, d = Math.hypot(dx, dy), r = R0 - pt.arc * BW;
@@ -257,12 +256,12 @@
     const s = Math.min(SEG - 1, Math.floor((a - Math.PI) / Math.PI * SEG));
     let added = false;
     for (const k of [s - 1, s, s + 1]) if (k >= 0 && k < SEG && !pt.painted[k]) { pt.painted[k] = true; added = true; segG.insertAdjacentHTML('beforeend', `<path d="${arcD(r, Math.PI + k / SEG * Math.PI - .01, Math.PI + (k + 1) / SEG * Math.PI + .01)}" stroke="${col(pt.brush)}" stroke-width="${BW - 2}" fill="none"/>`); }
-    if (added) tone([500 + s * 20], { dur: .04, type: 'sine', vol: .04 });
+    if (added) { smear.on(1); tone([PENTA[Math.floor(s / SEG * PENTA.length)]], { dur: .07, vol: .05 }); }
     if (pt.painted.filter(Boolean).length >= SEG - 2) {
       const n = pt.brush; segG.insertAdjacentHTML('beforeend', `<path d="${arcD(r, Math.PI, 2 * Math.PI)}" stroke="${col(n)}" stroke-width="${BW - 2}" fill="none" stroke-linecap="round"/>`);
       glowG.innerHTML = ''; sfx.win(); setBrush(null); pt.arc++;
       if (pt.arc < 6) santa(pick(['Wunderschön!', 'Super gemalt!', 'Prima!']) + ' ' + n + ' ist fertig.');
-      pt.busy = true; setTimeout(() => { pt.busy = false; if (mode === 'paint') nextArc(); }, 1600);
+      pt.busy = true; later(() => { pt.busy = false; if (mode === 'paint') nextArc(); }, 1600);
     }
   }
   function finishPaint() {
@@ -276,7 +275,7 @@
       if (mode !== 'paint') return; if (t0 === null) t0 = ts; const f = Math.min(1, (ts - t0) / 4200), a = Math.PI + f * Math.PI, rr = R0 + 30;
       const x = r.left - host.left + (CX + Math.cos(a) * rr) / 400 * r.width, y = r.top - host.top + (CY + Math.sin(a) * rr) / 236 * r.height;
       sleigh.style.transform = `translate(${x}px, ${y}px) translate(-50%, -70%) rotate(${(a - 1.5 * Math.PI) * 57}deg)`;
-      if (f < 1) requestAnimationFrame(step); else setTimeout(() => { if (mode === 'paint') showEnd('Nochmal malen', startPaint); }, 700);
+      if (f < 1) requestAnimationFrame(step); else later(() => { if (mode === 'paint') showEnd('Nochmal malen', startPaint); }, 700);
     };
     requestAnimationFrame(step);
   }
@@ -297,14 +296,15 @@
     const p = S.pt(e), g = cGeo();
     if (cd.phase === 'done') { if (dist(p, g) < g.R * 1.2) { cd.phase = 'fly'; cd.fly = 0; sfx.magic(); } return; }
     if (cd.phase !== 'wind') return;
-    cd.down = true; S.cv.setPointerCapture?.(e.pointerId); cd.lastA = Math.atan2(p.y - g.y, p.x - g.x);
+    cd.down = true; cd.lastA = Math.atan2(p.y - g.y, p.x - g.x);
   }
+  const swirl = makeRub({ freq: 900, vol: .13, wob: .2 });
   function candyMove(e) {
     if (!cd.down || cd.phase !== 'wind') return;
     const p = S.pt(e), g = cGeo(); if (dist(p, g) < 12) return;
     const a = Math.atan2(p.y - g.y, p.x - g.x); let da = a - cd.lastA; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI; cd.lastA = a;
     cd.acc += Math.min(.6, Math.abs(da));
-    if (Math.random() < .25) tone([300 + cd.rings.length * 80 + cd.acc * 30], { dur: .04, type: 'sine', vol: .03 });
+    swirl.on(Math.min(1, Math.abs(da) * 6), .8 + cd.rings.length * .12);
     if (cd.acc >= 2 * Math.PI) {
       cd.acc = 0; cd.rings.push(cd.cur); sfx.snap(); burst(g.x, g.y, 10, [RAINBOW[cd.cur].c, '#fff']);
       if (cd.rings.length >= 6) { cd.phase = 'done'; cd.down = false; sfx.win(); say('Fertig! Ist das schön! Tipp auf das Zuckerl, dann bekommt es das Einhorn.'); }
@@ -349,7 +349,7 @@
       if (f >= 1) {
         cd.phase = 'eaten'; cd.eatT = 1.4; cd.jar++; store.set('uniCandy', cd.jar); burst(tx, ty, 24, RAINBOW.map(r => r.c));
         say(pick(['Mmmh, lecker! Danke!', 'Mmmmh! Das Einhorn liebt Regenbogen-Zuckerl!', 'Schmatz! Das schmeckt nach Regenbogen!']));
-        setTimeout(() => { if (mode === 'candy') showEnd('Noch ein Zuckerl', startCandy); }, 1800);
+        later(() => { if (mode === 'candy') showEnd('Noch ein Zuckerl', startCandy); }, 1800);
       }
     }
   }
@@ -357,7 +357,14 @@
   $('#un-menu').addEventListener('click', () => { sfx.pop(); showMenu(); });
   stage._u = () => ({ mode, sl, cd, pt });   // für automatische Tests
   registerScreen('uni', {
+    hint() {
+      if (mode !== 'paint' || pt.busy || pt.arc >= 6 || endBox.classList.contains('show')) return null;
+      const n = RAINBOW[pt.arc].n, pot = x => $(`.un-pot[data-n="${x}"]`, paintBox);
+      if (!pt.brush) return RECIPE[n] ? pot(RECIPE[n][pt.bowl.length === 1 && pt.bowl[0] === RECIPE[n][0] ? 1 : 0]) : pot(n);
+      const r = rbSvg.getBoundingClientRect(), rr = R0 - pt.arc * BW, at = a => [r.left + (CX + Math.cos(a) * rr) / 400 * r.width, r.top + (CY + Math.sin(a) * rr) / 236 * r.height];
+      return { from: at(Math.PI * 1.25), to: at(Math.PI * 1.6) };
+    },
     enter() { if (mode === 'slide' || mode === 'candy') { S.cv.style.display = 'block'; startLoop(); } else if (mode !== 'paint') showMenu(); },
-    leave() { stopLoop(); stopMelody(); }
+    leave() { stopLoop(); stopMelody(); finger.drop(); if (mode === 'paint' && pt.arc >= 6) mode = 'menu'; sl.drawing = false; cd.down = false; }
   });
 })();

@@ -54,7 +54,7 @@
     keyEl.classList.remove('hop'); void keyEl.offsetWidth; keyEl.classList.add('hop');
     render(true);
     if (target && text.length === target.length) {
-      setTimeout(() => { say(cap(target.toLowerCase()) + '! ' + lobText()); Confetti.burst(innerWidth / 2, innerHeight * .35); sfx.win(); }, 500);
+      later(() => { say(cap(target.toLowerCase()) + '! ' + lobText()); Confetti.burst(innerWidth / 2, innerHeight * .35); sfx.win(); }, 500);
     }
   }
   function render(popLast) {
@@ -70,7 +70,7 @@
   $('#a-read').addEventListener('click', () => {
     if (!text.length) { say('Schreib zuerst etwas!'); return; }
     const w = text.join('');
-    $$('span', textEl).forEach((s, i) => setTimeout(() => { s.classList.remove('pop'); void s.offsetWidth; s.classList.add('pop'); }, i * 120));
+    $$('span', textEl).forEach((s, i) => later(() => { s.classList.remove('pop'); void s.offsetWidth; s.classList.add('pop'); }, i * 120));
     say(w.length === 1 ? (NAME[w] || w) : cap(w.toLowerCase()));
   });
   $('#a-new').addEventListener('click', () => {
@@ -78,5 +78,6 @@
     text = []; target = null; $$('.wcard', wordsEl).forEach(x => x.classList.remove('sel')); sfx.poof(); say('Neu!'); render();
   });
   buildWords(); buildKeys();
-  registerScreen('abc', { enter() { setTimeout(() => say('Tipp auf die Buchstaben und schreib!'), 400); } });
+  textEl.addEventListener('pointerdown', () => { if (text.length) $('#a-read').click(); });
+  registerScreen('abc', { hint: () => $('.key.glow', keysEl) || (text.length ? null : $('.wcard', wordsEl)), enter() { later(() => say('Tipp auf die Buchstaben und schreib!'), 400); } });
 })();

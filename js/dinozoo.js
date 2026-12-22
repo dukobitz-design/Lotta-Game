@@ -72,15 +72,15 @@
     await fly(btn, animalEl, t.f);
     if (my !== token) return;
     animalEl.classList.remove('in', 'shake'); void animalEl.offsetWidth; animalEl.classList.add('eat');
-    sfx.snap(); setTimeout(() => sfx.snap(), 220); setTimeout(() => sfx.snap(), 440);
+    sfx.snap(); later(() => sfx.snap(), 220); later(() => sfx.snap(), 440);
     hearts();
     say('Mmmh! ' + t.N + ' liebt ' + t.fn + '! ' + lobText());
-    setTimeout(() => {
+    later(() => {
       if (my !== token) return;
       idx++;
       if (idx >= round.length) return zooParty();
       animalEl.className = 'dz-animal out'; dinoEl.classList.add('walk');
-      setTimeout(() => { if (my !== token) return; dinoEl.classList.remove('walk'); busy = false; show(); }, 700);
+      later(() => { if (my !== token) return; dinoEl.classList.remove('walk'); busy = false; show(); }, 700);
     }, 2600);
   }
   function hearts() {
@@ -99,15 +99,18 @@
     sfx.win(); Confetti.burst(innerWidth / 2, innerHeight * .35);
     say('Alle Tiere sind satt! Zoo-Party mit dem Dino! ' + lobText());
     const my = token;
-    setTimeout(() => { if (my === token && currentScreen === 'dzoo') playMelody(ENTCHEN, { bpm: 150 }); }, 2600);
-    setTimeout(() => { if (my === token) endBox.classList.add('show'); }, 3000);
+    later(() => { if (my === token && currentScreen === 'dzoo') playMelody(ENTCHEN, { bpm: 150 }); }, 2600);
+    later(() => { if (my === token) endBox.classList.add('show'); }, 3000);
   }
-  $('#dz-again').addEventListener('click', () => { sfx.pop(); dinoEl.classList.remove('dance'); start(); });
+  $('#dz-again').addEventListener('click', once(() => { sfx.pop(); dinoEl.classList.remove('dance'); start(); }));
+  // Wiese antippen: kleines Echo
+  $('.g-bg', scr).style.pointerEvents = 'auto'; $('.g-bg', scr).addEventListener('pointerdown', e => { sfx.tap(); Confetti.spark(e.clientX, e.clientY, 5); });
   // Tier antippen: es sagt, wer es ist
   animalEl.addEventListener('click', () => { const t = round[idx]; if (!t || busy) return; animalEl.classList.remove('in', 'shake', 'eat'); void animalEl.offsetWidth; animalEl.classList.add('eat'); say(cap(t.n) + ' hat Hunger!'); });
   dinoEl.addEventListener('click', () => { dinoEl.classList.remove('throw'); void dinoEl.offsetWidth; dinoEl.classList.add('throw'); sfx.magic(); say(pick(['Hallo, ich bin der Zoo-Dino!', 'Füttern macht Spaß!', 'Rooaar! Hihi.'])); });
 
   registerScreen('dzoo', {
+    hint: () => (endBox.classList.contains('show') && $('.g-go', endBox)) || (busy ? null : $('.dz-food.glow', foods) || animalEl),
     enter() { if (!round.length || idx >= round.length) start(); else { busy = false; show(); } },
     leave() { token++; busy = false; if (typeof stopMelody === 'function') stopMelody(); }
   });

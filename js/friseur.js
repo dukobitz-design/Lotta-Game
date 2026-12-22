@@ -4,7 +4,7 @@
   const host = $('#f-scene'), toolsEl = $('#f-tools'), colorsEl = $('#f-colors');
   const KK = '#4a3560';
   const svg = svgEl('svg', { viewBox: '0 0 1000 700', preserveAspectRatio: 'xMidYMid meet', class: 'f-svg' });
-  host.appendChild(svg);
+  host.appendChild(svg); fitScene(svg);
   const SKINS = ['#ffe0c7', '#f5c9a3', '#e0a87e', '#b97a52', '#8a5636'];
   const HAIRS = ['#ffd84d', '#8d5524', '#3b2a20', '#e8743b', '#222222', '#c9a26b'];
   const COLORS = ['#ff5d8f', '#e63946', '#ff8c1a', '#ffd23f', '#6cc551', '#2bb3a3', '#4cc9f0', '#3d8bfd', '#9b5de5', '#c77dff', '#8d5524', '#222222'];
@@ -24,7 +24,7 @@
   svg.innerHTML = `
     <defs><linearGradient id="fwall" gradientUnits="userSpaceOnUse" x1="0" y1="-100" x2="1000" y2="800"><stop offset="0" stop-color="#ffe3f1"/><stop offset="1" stop-color="#e3d1ff"/></linearGradient>
       <radialGradient id="fmirror" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d6ecff"/></radialGradient><radialGradient id="fblush"><stop offset="0" stop-color="#ff6f9f"/><stop offset="1" stop-color="#ff6f9f" stop-opacity="0"/></radialGradient></defs>
-    <image href="img/salon.webp" x="-350" y="-330" width="1700" height="1275"/>
+    <image href="img/salon.webp" x="-350" y="-330" width="1700" height="1275"/><image href="img/salon-oben.webp" x="-350" y="-1604" width="1700" height="1275"/><g><rect x="-350" y="-372" width="1700" height="46" fill="#fff4f8"/><rect x="-350" y="-372" width="1700" height="10" fill="#f3b9cd"/><rect x="-350" y="-334" width="1700" height="8" fill="#e79ab6"/></g>${[180, 500, 820].map((x, i) => `<g transform="translate(${x} ${i === 1 ? -560 : -640})"><path d="M0-900V0" stroke="#d9a066" stroke-width="7"/><ellipse cy="110" rx="92" ry="74" fill="#fff6c9" opacity=".4"/><path d="M-78 74Q-70 0 0 0T78 74z" fill="${i === 1 ? '#ffd23f' : '#ff8fc3'}" stroke="#fff" stroke-width="8" stroke-linejoin="round"/><circle cy="86" r="26" fill="#fffbe0"/></g>`).join('')}
     <ellipse cx="${CX}" cy="330" rx="330" ry="300" fill="url(#fmirror)" stroke="#ffd23f" stroke-width="18"/>
     <ellipse cx="${CX}" cy="330" rx="330" ry="300" fill="none" stroke="#e8a200" stroke-width="4"/>
     <g>${Array.from({ length: 14 }, (_, i) => { const a = Math.PI * (1.02 + i * .96 / 13); return `<circle class="f-bulb" style="animation-delay:${(i % 3) * .4}s" cx="${CX + Math.cos(a) * 352}" cy="${330 + Math.sin(a) * 322}" r="13" fill="#fff6c9" stroke="#ffb703" stroke-width="3"/>`; }).join('')}</g>
@@ -89,16 +89,16 @@
   /* ---- Werkzeuge ---- */
   const BUB = '<circle r="16" fill="#fff" opacity=".92" stroke="#cfe6fb" stroke-width="3"/><circle cx="-5" cy="-5" r="4" fill="#cfe6fb"/>';
   const TOOLS = {
-    shampoo: { say: 'Haare waschen', svg: '<rect x="-22" y="-30" width="44" height="64" rx="12" fill="#ff8fc3" stroke="#4a3560" stroke-width="4"/><rect x="-10" y="-44" width="20" height="16" rx="4" fill="#fff" stroke="#4a3560" stroke-width="4"/><circle cx="0" cy="0" r="10" fill="#fff"/><g transform="translate(26 -40) scale(.6)">' + BUB + '</g>' },
-    dusche: { say: 'Ausspülen', svg: '<path d="M10-40v26" stroke="#bcc8d8" stroke-width="10"/><path d="M-30-14a40 24 0 0 1 80 0z" fill="#bcc8d8" stroke="#4a3560" stroke-width="4"/><g fill="#4cc9f0"><circle cx="-14" cy="6" r="5"/><circle cx="10" cy="12" r="5"/><circle cx="34" cy="6" r="5"/><circle cx="-2" cy="26" r="4"/><circle cx="22" cy="28" r="4"/></g>' },
-    schere: { say: 'Schneiden', svg: '<g stroke="#4a3560" stroke-width="4"><path d="M-6-4 34-36" stroke="#bcc8d8" stroke-width="10" stroke-linecap="round"/><path d="M-6 4 34 36" stroke="#bcc8d8" stroke-width="10" stroke-linecap="round"/><circle cx="-24" cy="-14" r="14" fill="#ff5d8f"/><circle cx="-24" cy="14" r="14" fill="#ff5d8f"/></g><circle cx="-24" cy="-14" r="6" fill="#fff"/><circle cx="-24" cy="14" r="6" fill="#fff"/>' },
-    foehn: { say: 'Föhnen', svg: '<rect x="-36" y="-26" width="64" height="40" rx="20" fill="#c77dff" stroke="#4a3560" stroke-width="4"/><rect x="24" y="-18" width="18" height="24" rx="4" fill="#9b5de5" stroke="#4a3560" stroke-width="4"/><rect x="-24" y="8" width="20" height="38" rx="8" fill="#9b5de5" stroke="#4a3560" stroke-width="4"/><path d="M48-14h14M48-4h18M48 6h14" stroke="#4cc9f0" stroke-width="4" stroke-linecap="round"/>' },
-    trank: { say: 'Zaubertrank: Haare wachsen', svg: '<path d="M-10-36h20v18l18 36a12 12 0 0 1-11 18h-34a12 12 0 0 1-11-18l18-36z" fill="#b8f2e6" stroke="#4a3560" stroke-width="4" stroke-linejoin="round"/><path d="M-22 10h44l6 12a12 12 0 0 1-11 14h-34a12 12 0 0 1-11-14z" fill="#9b5de5"/><rect x="-13" y="-44" width="26" height="10" rx="3" fill="#c98a4b" stroke="#4a3560" stroke-width="3"/><path d="M14-30l4-8 4 8 8 4-8 4-4 8-4-8-8-4z" fill="#ffd23f"/>' },
-    farbe: { say: 'Haare färben', color: true, svg: '<rect x="-8" y="-4" width="16" height="46" rx="6" fill="#c98a4b" stroke="#4a3560" stroke-width="4"/><rect x="-14" y="-22" width="28" height="20" rx="4" fill="#bcc8d8" stroke="#4a3560" stroke-width="4"/><path d="M-14-22h28l-4-20h-20z" style="fill:var(--fc)" stroke="#4a3560" stroke-width="4" stroke-linejoin="round"/>' },
-    lippen: { say: 'Lippenstift', color: true, svg: '<rect x="-16" y="0" width="32" height="40" rx="6" fill="#ffd23f" stroke="#4a3560" stroke-width="4"/><rect x="-12" y="-18" width="24" height="20" rx="3" fill="#fff" stroke="#4a3560" stroke-width="4"/><path d="M-10-18v-14l20-10v24z" style="fill:var(--fc)" stroke="#4a3560" stroke-width="4" stroke-linejoin="round"/>' },
-    rouge: { say: 'Rouge', svg: '<rect x="-6" y="0" width="12" height="44" rx="5" fill="#c98a4b" stroke="#4a3560" stroke-width="4"/><ellipse cy="-14" rx="22" ry="22" fill="#ffb3cf" stroke="#4a3560" stroke-width="4"/><circle cx="-6" cy="-18" r="5" fill="#ff8fab"/><circle cx="8" cy="-10" r="5" fill="#ff8fab"/>' },
-    lid: { say: 'Lidschatten', color: true, svg: '<rect x="-34" y="-22" width="68" height="44" rx="10" fill="#fff" stroke="#4a3560" stroke-width="4"/><circle cx="-14" cy="0" r="12" style="fill:var(--fc)"/><circle cx="14" cy="0" r="12" fill="#c77dff"/>' },
-    schmuck: { say: 'Schmuck', svg: '<path d="M0 0c-14-22-40-18-34 0 6 16 34 0 34 0zM0 0c14-22 40-18 34 0-6 16-34 0-34 0z" fill="#ff5d8f" stroke="#4a3560" stroke-width="4"/><circle r="8" fill="#ffd23f" stroke="#4a3560" stroke-width="3"/>' },
+    shampoo: { say: 'Haare waschen', svg: '<image href="img/shampoo.webp" x="-26" y="-48" width="52" height="96"/>' },
+    dusche: { say: 'Ausspülen', svg: '<image href="img/showerhead.webp" x="-46" y="-46" width="92" height="92"/>' },
+    schere: { say: 'Schneiden', svg: '<image href="img/scissors.webp" x="-48" y="-34" width="96" height="68"/>' },
+    foehn: { say: 'Föhnen', svg: '<image href="img/hairdryer.webp" x="-48" y="-46" width="96" height="92"/>' },
+    trank: { say: 'Zaubertrank: Haare wachsen', svg: '<image href="img/potion.webp" x="-38" y="-48" width="76" height="96"/>' },
+    farbe: { say: 'Haare färben', color: true, svg: '<image href="img/dyebrush.webp" x="-20" y="-48" width="40" height="96"/><path d="M-15.5-47.5h31v18h-31z" style="fill:var(--fc);mix-blend-mode:multiply"/>' },
+    lippen: { say: 'Lippenstift', color: true, svg: '<image href="img/lipstick.webp" x="-15" y="-48" width="30" height="96"/><path d="M-7-18v-15q1-9 14-15 2 6 1 30z" style="fill:var(--fc);mix-blend-mode:multiply"/>' },
+    rouge: { say: 'Rouge', svg: '<image href="img/powderbrush.webp" x="-24" y="-48" width="48" height="96"/>' },
+    lid: { say: 'Lidschatten', color: true, svg: '<image href="img/eyeshadow.webp" x="-34" y="-48" width="68" height="96"/>' },
+    schmuck: { say: 'Schmuck', svg: '<image href="img/bow.webp" x="-46" y="-46" width="92" height="92"/>' },
     neu: { say: 'Neue Kundin', svg: '<circle r="34" fill="#ffe0c7" stroke="#4a3560" stroke-width="4"/><path d="M-34 0a34 34 0 0 1 68 0q-10-24-34-24t-34 24z" fill="#8d5524"/><circle cx="-12" cy="2" r="4" fill="#4a3560"/><circle cx="12" cy="2" r="4" fill="#4a3560"/><path d="M-10 14q10 8 20 0" stroke="#4a3560" stroke-width="3" fill="none"/><path d="M30-30l4-8 4 8 8 4-8 4-4 8-4-8-8-4z" fill="#ffd23f"/>' }
   };
   const ACCS = [
@@ -144,7 +144,7 @@
   }
   function sparkle(x, y) {
     const g = svgEl('g', { class: 'f-spark' }, `<path d="${T.star(0, 0, 16, 6, 4)}" fill="#ffd23f"/>`); fx.appendChild(g); setPos(g, x, y);
-    setTimeout(() => g.remove(), 900);
+    later(() => g.remove(), 900);
   }
   function addAcc() {
     const g = svgEl('g', { class: 'f-accitem' }, ACCS[accIdx++ % ACCS.length]); acc.appendChild(g);
@@ -152,14 +152,17 @@
     g.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); startSvgDrag(svg, g, e, { bounds: [40, 40, 960, 660], onDrop: () => sfx.snap(), onTap: () => { g.remove(); sfx.poof(); } }); });
   }
   /* ---- Mit dem Werkzeug über den Kopf reiben ---- */
-  let active = null, lastSnip = 0, lastSay = 0;
+  let active = null, lastSnip = 0, lastSay = 0, fp = [0, 0];
+  const R_FOAM = makeRub({ freq: 2600, vol: .09, wob: .5 }), R_WATER = makeRub({ freq: 1500, q: .4, vol: .14, wob: .3, hold: .18 }), R_AIR = makeRub({ freq: 620, q: .5, vol: .2, wob: .1, hold: .2 }), R_BRUSH = makeRub({ freq: 1700, vol: .08, wob: .3 });
   function apply(x, y) {
     const hx = x - 20, hy = y - 20; // Spitze des Werkzeugs
     if (tool === 'shampoo') {
-      if (onHair(hx, hy) && foam.children.length < 60 && Math.random() < .55) { const b = svgEl('g', {}, BUB); b.dataset.s = .6 + Math.random(); setPos(b, hx + rand(-30, 30), hy + rand(-30, 30)); foam.appendChild(b); tone([rand(800, 1200)], { dur: .04, vol: .035 }); }
+      if (onHair(hx, hy)) R_FOAM.on(1);
+      if (onHair(hx, hy) && foam.children.length < 60 && Math.hypot(hx - fp[0], hy - fp[1]) > 14) { fp = [hx, hy]; const b = svgEl('g', {}, BUB); b.dataset.s = .6 + Math.random(); setPos(b, hx + rand(-30, 30), hy + rand(-30, 30)); foam.appendChild(b); }
     } else if (tool === 'dusche') {
+      R_WATER.on(1);
       [...foam.children].forEach(b => { if (Math.hypot(+b.dataset.x - x, +b.dataset.y - (y + 40)) < 100) b.remove(); });
-      if (Math.random() < .5) { const d = svgEl('g', { class: 'f-drop' }, '<path d="M0-10q8 12 0 18-8-6 0-18z" fill="#4cc9f0"/>'); fx.appendChild(d); setPos(d, x + rand(-30, 30), y + 30); setTimeout(() => d.remove(), 600); }
+      if (Math.random() < .5) { const d = svgEl('g', { class: 'f-drop' }, '<path d="M0-10q8 12 0 18-8-6 0-18z" fill="#4cc9f0"/>'); fx.appendChild(d); setPos(d, x + rand(-30, 30), y + 30); later(() => d.remove(), 600); }
       if (!foam.children.length && Date.now() - lastSay > 4000 && active && active.hadFoam) { lastSay = Date.now(); say('Sauber und frisch!'); active.hadFoam = false; }
     } else if (tool === 'schere') {
       strands.forEach(s => {
@@ -167,8 +170,9 @@
         if (hy > s.ay + 60 && hy < s.ay + s.L - 15 && Math.abs(strandAt(s, hy) - hx) < 34) { s.L = hy - s.ay; snip(hx, hy, s.col); }
       });
     } else if (tool === 'foehn') {
+      R_AIR.on(1);
       if (onHair(hx + 40, hy)) { curl = Math.min(1, curl + .02); drawHair(); }
-      if (Math.random() < .3) { const w = svgEl('g', { class: 'f-wind' }, '<path d="M0 0q20-10 40 0t40 0" stroke="#7cc6ff" stroke-width="5" fill="none" stroke-linecap="round"/>'); fx.appendChild(w); setPos(w, x + 50, y + rand(-20, 20)); setTimeout(() => w.remove(), 500); tone([rand(150, 220)], { dur: .05, vol: .02, type: 'sawtooth' }); }
+      if (Math.random() < .3) { const w = svgEl('g', { class: 'f-wind' }, '<path d="M0 0q20-10 40 0t40 0" stroke="#7cc6ff" stroke-width="5" fill="none" stroke-linecap="round"/>'); fx.appendChild(w); setPos(w, x + 50, y + rand(-20, 20)); later(() => w.remove(), 500); }
       [...foam.children].forEach(b => { if (Math.hypot(+b.dataset.x - x - 60, +b.dataset.y - y) < 80) b.remove(); });
     } else if (tool === 'farbe') {
       let hit = false;
@@ -177,20 +181,20 @@
         if (near && s.col !== color) { s.col = color; hit = true; }
       });
       if (Math.hypot(hx - CX, hy - (CY - 60)) < R + 10 && hy < CY - 10 && cap.col !== color) { cap.col = color; hit = true; }
-      if (hit) { drawHair(); sfx.magic(); }
+      R_BRUSH.on(hit ? 1 : .35); if (hit) { drawHair(); sparkle(hx, hy); if (Date.now() - lastSay > 700) { lastSay = Date.now(); tone([rand(6, 11) * 110], { dur: .09, vol: .08 }); } }
     } else if (tool === 'lippen') {
       if (Math.hypot(hx - CX, hy - (CY + 101)) < 48) { $('#f-lips', svg).setAttribute('fill', color); $('#f-lips', svg).setAttribute('opacity', .7); if (Date.now() - lastSay > 2500) { lastSay = Date.now(); say('Schöne Lippen!'); sfx.magic(); } }
     } else if (tool === 'rouge') {
-      if (Math.hypot(Math.abs(hx - CX) - 94, hy - (CY + 66)) < 44) { const b = $('#f-blush', svg); b.setAttribute('opacity', Math.min(.75, +b.getAttribute('opacity') + .03)); }
+      if (Math.hypot(Math.abs(hx - CX) - 94, hy - (CY + 66)) < 44) { const b = $('#f-blush', svg); b.setAttribute('opacity', Math.min(.75, +b.getAttribute('opacity') + .03)); R_BRUSH.on(.8, 1.4); }
     } else if (tool === 'lid') {
-      if (Math.hypot(Math.abs(hx - CX) - 69, hy - (CY - 10)) < 48) { const sh = $('#f-shadow', svg); sh.setAttribute('fill', color); sh.setAttribute('opacity', Math.min(.6, +sh.getAttribute('opacity') + .05)); }
+      if (Math.hypot(Math.abs(hx - CX) - 69, hy - (CY - 10)) < 48) { const sh = $('#f-shadow', svg); sh.setAttribute('fill', color); sh.setAttribute('opacity', Math.min(.6, +sh.getAttribute('opacity') + .05)); R_BRUSH.on(.6, 1.6); }
     }
   }
   function snip(x, y, col) {
     const now = Date.now(); drawHair();
     if (now - lastSnip > 120) { lastSnip = now; tone([1400, 1700], { dur: .03, type: 'square', vol: .05, gap: .04 }); }
     const g = svgEl('g', { class: 'f-fall' }, `<path d="M0 0q10 20 0 40" stroke="${col}" stroke-width="14" fill="none" stroke-linecap="round"/>`); fx.appendChild(g); setPos(g, x, y);
-    setTimeout(() => g.remove(), 900);
+    later(() => g.remove(), 900);
   }
   function onHair(x, y) {
     if (Math.hypot(x - CX, y - (CY - 40)) < R + 30 && y < CY + 20) return true;
@@ -210,9 +214,13 @@
     const p = svgPt(svg, e.clientX, e.clientY - 50);
     setPos(cursor, p.x, p.y); apply(p.x, p.y);
   });
-  const end = e => { if (!active || e.pointerId !== active.pid) return; active = null; cursor.setAttribute('opacity', 0); };
-  svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+  const end = e => { if (!active || e.pointerId !== active.pid) return; active = null; cursor.setAttribute('opacity', 0); [R_FOAM, R_WATER, R_AIR, R_BRUSH].forEach(r => r.stop()); };
+  svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end); svg.addEventListener('lostpointercapture', end);
+  // Föhn und Dusche laufen weiter, solange der Finger liegt
+  setInterval(() => { if (active && currentScreen === 'friseur' && (tool === 'dusche' || tool === 'foehn')) apply(+cursor.dataset.x, +cursor.dataset.y); }, 90);
+  const cp = (x, y) => { const p = new DOMPoint(x, y).matrixTransform(svg.getScreenCTM()); return [p.x, p.y]; };
+  const hint = () => tool === 'lippen' ? cp(CX, CY + 100) : tool === 'rouge' ? cp(CX + 94, CY + 68) : tool === 'lid' ? cp(CX + 69, CY) : { from: cp(CX - 130, HY - 60), to: cp(CX + 130, HY - 60) };
 
   newClient(); setTool('shampoo', true);
-  registerScreen('friseur', { enter() { setTimeout(() => say('Hallo im Friseursalon! Womit fangen wir an?'), 400); } });
+  registerScreen('friseur', { hint, enter() { later(() => say('Hallo im Friseursalon! Womit fangen wir an?'), 400); } });
 })();

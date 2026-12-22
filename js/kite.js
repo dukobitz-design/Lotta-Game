@@ -36,7 +36,7 @@
   function windScene(w) {
     const dur = [2.4, 1.4, .8, .45][w.k], bend = [3, 9, 16, 24][w.k], lines = [2, 4, 7, 11][w.k];
     return `<div class="k-wind" style="--wd:${dur}s;--bend:${bend}deg;--sky:${spot.sky[0]};--sky2:${spot.sky[1]};--sea:${spot.sea}">
-      <div class="k-spotname">${spot.flag} ${spot.name}</div>
+      <div class="k-spotname">${picHTML(spot.flag)} ${spot.name}</div>
       <div class="k-sun"></div>
       ${Array.from({ length: lines }, (_, i) => `<i class="k-line" style="top:${10 + (i * 37) % 70}%;animation-delay:${-(i * .37) % dur}s"></i>`).join('')}
       ${spot.id === 'chame' ? `<img class="k-palm" src="img/palm.webp" alt="">` : `<div class="k-deco">${picHTML(spot.id === 'ventana' ? '🌵' : '⛱️')}</div>`}
@@ -48,10 +48,11 @@
   function showSpots() {
     phase = 'spot'; stopLoop(); S.cv.style.display = 'none'; setup.style.display = ''; endBox.classList.remove('show'); jumpBtn.classList.remove('show');
     setup.innerHTML = `<div class="k-q">Wo möchtest du kiten?</div>
-      <div class="k-spots">${SPOTS.map(sp => `<button class="k-spot" data-id="${sp.id}">${spotSVG(sp)}<b><span>${sp.flag}</span> ${sp.name}</b><small>${sp.land}</small></button>`).join('')}</div>`;
+      <div class="k-spots">${SPOTS.map(sp => `<button class="k-spot" data-id="${sp.id}">${spotSVG(sp)}<b>${picHTML(sp.flag)} ${sp.name}</b><small>${sp.land}</small></button>`).join('')}</div>`;
+    let chosen = false;
     $$('.k-spot', setup).forEach(b => b.addEventListener('click', () => {
-      spot = SPOTS.find(x => x.id === b.dataset.id); store.set('kiteSpot', spot.id); b.classList.add('ok'); sfx.pop();
-      sayK(spot.say); setTimeout(showSetup, 1400);
+      if (chosen) return; chosen = true; spot = SPOTS.find(x => x.id === b.dataset.id); store.set('kiteSpot', spot.id); b.classList.add('ok'); sfx.pop();
+      sayK(spot.say); later(() => { if (phase === 'spot') showSetup(); }, 1400);
     }));
     sayK('Wo möchtest du heute kiten? In Panama, in Mexiko oder in Italien?');
   }
@@ -65,10 +66,11 @@
     sayK('Schau mal, heute ist ' + wind.name + '! Viel Wind, kleiner Kite. Wenig Wind, großer Kite. Welchen nimmst du?');
   }
   function chooseSize(s, b) {
+    if (kiteSize) return;
     if (s === wind.size) {
       kiteSize = s; sfx.win(); b.classList.add('ok');
       sayK(s + ' Meter, genau richtig! Jetzt such dir eine Farbe aus.');
-      setTimeout(showColors, 900);
+      later(() => { if (phase === 'setup' && kiteSize) showColors(); }, 900);
       return;
     }
     tries++; sfx.soft(); b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope');
@@ -81,7 +83,7 @@
       <div class="k-cols">${KCOLORS.map(c => `<button class="swatch${c === kiteCol ? ' sel' : ''}" style="--c:${c}" data-c="${c}" aria-label="Farbe"></button>`).join('')}</div>
       <button class="g-go" id="ki-go">${ICON.check}<b>Los!</b></button>`;
     $$('.k-cols .swatch', setup).forEach(b => b.addEventListener('click', () => { kiteCol = b.dataset.c; $$('.k-cols .swatch', setup).forEach(x => x.classList.toggle('sel', x === b)); $('.k-prev', setup).innerHTML = kiteSVG(kiteCol) + `<b>${kiteSize} m</b>`; sfx.pop(); }));
-    $('#ki-go').addEventListener('click', () => { sfx.win(); startRide(); });
+    $('#ki-go').addEventListener('click', once(() => { sfx.win(); startRide(); }));
   }
 
   // Sprung-Knopf und Ende
@@ -91,7 +93,7 @@
   jumpBtn.addEventListener('pointerdown', e => { e.preventDefault(); doJump(); });
   const endBox = document.createElement('div'); endBox.className = 'v-end'; stage.appendChild(endBox);
   endBox.innerHTML = `<button class="g-go" id="ki-again">${ICON.check}<b>Nochmal kiten</b></button>`;
-  $('#ki-again').addEventListener('click', () => { sfx.pop(); showSpots(); });
+  $('#ki-again').addEventListener('click', once(() => { sfx.pop(); showSpots(); }));
 
   /* ---------- Fahren ---------- */
   let tgt = 1, jumpDur = 1.15, jumpPow = 1, loopT = 0, jumpHints = 0, hist = [], turn = 0, lastAng = null, loopStart = 0;
@@ -108,13 +110,12 @@
   function laneAt(y) { let best = 0, bd = 1e9; for (let i = 0; i < 3; i++) { const dd = Math.abs(laneY(i) - y); if (dd < bd) { bd = dd; best = i; } } return best; }
   // stufenlose Spur aus der Fingerhöhe
   const laneF = y => { const top = S.H * .55, bot = S.H * .92; return clamp((y - top) / (bot - top) * 3 - .5, 0, 2); };
-  S.cv.addEventListener('pointerdown', e => {
-    if (phase !== 'ride') return; down = true; S.cv.setPointerCapture?.(e.pointerId);
+  const finger = oneFinger(S.cv, { down: e => {
+    if (phase !== 'ride') return false; down = true;
     const p = S.pt(e), now = performance.now(); hist = [{ x: p.x, y: p.y, t: now, g: tgt }]; turn = 0; lastAng = null; loopStart = now;
     if (p.y > S.H * .5) tgt = laneF(p.y);
-  });
-  S.cv.addEventListener('pointermove', e => {
-    if (!down || phase !== 'ride') return;
+  }, move: e => {
+    if (phase !== 'ride') return;
     const p = S.pt(e), now = performance.now(), prev = hist[hist.length - 1];
     hist.push({ x: p.x, y: p.y, t: now, g: tgt }); while (hist.length > 2 && now - hist[0].t > 160) hist.shift();
     // schnell nach oben gewischt? Dann springen (je schneller, desto höher)
@@ -130,11 +131,11 @@
       if (Math.abs(turn) > 5.6 && jumpT <= 0) { turn = 0; doJump(1.35, true); return; }
     }
     if (p.y > S.H * .5) tgt = laneF(p.y);
-  });
-  ['pointerup', 'pointercancel'].forEach(ev => S.cv.addEventListener(ev, () => { down = false; }));
+  }, up: () => { down = false; } });
   function doJump(pow = 1, loop = false) {
     if (phase !== 'ride' || jumpT > 0) return;
     jumpPow = pow; jumpDur = loop ? 1.7 : .8 + pow * .4; jumpT = jumpDur; loopT = loop ? jumpDur : 0;
+    whoosh({ from: 400, to: 2400, dur: loop ? .8 : .45, vol: .14 }); buzz(14);
     tone(loop ? [523, 659, 784, 1047, 1319] : [392, 523, 659], { dur: .12, type: 'triangle', gap: .06 });
     if (loop) { sayK('Kiteloop! Wahnsinn!'); burst(S.W * .26, laneY(ly) - 60, 30, ['#ffd23f', '#ff8fc3', '#4cc9f0', '#fff']); }
     else if (pow > 1.1) sayK(pick(['Hui, ganz hoch!', 'Riesensprung!']));
@@ -165,46 +166,11 @@
   const emoji = (e, x, y, size, flip) => drawPic(ctx, e, x, y, size, flip);
   function burst(x, y, n, cols) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, s = 60 + Math.random() * 180; parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 90, l: .6 + Math.random() * .4, c: pick(cols) }); } }
   function wave(y, amp, wl, off, col) { { const g = ctx.createLinearGradient(0, y - amp, 0, y + S.H * .3); g.addColorStop(0, col[0] === '#' ? shade(col, .35) : col); g.addColorStop(.12, col); g.addColorStop(1, col[0] === '#' ? shade(col, -.22) : col); ctx.fillStyle = g; } ctx.beginPath(); ctx.moveTo(0, S.H); for (let x = 0; x <= S.W + 20; x += 16) ctx.lineTo(x, y + Math.sin((x + off) / wl) * amp); ctx.lineTo(S.W, S.H); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 3; ctx.beginPath(); for (let x = 0; x <= S.W + 20; x += 16) ctx.lineTo(x, y + 2 + Math.sin((x + off) / wl) * amp); ctx.stroke(); ctx.lineCap = 'round'; ctx.lineWidth = 2; for (let i = 0; i < 9; i++) { const u = S.W + 80, q = ((i * 137 + y * 3 - off) % u + u) % u - 40, v = y + 14 + (i * 29) % 46; ctx.beginPath(); ctx.moveTo(q, v); ctx.quadraticCurveTo(q + 14, v - 5, q + 28, v); ctx.stroke(); } }
-  function drawRay(x, y, s) {
-    ctx.save(); ctx.translate(x, y); ctx.scale(s, s * .55);
-    ctx.fillStyle = '#5f5c86'; ctx.strokeStyle = '#3d3348'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(-40, 0); ctx.quadraticCurveTo(-10, -34, 20, -40); ctx.quadraticCurveTo(18, 0, 20, 40); ctx.quadraticCurveTo(-10, 34, -40, 0); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(20, 0); ctx.lineTo(70, 0); ctx.stroke();
-    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(-18, -10, 5, 0, 7); ctx.arc(-18, 10, 5, 0, 7); ctx.fill();
-    ctx.fillStyle = '#3d3348'; ctx.beginPath(); ctx.arc(-19, -10, 2.5, 0, 7); ctx.arc(-19, 10, 2.5, 0, 7); ctx.fill();
-    ctx.restore();
-  }
-  function drawWingfoiler(x, y, s, t) {
-    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
-    ctx.strokeStyle = '#3d3348'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(0, 18); ctx.lineTo(0, 44); ctx.moveTo(-14, 44); ctx.lineTo(14, 44); ctx.stroke();       // Foil unter Wasser
-    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-30, 12, 60, 10, 5) : ctx.rect(-30, 12, 60, 10); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#ffe0c7'; ctx.beginPath(); ctx.arc(0, -36, 9, 0, 7); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = '#2bb3a3'; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(0, -26); ctx.lineTo(0, 0); ctx.stroke();
-    ctx.strokeStyle = '#3d3348'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-8, 12); ctx.moveTo(0, 0); ctx.lineTo(8, 12); ctx.stroke();
-    ctx.fillStyle = '#ff9f1c'; ctx.beginPath(); ctx.moveTo(-6, -70); ctx.quadraticCurveTo(-60, -50, -46, -10); ctx.quadraticCurveTo(-20, -30, -6, -70); ctx.fill(); ctx.stroke();   // Wing
-    ctx.beginPath(); ctx.moveTo(0, -20); ctx.lineTo(-30, -36); ctx.stroke();
-    ctx.restore();
-  }
-  function drawPelican(x, y, dive) {
-    ctx.save(); ctx.translate(x, y); ctx.rotate(-dive * .6);
-    ctx.fillStyle = '#b9a58c'; ctx.strokeStyle = '#4a3560'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.ellipse(0, 0, 26, 14, 0, 0, 7); ctx.fill(); ctx.stroke();            // Körper
-    ctx.beginPath(); ctx.moveTo(-4, -4); ctx.quadraticCurveTo(-34, -30 + dive * 20, -6, -22 + dive * 30); ctx.lineTo(10, -6); ctx.fill(); ctx.stroke();   // Flügel
-    ctx.fillStyle = '#fff6e0'; ctx.beginPath(); ctx.arc(24, -12, 10, 0, 7); ctx.fill(); ctx.stroke();   // Kopf
-    ctx.fillStyle = '#ffb703'; ctx.beginPath(); ctx.moveTo(30, -14); ctx.lineTo(62, -6); ctx.quadraticCurveTo(44, 6, 30, -6); ctx.fill(); ctx.stroke();   // Schnabel mit Beutel
-    ctx.fillStyle = '#4a3560'; ctx.beginPath(); ctx.arc(26, -15, 2.5, 0, 7); ctx.fill();
-    ctx.restore();
-  }
-  function drawBoat(x, y, t) {
-    ctx.save(); ctx.translate(x, y + Math.sin(t * 2) * 3);
-    ctx.fillStyle = '#e63946'; ctx.strokeStyle = '#4a3560'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(-46, -10); ctx.lineTo(46, -10); ctx.lineTo(34, 10); ctx.lineTo(-34, 10); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#fff'; ctx.fillRect(-14, -34, 30, 24); ctx.strokeRect(-14, -34, 30, 24);
-    ctx.fillStyle = '#4cc9f0'; ctx.fillRect(-8, -28, 8, 8); ctx.fillRect(4, -28, 8, 8);
-    ctx.beginPath(); ctx.moveTo(-34, -10); ctx.lineTo(-34, -52); ctx.lineTo(-10, -34); ctx.stroke();
-    ctx.restore();
-  }
+  // x, y = Mitte auf dem Wasser
+  const drawRay = (x, y, s) => drawSpr(ctx, 'stingray', x, y + 26 * s, 104 * s);
+  const drawWingfoiler = (x, y, s, t) => drawSpr(ctx, 'wingfoiler', x, y + 48 * s + Math.sin(t * 2) * 4, 96 * s);
+  function drawPelican(x, y, dive) { ctx.save(); ctx.translate(x, y); ctx.rotate(-dive * .35); drawSpr(ctx, 'pelican', 0, 38, 92); ctx.restore(); }
+  const drawBoat = (x, y, t) => drawSpr(ctx, 'fishingboat', x, y + 20 + Math.sin(t * 2) * 3, 136);
   function drawNet(x, y) {
     ctx.save(); ctx.translate(x, y);
     ctx.strokeStyle = '#6b5b4a'; ctx.lineWidth = 2;
@@ -306,7 +272,7 @@
     if (phase === 'beach' && speed < 5 && !beach.done) {
       beach.done = true; sfx.win(); Confetti.burst(innerWidth / 2, innerHeight * .35);
       sayK('Die Delfinbabys sind bei ihrer Mama! Danke, Lotta! ' + lobText());
-      setTimeout(() => { if (phase === 'beach') endBox.classList.add('show'); }, 2200);
+      later(() => { if (phase === 'beach') endBox.classList.add('show'); }, 2200);
     }
     // Dinge im Wasser und die Kiterin, Spur für Spur von hinten nach vorne
     for (let l = 0; l < 3; l++) {
@@ -350,14 +316,15 @@
       }
     }
     // Zähler: gerettete Delfinbabys
-    const s = 48, x0 = W / 2 - GOAL * s / 2;
+    const s = Math.min(48, W / 9), x0 = W / 2 - GOAL * s / 2;
     ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x0 - 12, 10, GOAL * s + 24, s + 12, 22) : ctx.rect(x0 - 12, 10, GOAL * s + 24, s + 12); ctx.fill();
     for (let i = 0; i < GOAL; i++) { if (i < saved) emoji('🐬', x0 + i * s + s / 2, 16 + s / 2, 36, true); else { ctx.fillStyle = '#cfeaf7'; ctx.beginPath(); ctx.arc(x0 + i * s + s / 2, 16 + s / 2, 12, 0, 7); ctx.fill(); } }
     // Wind und Kite oben links
     ctx.font = '700 22px Fredoka, ui-rounded, system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    const ht = '💨 ' + wind.kn + '   🪁 ' + kiteSize + ' m', hw = ctx.measureText(ht).width;
-    ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(12, 10, hw + 36, 48, 24) : ctx.rect(12, 10, hw + 36, 48); ctx.fill();
-    ctx.fillStyle = '#4a3560'; ctx.fillText(ht, 30, 35);
+    if (W > 620) {
+      ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(12, 10, 178, 48, 24) : ctx.rect(12, 10, 178, 48); ctx.fill();
+      emoji('💨', 36, 34, 28); ctx.fillStyle = '#4a3560'; ctx.fillText(wind.kn, 56, 35); const ki = tinted('kite', kiteCol); if (ki) ctx.drawImage(ki, 90, 22, 36, 36 * ki.height / ki.width); ctx.fillStyle = '#4a3560'; ctx.fillText(kiteSize + ' m', 132, 35);
+    }
     // Funkeln
     parts = parts.filter(p => (p.l -= dt) > 0);
     for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; ctx.globalAlpha = Math.min(1, p.l * 2); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, 7); ctx.fill(); }
@@ -370,6 +337,6 @@
   $('#ki-new').addEventListener('click', () => { sfx.pop(); showSpots(); });
   registerScreen('kite', {
     enter() { if (phase === 'ride' || phase === 'beach') { S.cv.style.display = 'block'; startLoop(); } else showSpots(); },
-    leave() { stopLoop(); }
+    leave() { stopLoop(); finger.drop(); down = false; }
   });
 })();

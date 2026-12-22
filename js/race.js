@@ -1,7 +1,7 @@
 'use strict';
 /* ================= Mäuserennen: würfeln, zählen, zum Käse laufen ================= */
 (() => {
-  const N = 24, COLS = 8, STAR = [5, 11, 17];
+  const N = 24, STAR = [5, 11, 17];
   const board = $('#r-board'), dieBtn = $('#r-die'), who = $('#r-who');
   const FIELD = ['#ffd1e3', '#fff2c2', '#d6f5ea', '#e3d1ff', '#cdeeff', '#ffe0cc'];
   const PARTNERS = {
@@ -35,11 +35,13 @@
     layout();
   }
   function cellXY(i) { const r = Math.floor(i / COLS), c = r % 2 === 0 ? i % COLS : COLS - 1 - (i % COLS); return [c, r]; }
-  let cs = 80, ox = 0, oy = 0;
+  let COLS = 8, cs = 80, ox = 0, oy = 0;
   function layout() {
     const r = board.getBoundingClientRect(); if (r.width < 10) return;
-    const rows = Math.ceil(N / COLS);
-    cs = Math.min(r.width / COLS, r.height / rows);
+    // Quer 8 Felder pro Reihe, hoch 4 oder 6: immer so, dass die Felder möglichst groß sind
+    const size = c => Math.min(r.width / c, r.height / Math.ceil(N / c));
+    COLS = [8, 6, 4].reduce((a, b) => size(b) > size(a) + 1 ? b : a);
+    const rows = Math.ceil(N / COLS); cs = Math.min(size(COLS), 170);
     ox = (r.width - cs * COLS) / 2; oy = (r.height - cs * rows) / 2;
     const pts = [];
     fields.forEach((f, i) => {
@@ -69,7 +71,7 @@
     dieBtn.classList.toggle('mine', !busy && !done[turn]);
     dieBtn.style.setProperty('--dc', PLAYERS[turn].dk);
   }
-  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const wait = ms => new Promise(r => later(r, ms));
   async function roll(p) {
     const my = token; busy = true; showTurn();
     dieBtn.classList.add('rolling');
@@ -103,10 +105,11 @@
     if (done[other]) {
       say('Geschafft! Jetzt sind alle beim Käse! ' + lobText());
       busy = true; showTurn();
-      setTimeout(() => say('Tipp auf das neue Blatt für ein neues Rennen.', { queue: true }), 2500);
+      $('#s-maus').classList.add('over');
+      later(() => say('Tipp auf Nochmal für ein neues Rennen.', { queue: true }), 2500);
     } else {
       say((p === 0 ? 'Juhu! Lotta ist zuerst beim Käse! ' + lobText() : nm + ' ist beim Käse!') + ' ' + on + ', lauf weiter!');
-      turn = other; busy = true; showTurn(); setTimeout(next, 3200);
+      turn = other; busy = true; showTurn(); later(next, 3200);
     }
   }
   dieBtn.addEventListener('click', () => {
@@ -123,18 +126,25 @@
     pickBox.classList.remove('show'); sfx.magic(); newGame();
     say('Lotta und ' + b.dataset.p + '! Lotta fängt an. Tipp auf den Würfel.');
   }));
-  function askPartner() { token++; busy = false; pickBox.classList.add('show'); setTimeout(() => say('Wer spielt mit? Mama oder Papa?'), 300); }
-  function newGame() { token++; pos = [0, 0]; turn = 0; busy = false; done = [false, false]; dieBtn.innerHTML = dieSVG(rand(1, 6)); build(); showTurn(); }
+  function askPartner() { token++; busy = false; pickBox.classList.add('show'); later(() => say('Wer spielt mit? Mama oder Papa?'), 300); }
+  function newGame() { token++; $('#s-maus').classList.remove('over'); pos = [0, 0]; turn = 0; busy = false; done = [false, false]; dieBtn.innerHTML = dieSVG(rand(1, 6)); build(); showTurn(); }
   $('#r-new').addEventListener('click', () => {
     if ((pos[0] === 0 && pos[1] === 0) || (done[0] && done[1])) { askPartner(); return; }
     askNew('Neues Rennen starten?', () => askPartner());
+  });
+  $('#r-again').addEventListener('click', once(() => { sfx.pop(); askPartner(); }));
+  // Felder antippen: sie hüpfen und klingen, von unten nach oben wie eine Tonleiter
+  const SCALE = [262, 294, 330, 392, 440, 523, 587, 659, 784, 880, 1047, 1175];
+  board.addEventListener('pointerdown', e => {
+    const f = e.target.closest('.field'); if (!f) return; const i = fields.indexOf(f);
+    tone([SCALE[Math.floor(i / 2)]], { dur: .14, vol: .13 }); f.classList.remove('boing'); void f.offsetWidth; f.classList.add('boing');
   });
   newGame();
   registerScreen('maus', {
     enter() {
       layout();
       if (pos[0] === 0 && pos[1] === 0) { askPartner(); return; }
-      setTimeout(() => { if (!busy && !done[turn]) say(PLAYERS[turn].name + ', du bist dran! Tipp auf den Würfel.'); }, 400);
+      later(() => { if (!busy && !done[turn]) say(PLAYERS[turn].name + ', du bist dran! Tipp auf den Würfel.'); }, 400);
     },
     leave() { if (busy) { token++; busy = false; } }
   });

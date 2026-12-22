@@ -9,17 +9,19 @@ class PaintSurface {
     this.over = document.createElement('canvas'); this.over.className = 'layer';
     this.box.append(this.cv, this.over);
     this.ctx = this.cv.getContext('2d'); this.octx = this.over.getContext('2d');
-    this.ops = []; this.cur = null; this.pid = null; this.lastPen = 0;
+    this.ops = []; this.live = new Map(); this.lastPen = 0; this.ref = w;
     this.color = '#ff5d8f'; this.tool = 'pencil'; this.stickerIdx = 0;
     this.paths = null; this.dashed = false; this.mask = null;
     this.onChange = null;
     new ResizeObserver(() => this.layout()).observe(wrap);
     this.bind();
   }
-  get size() { return ({ pencil: 0.009, brush: 0.034, eraser: 0.05 }[this.tool] || 0.02) * this.W; }
+  get size() { return ({ pencil: 0.009, brush: 0.034, eraser: 0.05 }[this.tool] || 0.02) * this.ref; }
   layout() {
     const r = this.wrap.getBoundingClientRect();
     if (r.width < 10 || r.height < 10) return;
+    // Ein leeres Blatt richtet sich nach dem Bildschirm: hoch gehalten ein hohes Blatt, quer ein breites
+    if (this.flex && this.isEmpty()) { const a = clamp((r.width - 16) / (r.height - 16), .7, 1.7); this.W = Math.round(Math.sqrt(1.76e6 * a)); this.H = Math.round(1.76e6 / this.W); this.ops = []; }
     const s = Math.min((r.width - 16) / this.W, (r.height - 16) / this.H);
     const cw = Math.floor(this.W * s), ch = Math.floor(this.H * s);
     this.box.style.width = cw + 'px'; this.box.style.height = ch + 'px';
@@ -36,32 +38,38 @@ class PaintSurface {
   bind() {
     const cv = this.over;
     cv.addEventListener('pointerdown', e => {
-      e.preventDefault();
+      e.preventDefault(); if (e.button > 0) return;
       if (e.pointerType === 'pen') this.lastPen = Date.now();
-      else if (e.pointerType === 'touch' && Date.now() - this.lastPen < 1200) return; // Handballen ignorieren
-      if (this.cur) return;
+      else if (e.pointerType === 'touch' && (Date.now() - this.lastPen < 1200 || Math.max(e.width || 0, e.height || 0) > 90)) return; // Handballen ignorieren
       const [x, y] = this.pt(e);
-      if (this.tool === 'fill') { this.fillAt(x, y); return; }
-      if (this.tool === 'sticker') { this.stamp(x, y); return; }
+      if (this.tool === 'fill') { this.fillAt(x, y); Confetti.spark(e.clientX, e.clientY, 9); return; }
+      if (this.tool === 'sticker') { this.stamp(x, y); Confetti.spark(e.clientX, e.clientY, 9); return; }
       try { cv.setPointerCapture(e.pointerId); } catch (_) {}
-      this.pid = e.pointerId;
-      this.cur = { t: 's', c: this.color, w: this.size, e: this.tool === 'eraser', p: [x, y, this.pr(e)] };
-      this.ops.push(this.cur);
-      this.drawStroke(this.cur, 0);
+      // Jeder Finger malt seine eigene Linie, auch zwei Hände zugleich
+      const op = { t: 's', c: this.color, w: this.size, e: this.tool === 'eraser', p: [x, y, this.pr(e)] };
+      this.live.set(e.pointerId, { op, x: e.clientX, y: e.clientY, k: this.tool });
+      this.compact(); this.ops.push(op); this.drawStroke(op, 0); RUBS[this.tool]?.on(.5);
     });
     cv.addEventListener('pointermove', e => {
-      if (!this.cur || e.pointerId !== this.pid) return;
+      const l = this.live.get(e.pointerId); if (!l) return;
       if (e.pointerType === 'pen') this.lastPen = Date.now();
-      const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
-      const from = this.cur.p.length / 3;
-      for (const ev of (evs.length ? evs : [e])) { const [x, y] = this.pt(ev); this.cur.p.push(x, y, this.pr(ev)); }
-      this.drawStroke(this.cur, from);
+      const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e], p = l.op.p, from = p.length / 3;
+      for (const ev of (evs.length ? evs : [e])) { const [x, y] = this.pt(ev), n = p.length; if (Math.hypot(x - p[n - 3], y - p[n - 2]) > 2) p.push(x, y, this.pr(ev)); }
+      if (p.length / 3 > from) this.drawStroke(l.op, from);
+      RUBS[l.k]?.on(clamp(Math.hypot(e.clientX - l.x, e.clientY - l.y) / 18, .15, 1)); l.x = e.clientX; l.y = e.clientY;
     });
     const end = e => {
-      if (!this.cur || e.pointerId !== this.pid) return;
-      this.cur = null; this.pid = null; this.changed();
+      const l = this.live.get(e.pointerId); if (!l) return;
+      this.live.delete(e.pointerId); this.drawStroke(l.op, -1); RUBS[l.k]?.stop(); this.changed();
     };
-    cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+    cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end); cv.addEventListener('lostpointercapture', end);
+  }
+  // Sehr viele Striche: die ältesten zu einem Bild zusammenfassen, die letzten 40 bleiben einzeln zurücknehmbar
+  compact() {
+    if (this.ops.length < 90 || !this.pxs) return;
+    const old = this.ops.slice(0, -40), c = document.createElement('canvas'); c.width = this.cv.width; c.height = this.cv.height;
+    const keep = [this.ctx, this.ops, this.cv]; this.ctx = c.getContext('2d'); this.ops = old; this.cv = c; this.redraw(); [this.ctx, this.ops, this.cv] = keep;
+    this.ops = [{ t: 'img', img: c, x: 0, y: 0, w: this.W, h: this.H }, ...this.ops.slice(-40)];
   }
   changed() { if (this.onChange) this.onChange(); }
   setupCtx() { this.ctx.setTransform(this.pxs, 0, 0, this.pxs, 0, 0); }
@@ -69,14 +77,16 @@ class PaintSurface {
     const c = this.ctx; this.setupCtx();
     c.globalCompositeOperation = op.e ? 'destination-out' : 'source-over';
     c.strokeStyle = c.fillStyle = op.c; c.lineCap = 'round'; c.lineJoin = 'round';
-    const p = op.p, n = p.length / 3;
-    if (n === 1 || from === 0) {
-      c.beginPath(); c.arc(p[0], p[1], op.w * p[2] / 2, 0, Math.PI * 2); c.fill();
+    const p = op.p, n = p.length / 3, X = i => p[i * 3], Y = i => p[i * 3 + 1], mx = i => (X(i - 1) + X(i)) / 2, my = i => (Y(i - 1) + Y(i)) / 2;
+    if (from === 0) { c.beginPath(); c.arc(p[0], p[1], op.w * p[2] / 2, 0, Math.PI * 2); c.fill(); }
+    // Weiche Bögen von Mitte zu Mitte statt eckiger Linien
+    for (let i = Math.max(1, from); from >= 0 && i < n; i++) {
+      c.lineWidth = op.w * (p[i * 3 - 1] + p[i * 3 + 2]) / 2; c.beginPath();
+      if (i === 1) { c.moveTo(X(0), Y(0)); c.lineTo(mx(1), my(1)); } else { c.moveTo(mx(i - 1), my(i - 1)); c.quadraticCurveTo(X(i - 1), Y(i - 1), mx(i), my(i)); }
+      c.stroke();
     }
-    for (let i = Math.max(1, from); i < n; i++) {
-      c.lineWidth = op.w * (p[i * 3 - 1] + p[i * 3 + 2]) / 2;
-      c.beginPath(); c.moveTo(p[i * 3 - 3], p[i * 3 - 2]); c.lineTo(p[i * 3], p[i * 3 + 1]); c.stroke();
-    }
+    // Das letzte halbe Stück, wenn der Finger weg ist
+    if ((from === -1 || (from === 0 && ![...this.live.values()].some(l => l.op === op))) && n > 1) { c.lineWidth = op.w * p[n * 3 - 1]; c.beginPath(); c.moveTo(mx(n - 1), my(n - 1)); c.lineTo(X(n - 1), Y(n - 1)); c.stroke(); }
     c.globalCompositeOperation = 'source-over';
   }
   redraw() {
@@ -93,7 +103,7 @@ class PaintSurface {
     }
   }
   stamp(x, y) {
-    const op = { t: 'st', i: this.stickerIdx, x, y, s: this.W * 0.14, r: (Math.random() - .5) * .5 };
+    const op = { t: 'st', i: this.stickerIdx, x, y, s: this.ref * 0.14, r: (Math.random() - .5) * .5 };
     this.ops.push(op); this.drawSticker(op); sfx.pop(); this.changed();
   }
   drawSticker(op) {
@@ -103,6 +113,7 @@ class PaintSurface {
     c.restore();
   }
   undo() {
+    if (this.live.size) return;
     if (!this.ops.length) { sfx.soft(); return; }
     this.ops.pop(); this.redraw(); sfx.pop(); this.changed();
   }
@@ -201,16 +212,35 @@ class PaintSurface {
     if (withOverlay === true) x.drawImage(this.over, 0, 0, c.width, c.height);
     return c;
   }
-  snapshot() { return this.isEmpty() ? null : this.flatten('transparent').toDataURL('image/png'); }
-  restore(url) {
-    this.ops = [];
-    if (!url) { this.redraw(); return; }
-    const img = new Image();
-    img.onload = () => this.redraw();
+  snapshot() {
+    if (this.isEmpty()) return Promise.resolve(null);
+    const { W: w, H: h } = this; return new Promise(r => this.flatten('transparent').toBlob(b => r(b && { b, w, h }), 'image/png'));
+  }
+  // rec = null, { b: Blob, w, h } oder ein altes gespeichertes Bild als Text
+  restore(rec) {
+    this.ops = []; const my = this.loadId = (this.loadId || 0) + 1;
+    if (!rec) { this.layout(); this.redraw(); return; }
+    if (rec.w) { this.W = rec.w; this.H = rec.h; }
+    const img = new Image(), url = rec.b ? URL.createObjectURL(rec.b) : rec;
+    img.onload = () => { if (my !== this.loadId) return; this.layout(); if (rec.b) URL.revokeObjectURL(url); };
     img.src = url;
-    this.ops.push({ t: 'img', img, x: 0, y: 0, w: this.W, h: this.H });
+    this.ops.push({ t: 'img', img, x: 0, y: 0, w: this.W, h: this.H }); this.layout();
   }
 }
+const RUBS = { pencil: makeRub({ freq: 3200, q: .9, vol: .07, wob: .5 }), brush: makeRub({ freq: 1300, q: .6, vol: .11, wob: .3 }), eraser: makeRub({ freq: 700, q: .8, vol: .14, wob: .4 }) };
+/* Bilder liegen in der Datenbank des Geräts (viel Platz). Alte Bilder aus dem kleinen Speicher ziehen beim ersten Öffnen um. */
+const Pics = (() => {
+  let db = null;
+  const open = () => db || (db = new Promise((ok, no) => { const r = indexedDB.open('lotta', 1); r.onupgradeneeded = () => r.result.createObjectStore('bilder'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }).catch(e => { db = null; throw e; }));
+  const run = (mode, fn) => open().then(d => new Promise((ok, no) => { const t = d.transaction('bilder', mode), q = fn(t.objectStore('bilder')); t.oncomplete = () => ok(q && q.result); t.onerror = t.onabort = () => no(t.error); }));
+  return {
+    async get(k) { try { const v = await run('readonly', s => s.get(k)); if (v) return v; } catch (e) {} return store.get(k, null); },
+    async set(k, v) {
+      try { if (v) await run('readwrite', s => s.put(v, k)); else await run('readwrite', s => s.delete(k)); store.del(k); }
+      catch (e) { if (!v) store.del(k); else { const f = new FileReader(); f.onload = () => store.set(k, f.result); f.readAsDataURL(v.b); } }
+    }
+  };
+})();
 function hexToRgb(h) { h = h.replace('#', ''); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; }
 
 /* ================= Werkzeugleiste ================= */
@@ -236,7 +266,7 @@ function buildPaintBar(bar, surf, { tools, onSticker }) {
     toolBtns[k] = b; g1.appendChild(b);
   }
   const sw = PAINT_COLORS.map(col => {
-    const b = document.createElement('button'); b.className = 'swatch'; b.style.setProperty('--c', col);
+    const b = document.createElement('button'); b.className = 'swatch' + (col === '#ffffff' ? ' white' : ''); b.style.setProperty('--c', col);
     b.setAttribute('aria-label', 'Farbe');
     b.addEventListener('click', () => {
       surf.color = col; sw.forEach(x => x.classList.toggle('sel', x === b));
@@ -378,14 +408,16 @@ const STICKERS = [
     sgrid.appendChild(b);
   });
   box.addEventListener('click', e => { if (e.target === box) box.classList.remove('show'); });
-  const persist = () => { const s = surf.snapshot(); if (s) store.set('malen', s); else store.del('malen'); };
-  surf.restore(store.get('malen', null));
+  surf.flex = true;
+  let ready = false, dirty = false;
+  const persist = () => { if (!ready || !dirty) return; dirty = false; surf.snapshot().then(s => Pics.set('malen', s)); };
+  Pics.get('malen').then(v => { ready = true; if (!surf.ops.length) surf.restore(v); });
   let saveT = null;
-  surf.onChange = () => { clearTimeout(saveT); saveT = setTimeout(persist, 1500); };
+  surf.onChange = () => { dirty = true; clearTimeout(saveT); saveT = setTimeout(persist, 900); };
   $('#m-undo').addEventListener('click', () => surf.undo());
   $('#m-clear').addEventListener('click', () => { if (surf.isEmpty()) { sfx.soft(); return; } askNew('Neues Blatt? Dann ist das Bild weg.', () => surf.clear()); });
   $('#m-save').addEventListener('click', () => { cameraFlash(); saveCanvasImage(surf.flatten(false), 'Lotta-Bild'); });
-  registerScreen('malen', { enter() { surf.layout(); }, leave() { clearTimeout(saveT); persist(); box.classList.remove('show'); } });
+  registerScreen('malen', { hint() { if (box.classList.contains('show')) return $('.stk', box); if (!surf.isEmpty()) return null; const r = surf.box.getBoundingClientRect(); return { from: [r.left + r.width * .3, r.top + r.height * .6], to: [r.left + r.width * .7, r.top + r.height * .4] }; }, enter() { surf.layout(); }, leave() { clearTimeout(saveT); persist(); box.classList.remove('show'); } });
   addEventListener('pagehide', persist);
   document.addEventListener('visibilitychange', () => { if (document.hidden && currentScreen === 'malen') persist(); });
 })();
@@ -399,9 +431,10 @@ const STICKERS = [
   let tpl = null;
   surf.dashed = store.get('dashed', false);
   const key = () => 'tpl.' + tpl.name;
-  const persist = () => { if (!tpl) return; const s = surf.snapshot(); if (s) store.set(key(), s); else store.del(key()); };
+  let ready = false, dirty = false;
+  const persist = () => { if (!tpl || !ready || !dirty) return; dirty = false; const k = key(); surf.snapshot().then(s => Pics.set(k, s)); };
   let saveT = null;
-  surf.onChange = () => { clearTimeout(saveT); saveT = setTimeout(persist, 1500); };
+  surf.onChange = () => { dirty = true; clearTimeout(saveT); saveT = setTimeout(persist, 900); };
 
   TEMPLATES.forEach((t, i) => {
     const b = document.createElement('button'); b.className = 'thumb';
@@ -414,7 +447,7 @@ const STICKERS = [
     if (tpl) persist();
     tpl = t; store.set('tplLast', t.name);
     surf.setTemplate(t.paths);
-    surf.restore(store.get(key(), null));
+    surf.restore(null); ready = false; Pics.get(key()).then(v => { if (tpl !== t) return; ready = true; if (!surf.ops.length) surf.restore(v); });
     picker.classList.remove('show');
     sfx.magic(); say(t.say);
   }
@@ -428,6 +461,7 @@ const STICKERS = [
   $('#t-clear').addEventListener('click', () => { if (surf.isEmpty()) { sfx.soft(); return; } askNew('Nochmal neu ausmalen?', () => surf.clear()); });
   $('#t-save').addEventListener('click', () => { cameraFlash(); saveCanvasImage(surf.flatten(true), 'Lotta-' + (tpl ? tpl.name : 'Bild')); });
   registerScreen('ausmalen', {
+    hint() { if (picker.classList.contains('show')) return $('.thumb', grid); if (!surf.isEmpty()) return null; const r = surf.box.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * .5]; },
     enter() {
       surf.layout();
       if (!tpl) {

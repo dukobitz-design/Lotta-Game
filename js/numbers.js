@@ -15,11 +15,21 @@
     { s: 'Fisch', p: 'Fische', g: 'm', svg: '<image href="img/fish-orange.webp" x="4" y="4" width="92" height="92"/>' },
     { s: 'Ball', p: 'Bälle', g: 'm', svg: '<image href="img/football.webp" x="4" y="4" width="92" height="92"/>' },
     { s: 'Blume', p: 'Blumen', g: 'f', svg: '<image href="img/blossom.webp" x="4" y="4" width="92" height="92"/>' },
-    { s: 'Marienkäfer', p: 'Marienkäfer', g: 'm', svg: '<circle cx="50" cy="24" r="13" fill="#333"/><ellipse cx="50" cy="56" rx="36" ry="34" fill="#ff3b3b" stroke="#a80000" stroke-width="4"/><path d="M50 22v68" stroke="#333" stroke-width="4"/><g fill="#333"><circle cx="34" cy="46" r="7"/><circle cx="66" cy="46" r="7"/><circle cx="30" cy="70" r="6"/><circle cx="70" cy="70" r="6"/></g><circle cx="45" cy="20" r="3" fill="#fff"/><circle cx="55" cy="20" r="3" fill="#fff"/>' },
+    { s: 'Marienkäfer', p: 'Marienkäfer', g: 'm', svg: '<image href="img/ladybug.webp" x="4" y="4" width="92" height="92"/>' },
     { s: 'Herz', p: 'Herzen', g: 'n', svg: '<image href="img/heart.webp" x="4" y="4" width="92" height="92"/>' }
   ];
   const numTile = n => { const t = document.createElement('div'); t.className = 'ntile'; t.style.setProperty('--nc', NUMCOL[n]); t.dataset.n = n; t.innerHTML = `<span>${n}</span>`; return t; };
   const nennen = n => cap(ZAHLWORT[n]);
+
+  // Statt ziehen geht auch: Zahl antippen, dann das Feld antippen
+  let picked = null;
+  const unpick = () => { if (picked) picked.el.classList.remove('picked'); picked = null; };
+  play.addEventListener('pointerdown', e => {
+    const slot = e.target.closest('.slot');
+    if (slot && picked && picked.el.isConnected && !slot.classList.contains('done')) { const p = picked; unpick(); if (!p.drop(slot)) { p.el.classList.remove('wiggle'); void p.el.offsetWidth; p.el.classList.add('wiggle'); } }
+    else if (slot && !slot.classList.contains('done')) { slot.classList.remove('hot'); void slot.offsetWidth; slot.classList.add('hot'); setTimeout(() => slot.classList.remove('hot'), 260); sfx.click(); if (slot.dataset.n && $('.f-holes', play)) say(nennen(+slot.dataset.n)); }
+  });
+  const slotFor = () => { const t = $('.tray .ntile', play); if (!t) return null; const s = $(`.slot[data-n="${t.dataset.n}"]:not(.done)`, play); return s ? { from: t, to: s } : t; };
 
   /* Ziehen von Zahl-Plättchen */
   function dragTile(el, { targets, drop, tap }) {
@@ -53,7 +63,8 @@
       pid = null; el.classList.remove('dragging');
       if (hot) hot.classList.remove('hot');
       const t = find(e.clientX, e.clientY); hot = null;
-      if (!moved) { back(); if (tap) tap(); return; }
+      if (!moved) { back(); const was = picked && picked.el === el; unpick(); if (!was) { picked = { el, drop }; el.classList.add('picked'); } if (tap) tap(); return; }
+      unpick();
       if (t && drop(t)) return;
       back();
     };
@@ -70,8 +81,8 @@
     const se = $('.z-stars'); se.classList.remove('bump'); void se.offsetWidth; se.classList.add('bump');
     Confetti.burst(innerWidth / 2, innerHeight * 0.4);
     sfx.win();
-    setTimeout(() => say((text ? text + ' ' : '') + lobText()), 350);
-    setTimeout(() => { if (my === token && currentScreen === 'zahlen') next(); }, 2800);
+    later(() => say((text ? text + ' ' : '') + lobText()), 350);
+    later(() => { if (my === token && currentScreen === 'zahlen') next(); }, 2800);
   }
 
   /* ---- Spiel 1: Zahlen in die passende Form ---- */
@@ -104,7 +115,7 @@
         }
       });
     });
-    setTimeout(() => say('Wo passen die Zahlen hin?'), 300);
+    later(() => say('Wo passen die Zahlen hin?'), 300);
   }
 
   /* ---- Spiel 2: Zählen ---- */
@@ -133,7 +144,7 @@
       const my = token;
       items.forEach(o => { o.classList.remove('counted'); $('b', o).textContent = ''; });
       count = 0;
-      items.forEach((o, i) => setTimeout(() => {
+      items.forEach((o, i) => later(() => {
         if (my !== token) return;
         count = i + 1; o.dataset.c = count; o.classList.add('counted'); $('b', o).textContent = count; sfx.pop(); say(nennen(count));
       }, 700 + i * 850));
@@ -155,7 +166,7 @@
         }
       });
     });
-    setTimeout(() => say(`Wie viele ${obj.p} sind das? Tipp sie an und zähle!`), 300);
+    later(() => say(`Wie viele ${obj.p} sind das? Tipp sie an und zähle!`), 300);
   }
 
   /* ---- Spiel 3: Zahlen-Zug ---- */
@@ -166,7 +177,7 @@
     const missing = pickDistinct(hard ? 3 : 2, s, s + len - 1);
     play.innerHTML = '<div class="train-track"><div class="train"></div></div><div class="tray"></div>';
     const train = $('.train', play), tray = $('.tray', play);
-    train.innerHTML = `<div class="loco"><svg viewBox="0 0 160 130"><rect x="10" y="40" width="100" height="62" rx="12" fill="#9b5de5" stroke="#6a32b8" stroke-width="5"/><rect x="62" y="10" width="56" height="60" rx="10" fill="#c9a0ff" stroke="#6a32b8" stroke-width="5"/><rect x="74" y="22" width="32" height="26" rx="6" fill="#e8f7ff" stroke="#6a32b8" stroke-width="4"/><rect x="18" y="18" width="22" height="26" rx="4" fill="#ff8fc3" stroke="#6a32b8" stroke-width="4"/><path d="M110 66h30v36h-30z" fill="#ff8fc3" stroke="#6a32b8" stroke-width="5" stroke-linejoin="round"/><circle cx="35" cy="106" r="18" fill="#444" stroke="#222" stroke-width="4"/><circle cx="35" cy="106" r="6" fill="#ffd23f"/><circle cx="92" cy="106" r="18" fill="#444" stroke="#222" stroke-width="4"/><circle cx="92" cy="106" r="6" fill="#ffd23f"/><circle cx="130" cy="110" r="12" fill="#444" stroke="#222" stroke-width="4"/></svg><div class="smoke"><i></i><i></i><i></i></div></div>`;
+    train.innerHTML = `<div class="loco"><img src="img/locomotive.webp" alt="" draggable="false"><div class="smoke"><i></i><i></i><i></i></div></div>`;
     for (let n = s; n < s + len; n++) {
       const w = document.createElement('div'); w.className = 'wagon'; w.style.setProperty('--wc', WAGCOL[(n - 1) % WAGCOL.length]);
       if (missing.includes(n)) w.innerHTML = `<div class="slot" data-n="${n}"><span class="ghost">?</span></div>`;
@@ -184,7 +195,7 @@
           if (+slot.dataset.n === n) {
             place(t, slot); slot.classList.add('done'); sfx.snap(); say(nennen(n));
             if (!$('.slot:not(.done)', train)) {
-              setTimeout(() => { train.classList.add('go'); sfx.toot(); }, 600);
+              later(() => { train.classList.add('go'); sfx.toot(); }, 600);
               win(gameZug, 'Tschu tschu!');
             }
             return true;
@@ -194,7 +205,7 @@
         }
       });
     });
-    setTimeout(() => say('Welche Zahlen fehlen im Zug?'), 300);
+    later(() => say('Welche Zahlen fehlen im Zug?'), 300);
   }
 
   const GAMES = { formen: gameFormen, zaehlen: gameZaehlen, zug: gameZug };
@@ -204,5 +215,5 @@
     GAMES[m]();
   }
   $$('.z-modes .mode').forEach(b => b.addEventListener('click', () => { sfx.pop(); start(b.dataset.mode); }));
-  registerScreen('zahlen', { enter() { start(mode); }, leave() { token++; } });
+  registerScreen('zahlen', { enter() { start(mode); }, leave() { token++; unpick(); }, hint() { if (mode === 'zaehlen') return $('.cobj:not(.counted)', play) || $('.tray .ntile', play); return slotFor(); } });
 })();

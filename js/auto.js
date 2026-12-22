@@ -6,7 +6,7 @@
   const LEN = 9000;                      // Länge der Rennstrecke
   const RIVALS = [{ drv: 'hase', name: 'Hase', color: '#4cc9f0', kind: 'cabrio' }, { drv: 'baer', name: 'Bär', color: '#6cc551', kind: 'jeep' }];
 
-  let car = null, phase = 'garage', raf = 0, last = 0, t0 = 0;
+  let paused = '', car = null, phase = 'garage', raf = 0, last = 0, t0 = 0;
   const S = makeStageCanvas(stage); const { ctx } = S; S.cv.style.display = 'none';
   const engine = makeEngine(55, 'sawtooth');
 
@@ -20,8 +20,9 @@
   pedal.innerHTML = `<svg viewBox="0 0 100 120"><rect x="14" y="8" width="72" height="104" rx="22" fill="#6cc551" stroke="#3f9a2c" stroke-width="6"/><path d="M28 34h44M28 54h44M28 74h44M28 94h44" stroke="#3f9a2c" stroke-width="6" stroke-linecap="round"/></svg><b>Gas!</b>`;
   stage.appendChild(pedal);
   let gas = false;
-  pedal.addEventListener('pointerdown', e => { e.preventDefault(); gas = true; pedal.classList.add('down'); if (phase === 'race') sfx.tap(); });
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => pedal.addEventListener(ev, () => { gas = false; pedal.classList.remove('down'); }));
+  // Der Fuß bleibt auf dem Gas, auch wenn der Finger vom Pedal rutscht
+  const gasUp = () => { gas = false; pedal.classList.remove('down'); };
+  oneFinger(pedal, { down: e => { e.preventDefault(); gas = true; pedal.classList.add('down'); if (phase === 'race') { whoosh({ from: 180, to: 700, dur: .35, vol: .12 }); buzz(12); } }, up: gasUp });
 
   // Siegerehrung
   const endBox = document.createElement('div'); endBox.className = 'v-end c-end'; stage.appendChild(endBox);
@@ -42,15 +43,12 @@
     say('Drei'); last = 0; startLoop(); engine.start();
   }
   // Spur wechseln: auf die Straße tippen oder das Auto hoch/runter ziehen
-  let dragging = false;
   function laneAt(y) { let best = 0, bd = 1e9; for (let i = 0; i < 3; i++) { const dd = Math.abs(laneY(i) - y); if (dd < bd) { bd = dd; best = i; } } return best; }
-  S.cv.addEventListener('pointerdown', e => {
-    if (phase !== 'race' && phase !== 'count') return;
-    const p = S.pt(e); dragging = true; S.cv.setPointerCapture(e.pointerId);
-    if (p.y > S.H * .3) { const l = laneAt(p.y); if (l !== racers[0].lane) { racers[0].lane = l; sfx.click(); } }
-  });
-  S.cv.addEventListener('pointermove', e => { if (!dragging || phase !== 'race') return; const p = S.pt(e); if (p.y > S.H * .3) racers[0].lane = laneAt(p.y); });
-  S.cv.addEventListener('pointerup', () => dragging = false); S.cv.addEventListener('pointercancel', () => dragging = false);
+  const steer = e => {
+    if (phase !== 'race' && phase !== 'count') return false;
+    const p = S.pt(e); if (p.y > S.H * .3) { const l = laneAt(p.y); if (l !== racers[0].lane) { racers[0].lane = l; whoosh({ from: 500, to: 1300, dur: .16, vol: .07 }); buzz(6); } }
+  };
+  oneFinger(S.cv, { down: steer, move: steer });
 
   function burst(x, y, n, cols) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, s = 60 + Math.random() * 180; parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 60, l: .6 + Math.random() * .4, c: pick(cols) }); } }
   const emoji = (e, x, y, size, flip) => drawPic(ctx, e, x, y, size, flip);
@@ -149,7 +147,7 @@
     for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; ctx.globalAlpha = Math.min(1, p.l * 2); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, 7); ctx.fill(); }
     ctx.globalAlpha = 1;
     // Fortschritt oben
-    const bx = W * .12, bw = W * .62, by = 26;
+    const hs = Math.min(1, W / 700), bx = W * .12, bw = W - bx - 160 * hs - 70, by = 26;
     ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx - 20, by - 18, bw + 80, 36, 18) : ctx.rect(bx - 20, by - 18, bw + 80, 36); ctx.fill();
     ctx.fillStyle = '#e6dcf5'; ctx.fillRect(bx, by - 3, bw, 6);
     emoji('🏁', bx + bw + 26, by, 28);
@@ -174,17 +172,17 @@
     phase = 'done'; pedal.classList.remove('show'); gas = false;
     sfx.win(); Confetti.burst(innerWidth / 2, innerHeight * .35);
     say('Lotta ist im Ziel! Erster Platz! ' + lobText());
-    setTimeout(() => {
+    later(() => {
       if (phase !== 'done') return;
       stopLoop(); engine.stop();
       const order = [racers[0], ...racers.slice(1).sort((a, b) => b.d - a.d)];
-      const pod = (r, place, hgt) => `<div class="c-pod p${place}"><svg viewBox="0 0 200 110">${CARS[r.kind].svg(r.color, r.decal, r.drv)}</svg><div class="c-medal">${['🥇', '🥈', '🥉'][place - 1]}</div><div class="c-block" style="height:${hgt}px"><b>${place}</b><span>${r.name}</span></div></div>`;
-      endBox.innerHTML = `<div class="c-win"><div class="g-q">🏆 Lotta gewinnt!</div>
+      const pod = (r, place, hgt) => `<div class="c-pod p${place}"><svg viewBox="0 0 200 110">${CARS[r.kind].svg(r.color, r.decal, r.drv)}</svg><div class="c-medal">${picHTML(['🥇', '🥈', '🥉'][place - 1])}</div><div class="c-block" style="height:${hgt}px"><b>${place}</b><span>${r.name}</span></div></div>`;
+      endBox.innerHTML = `<div class="c-win"><div class="g-q">${picHTML('🏆')} Lotta gewinnt!</div>
         <div class="c-podium">${pod(order[1], 2, 90)}${pod(order[0], 1, 130)}${pod(order[2], 3, 60)}</div>
-        <div class="c-stars">⭐ ${stars} Sterne gesammelt</div>
+        <div class="c-stars">${picHTML('⭐')} ${stars} Sterne gesammelt</div>
         <div class="c-btns"><button class="g-go" id="au-again">${ICON.check}<b>Nochmal fahren</b></button><button class="g-go alt" id="au-new">${ICON.newpage}<b>Anderes Auto</b></button></div></div>`;
       endBox.classList.add('show');
-      $('#au-again').addEventListener('click', () => { sfx.pop(); startRace(); });
+      $('#au-again').addEventListener('click', once(() => { sfx.pop(); startRace(); }));
       $('#au-new').addEventListener('click', () => { sfx.pop(); showGarage(); });
       say('Du hast ' + (stars === 1 ? 'einen Stern' : (ZAHLWORT[stars] || stars) + ' Sterne') + ' gesammelt! Alle bekommen eine Medaille.', { queue: true });
     }, 2600);
@@ -194,7 +192,8 @@
 
   $('#au-garage').addEventListener('click', () => { sfx.pop(); showGarage(); });
   registerScreen('auto', {
-    enter() { if (!car || phase === 'garage') showGarage(); else if (phase === 'done') { endBox.classList.add('show'); } else startRace(); },
-    leave() { stopLoop(); engine.stop(); gas = false; if (phase === 'race' || phase === 'count') phase = 'paused'; }
+    hint: () => phase === 'race' && !gas ? pedal : null,
+    enter() { if (!car || phase === 'garage') showGarage(); else if (phase === 'done') { if (!endBox.classList.contains('show')) startRace(); } else if (paused) { phase = paused; paused = ''; S.resize(); pedal.classList.add('show'); engine.start(); startLoop(); if (phase === 'race') say('Weiter geht es!'); } else startRace(); },
+    leave() { stopLoop(); engine.stop(); gasUp(); if (phase === 'race' || phase === 'count') { paused = phase; phase = 'paused'; } }
   });
 })();

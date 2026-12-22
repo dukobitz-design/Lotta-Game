@@ -40,15 +40,15 @@
   function showZiel() { token++; hideAll(); phase = 'ziel'; zielBox.classList.add('show'); say('Wohin fliegen wir? Strand, Berge, Zoo oder Schloss?'); }
 
   /* ---------- Spielzustand ---------- */
-  let px, py, ty, vx, rot, worldX, speed, items, parts, got, spawnT, ground, runwayX, hint, idleT, landed, propsPos, pointerDown = false, dragOff = 0, sayT = 0;
+  let px, py, ty, vx, rot, worldX, speed, items, parts, got, spawnT, ground, runwayX, hint, idleT, landed, propsPos, pointerDown = false, dragOff = 0, goalX = 0;
   const pw = () => Math.min(S.W * .24, 260);           // Flugzeugbreite
   const phh = () => pw() * .55;
   function planeImg(spin) { return PLANES[plane.kind].img(plane.color, plane.decal, { spin }); }
 
   function startRunway() {
     token++; hideAll(); phase = 'runway'; S.cv.style.display = 'block'; S.resize();
-    ground = S.H * .74; px = S.W * .1; py = ground - phh() * .82; vx = 0; rot = 0; worldX = 0; items = []; parts = []; got = []; hint = 0;
-    say('Zieh das Flugzeug mit dem Finger über die Startbahn!');
+    ground = S.H * .74; px = S.W * .1; py = ground - phh() * .82; vx = 0; rot = 0; worldX = 0; items = []; parts = []; got = []; hint = 0; goalX = px;
+    say('Schieb das Flugzeug mit dem Finger über die Startbahn!');
     engine.start(); startLoop();
   }
   function startFlight() {
@@ -61,7 +61,7 @@
   }
   function land() {
     phase = 'rollout'; landed = 0; sfx.snap();
-    setTimeout(() => { if (phase === 'rollout') arrive(); }, 1600);
+    later(() => { if (phase === 'rollout') arrive(); }, 1600);
   }
   function arrive() {
     phase = 'arrived'; engine.stop(); sfx.win(); Confetti.burst(S.W / 2 + stage.getBoundingClientRect().left, S.H * .3);
@@ -69,25 +69,23 @@
     say('Gelandet! Willkommen ' + art + '! ' + lobText() + ' Tipp auf die Sachen.');
     const n = ziel.props.length;
     propsPos = ziel.props.map((p, i) => ({ e: p[0], n: p[1], x: S.W * (.46 + .5 * i / (n - 1)), y: ground - 6 - (i % 2) * 26, s: 1, j: 0 }));
-    setTimeout(() => { if (phase === 'arrived') endBox.classList.add('show'); }, 1200);
+    later(() => { if (phase === 'arrived') endBox.classList.add('show'); }, 1200);
   }
 
   /* ---------- Finger ---------- */
-  S.cv.addEventListener('pointerdown', e => {
-    const p = S.pt(e); pointerDown = true; S.cv.setPointerCapture(e.pointerId);
-    if (phase === 'runway') { dragOff = p.x - px; if (Math.abs(dragOff - pw() / 2) > pw()) dragOff = pw() / 2; }
+  const finger = oneFinger(S.cv, { down: e => {
+    const p = S.pt(e); pointerDown = true;
+    // Antippen reicht auch: Jedes Tippen schiebt das Flugzeug ein Stück an.
+    if (phase === 'runway') { dragOff = p.x - px; if (Math.abs(dragOff - pw() / 2) > pw()) dragOff = pw() / 2; goalX = Math.max(goalX, px + S.W * .13); whoosh({ from: 250, to: 900, dur: .3, vol: .09 }); }
     if (phase === 'fly' || phase === 'land') { ty = p.y - phh() / 2; idleT = 0; }
     if (phase === 'arrived') {
-      for (const pr of propsPos) if (Math.hypot(p.x - pr.x, p.y - (pr.y - 40)) < 60) { pr.j = 1; say(pr.n); sfx.pop(); burst(pr.x, pr.y - 50, 10); break; }
+      for (const pr of propsPos) if (Math.hypot(p.x - pr.x, p.y - (pr.y - 40)) < Math.min(60, S.W / 11)) { pr.j = 1; say(pr.n); sfx.pop(); burst(pr.x, pr.y - 50, 10); buzz(8); break; }
     }
-  });
-  S.cv.addEventListener('pointermove', e => {
-    if (!pointerDown) return; const p = S.pt(e);
-    if (phase === 'runway') { const nx = clamp(p.x - dragOff, S.W * .1, S.W * .9); vx = Math.max(0, nx - px); px = Math.max(px, nx); }
+  }, move: e => {
+    const p = S.pt(e);
+    if (phase === 'runway') goalX = Math.max(goalX, clamp(p.x - dragOff, S.W * .1, S.W * .9));
     if (phase === 'fly' || phase === 'land') { ty = p.y - phh() / 2; idleT = 0; }
-  });
-  const up = () => { pointerDown = false; };
-  S.cv.addEventListener('pointerup', up); S.cv.addEventListener('pointercancel', up);
+  }, up: () => { pointerDown = false; } });
 
   function burst(x, y, n, col) {
     for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, s = 60 + Math.random() * 160; parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, l: .7 + Math.random() * .4, c: col || pick(['#ffd23f', '#ff8fc3', '#fff', '#4cc9f0']) }); }
@@ -140,6 +138,7 @@
         ctx.beginPath(); ctx.moveTo(ax, ay - 22); ctx.lineTo(ax + 50, ay); ctx.lineTo(ax, ay + 22); ctx.fill(); ctx.fillRect(ax - 70, ay - 9, 72, 18); ctx.globalAlpha = 1;
         emoji('👆', px + w / 2, py + h + 40 + a * 8, 44);
       }
+      px += (goalX - px) * Math.min(1, dt * 11);
       const prog = (px - W * .1) / (W * .5);
       engine.set(Math.max(0, prog) * 120);
       if (px > W * .6) { phase = 'takeoff'; vx = 420; sfx.magic(); say('Abheben!'); }
@@ -179,7 +178,7 @@
         if (phase === 'land' && runwayX <= px && py > ground - h * .9) land();
       }
       if (phase === 'arrived') {
-        for (const pr of propsPos) { pr.j = Math.max(0, pr.j - dt * 2); const jy = Math.sin(pr.j * Math.PI) * 40; emoji(pr.e, pr.x, pr.y - 40 - jy + Math.sin(hint * 2 + pr.x) * 3, Math.min(84, W / 9)); }
+        for (const pr of propsPos) { pr.j = Math.max(0, pr.j - dt * 2); const jy = Math.sin(pr.j * Math.PI) * 40; emoji(pr.e, pr.x, pr.y - 40 - jy + Math.sin(hint * 2 + pr.x) * 3, Math.min(84, W / 7.5)); }
       }
       // Sachen einsammeln
       if (phase === 'fly') {
@@ -195,7 +194,7 @@
           if (Math.hypot(it.x - cx, it.y - cy) < Math.max(80, w * .42)) {
             got.push(it.e); burst(it.x, it.y, 14); sfx.pop();
             if (got.length < GOAL) say(cap(ZAHLWORT[got.length]) + '!');
-            else { sfx.win(); say('Zehn! Super gesammelt!'); setTimeout(() => { if (phase === 'fly') startLanding(); }, 1800); }
+            else { sfx.win(); say('Zehn! Super gesammelt!'); later(() => { if (phase === 'fly') startLanding(); }, 1800); }
             return false;
           }
           return it.x > -60;
@@ -221,7 +220,8 @@
 
   $('#fl-hangar').addEventListener('click', () => { sfx.pop(); showGarage(); });
   registerScreen('flug', {
-    enter() { if (phase === 'garage' || !plane) showGarage(); else if (phase === 'ziel') showZiel(); else showZiel(); },
-    leave() { stopLoop(); engine.stop(); }
+    hint() { if (phase !== 'runway') return null; const r = S.cv.getBoundingClientRect(), k = r.width / S.W; return { from: [r.left + (px + pw() / 2) * k, r.top + S.H * .7 * k], to: [r.left + S.W * .8 * k, r.top + S.H * .7 * k] }; },
+    enter() { if (phase === 'garage' || !plane) showGarage(); else if (phase === 'ziel') showZiel(); else { S.resize(); if (phase !== 'arrived') engine.start(); startLoop(); } },
+    leave() { stopLoop(); engine.stop(); finger.drop(); pointerDown = false; }
   });
 })();

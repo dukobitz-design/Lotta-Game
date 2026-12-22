@@ -4,34 +4,33 @@
   const host = $('#x-scene'), tray = $('#x-tray');
   const svg = svgEl('svg', { viewBox: '0 0 1000 700', preserveAspectRatio: 'xMidYMid meet', class: 'x-svg' });
   const KK = '#4a3560';
-  const kugel = (c, d) => `<rect x="-7" y="-30" width="14" height="10" rx="2" fill="#d9b44a" stroke="${KK}" stroke-width="2.5"/><circle r="24" fill="${c}" stroke="${d}" stroke-width="4"/><ellipse cx="-8" cy="-8" rx="7" ry="5" fill="#fff" opacity=".6" transform="rotate(-35 -8 -8)"/><path d="M-20 4q20 10 40 0" stroke="#fff" stroke-width="3" fill="none" opacity=".5"/>`;
   const DECO = {
-    rot: { n: 'Kugel', pl: 'Kugeln', svg: kugel('#ff4d6d', '#c81e3a') }, blau: { n: 'Kugel', pl: 'Kugeln', svg: kugel('#4cc9f0', '#1a8fb5') },
-    gold: { n: 'Kugel', pl: 'Kugeln', svg: kugel('#ffd23f', '#c98a00') }, rosa: { n: 'Kugel', pl: 'Kugeln', svg: kugel('#ff8fc3', '#e0559a') },
-    lila: { n: 'Kugel', pl: 'Kugeln', svg: kugel('#c77dff', '#8e44ad') },
+    rot: { n: 'Kugel', pl: 'Kugeln', svg: `<image href="img/kugel-rot.webp" x="-31" y="-37" width="62" height="74"/>` }, blau: { n: 'Kugel', pl: 'Kugeln', svg: `<image href="img/kugel-blau.webp" x="-31" y="-37" width="62" height="74"/>` },
+    gold: { n: 'Kugel', pl: 'Kugeln', svg: `<image href="img/kugel-gold.webp" x="-31" y="-37" width="62" height="74"/>` }, rosa: { n: 'Kugel', pl: 'Kugeln', svg: `<image href="img/kugel-rosa.webp" x="-31" y="-37" width="62" height="74"/>` },
+    lila: { n: 'Kugel', pl: 'Kugeln', svg: `<image href="img/kugel-lila.webp" x="-31" y="-37" width="62" height="74"/>` },
     stern: { n: 'Stern', pl: 'Sterne', svg: `<image href="img/star.webp" x="-29" y="-29" width="58" height="58"/>` },
-    stange: { n: 'Zuckerstange', pl: 'Zuckerstangen', svg: `<path d="M6 34V-14a10 10 0 0 0-20 0" fill="none" stroke="${KK}" stroke-width="13" stroke-linecap="round"/><path d="M6 34V-14a10 10 0 0 0-20 0" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="M6 34V-14a10 10 0 0 0-20 0" fill="none" stroke="#ff4d6d" stroke-width="8" stroke-dasharray="6 6"/>` },
-    glocke: { n: 'Glocke', pl: 'Glocken', svg: `<path d="M-22 18c4-6 4-12 4-20a18 18 0 0 1 36 0c0 8 0 14 4 20z" fill="#ffd23f" stroke="#c98a00" stroke-width="3.5" stroke-linejoin="round"/><circle cy="22" r="6" fill="#c98a00"/><path d="M-6-30q6-8 12 0" fill="none" stroke="#ff4d6d" stroke-width="5"/>` },
-    herz: { n: 'Herz', pl: 'Herzen', svg: `<path d="M0 22C-26 4-28-10-20-18c6-6 16-4 20 4 4-8 14-10 20-4 8 8 6 22-20 40z" fill="#ff4d6d" stroke="#c81e3a" stroke-width="3.5"/>` },
-    flocke: { n: 'Schneeflocke', pl: 'Schneeflocken', svg: `<g stroke="#7cc6ff" stroke-width="5" stroke-linecap="round"><path d="M0-26V26M-22-13l44 26M-22 13l44-26"/><path d="M-6-20l6 6 6-6M-6 20l6-6 6 6" fill="none"/></g>` },
-    lebkuchen: { n: 'Lebkuchenmann', pl: 'Lebkuchenmänner', svg: `<path d="M0-30a10 10 0 0 1 10 10c0 4-2 6-3 8h14a5 5 0 0 1 0 10H10l6 20a5 5 0 0 1-9 4L0 12l-7 20a5 5 0 0 1-9-4l6-20h-11a5 5 0 0 1 0-10h14c-1-2-3-4-3-8a10 10 0 0 1 10-10z" fill="#c98a4b" stroke="#7a4a1e" stroke-width="3"/><circle cx="-4" cy="-21" r="2" fill="#fff"/><circle cx="4" cy="-21" r="2" fill="#fff"/><circle cy="-2" r="2.5" fill="#ff4d6d"/><circle cy="6" r="2.5" fill="#4cc9f0"/>` },
+    stange: { n: 'Zuckerstange', pl: 'Zuckerstangen', svg: `<image href="img/candycane.webp" x="-31" y="-41" width="62" height="82"/>` },
+    glocke: { n: 'Glocke', pl: 'Glocken', svg: `<image href="img/bell.webp" x="-33" y="-38" width="66" height="76"/>` },
+    herz: { n: 'Herz', pl: 'Herzen', svg: `<image href="img/heart.webp" x="-29" y="-29" width="58" height="58"/>` },
+    flocke: { n: 'Schneeflocke', pl: 'Schneeflocken', svg: `<image href="img/snowflake.webp" x="-31" y="-33" width="62" height="66"/>` },
+    lebkuchen: { n: 'Lebkuchenmann', pl: 'Lebkuchenmänner', svg: `<image href="img/gingerbread.webp" x="-36" y="-41" width="72" height="82"/>` },
     geschenk: { n: 'Geschenk', pl: 'Geschenke', big: true, svg: `<image href="img/gift.webp" x="-46" y="-46" width="92" height="92"/>` },
-    geschenk2: { n: 'Geschenk', pl: 'Geschenke', big: true, svg: `<rect x="-32" y="-30" width="64" height="60" rx="6" fill="#4cc9f0" stroke="${KK}" stroke-width="3.5"/><rect x="-32" y="-6" width="64" height="12" fill="#fff"/><rect x="-6" y="-30" width="12" height="60" fill="#fff"/><path d="M0-30c-8-14-24-10-15 0zM0-30c8-14 24-10 15 0z" fill="#ff8fc3" stroke="${KK}" stroke-width="3"/>` },
+    geschenk2: { n: 'Geschenk', pl: 'Geschenke', big: true, svg: `<image href="img/giftblue.webp" x="-46" y="-49" width="92" height="98"/>` },
     spitze: { n: 'Spitze', pl: 'Spitzen', top: true, svg: `<image href="img/star.webp" x="-56" y="-56" width="112" height="112"/>` }
   };
   const TRAY = ['rot', 'blau', 'gold', 'rosa', 'lila', 'stern', 'stange', 'glocke', 'herz', 'flocke', 'lebkuchen', 'geschenk', 'geschenk2', 'spitze'];
   // Szene: Himmel, Schnee, Baum
   const tiers = [[500, 40, 735, 545, 265, 545]];
   svg.innerHTML = `
-    <defs><linearGradient id="xsky" gradientUnits="userSpaceOnUse" x1="0" y1="-250" x2="0" y2="620"><stop offset="0" stop-color="#2b2d6e"/><stop offset="1" stop-color="#6c5bb5"/></linearGradient>
+    <defs><linearGradient id="xup" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#261f63"/><stop offset=".5" stop-color="#2a2468"/><stop offset="1" stop-color="#362c66"/></linearGradient><linearGradient id="xsky" gradientUnits="userSpaceOnUse" x1="0" y1="-250" x2="0" y2="620"><stop offset="0" stop-color="#2b2d6e"/><stop offset="1" stop-color="#6c5bb5"/></linearGradient>
     <linearGradient id="xtree" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3fbf6a"/><stop offset="1" stop-color="#1f8a4c"/></linearGradient></defs>
-    <image href="img/nacht.webp" x="-520" y="-551" width="2040" height="1530"/><image href="img/xtree.webp" x="250" y="26" width="500" height="636"/>
+    <rect x="-520" y="-1700" width="2040" height="1152" fill="url(#xup)"/>${Array.from({ length: 46 }, (_, i) => `<circle cx="${(i * 211) % 2000 - 500}" cy="${-560 - (i * 137) % 900}" r="${2 + i % 3}" fill="#fff" opacity="${.4 + (i % 4) * .15}"/>`).join('')}<image href="img/nacht.webp" x="-520" y="-551" width="2040" height="1530"/><image href="img/nacht.webp" x="-520" y="-551" width="2040" height="1530" transform="translate(0 1956) scale(1 -1)"/><image class="x-tree" href="img/xtree.webp" x="250" y="26" width="500" height="636"/>
     <g id="x-lights">${(() => { let s = ''; const cols = ['#ff4d6d', '#ffd23f', '#4cc9f0', '#ff8fc3', '#8ac926']; let k = 0;
       [[412, 214, 588, 196], [350, 344, 648, 322], [292, 482, 706, 458]].forEach(([x1, y1, x2, y2]) => { for (let i = 0; i <= 9; i++) { const t = i / 9; const x = x1 + (x2 - x1) * t, y = y1 + (y2 - y1) * t + Math.sin(t * Math.PI) * 30; s += `<circle class="bulb" style="animation-delay:${(k % 5) * .2}s" cx="${x}" cy="${y}" r="9" fill="${cols[k++ % 5]}"/>`; } });
       return s; })()}</g>
     <g id="x-items"></g>
     <g class="x-snow">${Array.from({ length: 60 }, (_, i) => `<circle cx="${(i * 97) % 1700 - 350}" cy="-10" r="${3 + (i % 4)}" fill="#fff" style="animation-delay:${-(i * .37) % 8}s;animation-duration:${6 + (i % 5)}s"/>`).join('')}</g>`;
-  host.appendChild(svg);
+  host.appendChild(svg); fitScene(svg);
   const items = svg.querySelector('#x-items');
   let lights = false;
   let saved = store.get('xmas', []);
@@ -71,6 +70,12 @@
     if (d.top) { say('Die Spitze! Wunderschön!'); Confetti.burst(innerWidth / 2, innerHeight * .2, 60); sfx.win(); return; }
     say(n === 1 ? (['Kugel', 'Glocke', 'Zuckerstange', 'Schneeflocke'].includes(d.n) ? 'Eine ' : 'Ein ') + d.n : cap(ZAHLWORT[n] || String(n)) + ' ' + d.pl + '!');
   }
+  // Baum antippen: er raschelt und Schnee rieselt
+  svg.addEventListener('pointerdown', e => {
+    if (e.target.closest('.deco')) return; const p = svgPt(svg, e.clientX, e.clientY);
+    if (inTree(p.x, p.y)) { const t = $('.x-tree', svg); t.classList.remove('wob'); void t.getBBox(); t.classList.add('wob'); whoosh({ from: 900, to: 2600, dur: .25, vol: .1 }); } else sfx.tap();
+    for (let i = 0; i < 6; i++) { const f = svgEl('circle', { r: 4 + Math.random() * 5, fill: '#fff', class: 'f-fall' }); f.setAttribute('cx', p.x + rand(-40, 40)); f.setAttribute('cy', p.y + rand(-20, 20)); svg.appendChild(f); setTimeout(() => f.remove(), 900); }
+  });
   TRAY.forEach(kind => {
     const b = document.createElement('div'); b.className = 'x-item';
     b.innerHTML = `<svg viewBox="-60 -60 120 120">${DECO[kind].svg}</svg>`;
@@ -106,5 +111,5 @@
     askNew('Baum abschmücken und neu anfangen?', () => { items.innerHTML = ''; save(); sfx.poof(); });
   });
   saved.forEach(([k, x, y]) => { if (DECO[k]) add(k, x, y, true); });
-  registerScreen('xmas', { enter() { setTimeout(() => say('Schmück den Weihnachtsbaum!'), 400); }, leave() { stopMelody(); } });
+  registerScreen('xmas', { hint: () => items.children.length ? null : { from: tray.children[0], to: host }, enter() { later(() => say('Schmück den Weihnachtsbaum!'), 400); }, leave() { stopMelody(); } });
 })();

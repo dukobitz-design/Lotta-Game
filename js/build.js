@@ -109,7 +109,7 @@
   function overEl(el, ev) { const r = el.getBoundingClientRect(); return ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom; }
   function removeBrick(b) {
     const i = bricks.indexOf(b); if (i >= 0) bricks.splice(i, 1);
-    if (b.el) { const el = b.el; el.classList.add('poof'); setTimeout(() => el.remove(), 350); }
+    if (b.el) { const el = b.el; el.classList.add('poof'); later(() => el.remove(), 350); }
   }
   function rotate(b) {
     b.r = ((b.r || 0) + 1) % 4;
@@ -169,7 +169,7 @@
     PALETTE.forEach(type => {
       const t = TYPES[type];
       const btn = document.createElement('div'); btn.className = 'pal-item';
-      const unit = 22;
+      const unit = innerWidth >= 1300 && innerHeight >= 820 ? 25 : 22;
       btn.innerHTML = `<div class="pal-brick" style="width:${t.w * unit}px;height:${t.h * unit}px">${svgFor({ type, c: color, r: 0 })}</div>`;
       btn.addEventListener('pointerdown', e => {
         e.preventDefault();
@@ -202,7 +202,7 @@
   function buildColors() {
     colorsEl.innerHTML = '';
     COLORS.forEach(c => {
-      const s = document.createElement('button'); s.className = 'swatch small' + (c === color ? ' sel' : ''); s.style.setProperty('--c', c);
+      const s = document.createElement('button'); s.className = 'swatch small' + (c === color ? ' sel' : '') + (c === '#ffffff' ? ' white' : ''); s.style.setProperty('--c', c);
       s.setAttribute('aria-label', 'Farbe');
       s.addEventListener('click', () => { color = c; store.set('bcolor', c); buildColors(); buildPalette(); sfx.pop(); });
       colorsEl.appendChild(s);
@@ -213,5 +213,7 @@
     askNew('Alles wegräumen und neu bauen?', () => { select(null); [...bricks].forEach(removeBrick); save(); sfx.poof(); });
   });
   buildColors(); buildPalette();
-  registerScreen('bauen', { enter() { layout(); }, leave() { select(null); } });
+  // Auf den leeren Plan tippen: kleines Echo, damit nie nichts passiert
+  stage.addEventListener('pointerdown', e => { if (e.target === stage) { sfx.tap(); Confetti.spark(e.clientX, e.clientY, 5); } });
+  registerScreen('bauen', { hint: () => bricks.length ? null : { from: paletteEl.children[2], to: stage }, enter() { layout(); }, leave() { select(null); } });
 })();

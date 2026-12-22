@@ -44,9 +44,14 @@
     say((first ? 'Wir fliegen! Zieh den Hubschrauber mit dem Finger. ' : '') + 'Hol ' + mission.what + ' und bring ' + mission.es + ' ' + mission.where + '!');
   }
   // Finger: der Hubschrauber fliegt dorthin, wo der Finger ist (etwas darüber, damit man ihn sieht)
-  S.cv.addEventListener('pointerdown', e => { if (phase !== 'fly') return; down = true; S.cv.setPointerCapture(e.pointerId); const p = S.pt(e); tx = p.x; ty = p.y - 70; });
-  S.cv.addEventListener('pointermove', e => { if (!down || phase !== 'fly') return; const p = S.pt(e); tx = p.x; ty = p.y - 70; });
-  ['pointerup', 'pointercancel'].forEach(ev => S.cv.addEventListener(ev, () => { down = false; }));
+  // Tippt man direkt auf die Sache oder das Ziel, fliegt der Haken genau dorthin.
+  const fly = e => {
+    if (phase === 'garage') return false; const p = S.pt(e); let x = p.x, y = p.y - 70;
+    const t = carrying ? target : item, aim = hw() * .55 * .45 + 95;
+    if (Math.hypot(p.x - t.x, p.y - t.y) < 80) { x = t.x; y = t.y - aim; }
+    tx = x; ty = y;
+  };
+  const finger = oneFinger(S.cv, { down: e => { if (fly(e) === false) return false; down = true; whoosh({ from: 250, to: 700, dur: .35, vol: .08 }); }, move: fly, up: () => { down = false; } });
 
   const emoji = (e, x, y, size, flip) => drawPic(ctx, e, x, y, size, flip);
   function burst(x, y, n, cols) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, s = 60 + Math.random() * 200; parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 80, l: .7 + Math.random() * .5, c: pick(cols) }); } }
@@ -89,7 +94,7 @@
           say(mission.done + ' ' + (big ? cap(ZAHLWORT[Math.min(10, count)] || String(count)) + ' Mal geholfen! ' + lobText() : lobText()));
           if (big) Confetti.burst(innerWidth / 2, innerHeight * .35);
           phase = 'pause'; item.hide = true;
-          setTimeout(() => { if (phase === 'pause') { phase = 'fly'; item.hide = false; nextMission(); } }, big ? 3600 : 2600);
+          later(() => { if (phase === 'pause') { phase = 'fly'; item.hide = false; nextMission(); } }, big ? 3600 : 2600);
         }
       }
     }
@@ -122,6 +127,6 @@
   $('#he-garage').addEventListener('click', () => { sfx.pop(); showGarage(); });
   registerScreen('heli', {
     enter() { if (!heli || phase === 'garage') showGarage(); else { S.cv.style.display = 'block'; if (phase === 'pause') { phase = 'fly'; item.hide = false; nextMission(); } engine.start(); startLoop(); } },
-    leave() { stopLoop(); engine.stop(); }
+    leave() { stopLoop(); engine.stop(); finger.drop(); down = false; }
   });
 })();

@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Lotta">
-<meta name="theme-color" content="#ffe3f1">
+<meta name="theme-color" content="#8fd3ff">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -43,6 +43,8 @@
     <button class="tile t-dzoo" data-go="dzoo" data-say="Dino-Zoo"><div class="tile-art" data-art="dzoo"></div><div class="tile-label">Dino-Zoo</div></button>
     <button class="tile t-kite" data-go="kite" data-say="Keitsörfen"><div class="tile-art" data-art="kite"></div><div class="tile-label">Kitesurfen</div></button>
     <button class="tile t-uni" data-go="uni" data-say="Einhorn"><div class="tile-art" data-art="uni"></div><div class="tile-label">Einhorn</div></button>
+    <button class="tile t-kuni" data-go="kuni" data-say="Kunibert Kaktus"><div class="tile-art" data-art="kuni"></div><div class="tile-label">Kunibert</div></button>
+    <button class="tile t-buch" data-go="kuni" data-teil="#buch" data-say="Geschichten"><div class="tile-art" data-art="buch"></div><div class="tile-label">Geschichten</div></button>
   </div>
 </section>
 
@@ -135,7 +137,7 @@
     <button class="btn" id="r-new" data-icon="newpage" aria-label="Neues Rennen"></button>
   </header>
   <div class="r-board" id="r-board"></div>
-  <div class="r-bottom"><button class="r-die" id="r-die" aria-label="Würfeln"></button></div>
+  <div class="r-bottom"><button class="r-die" id="r-die" aria-label="Würfeln"></button><button class="g-go" id="r-again" data-icon="dice" aria-label="Nochmal"><b>Nochmal!</b></button></div>
 </section>
 
 <!-- WEIHNACHTEN -->
@@ -225,6 +227,9 @@
   </header>
   <div class="v-stage" id="un-stage"></div>
 </section>
+
+<!-- KUNIBERT KAKTUS: eigenes kleines Spiel in einer Datei, läuft hier im Rahmen -->
+<section class="screen" id="s-kuni"><div class="ku-wait" id="ku-wait"></div></section>
 
 <!-- FRISEUR -->
 <section class="screen" id="s-friseur">

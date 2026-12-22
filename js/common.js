@@ -15,15 +15,35 @@ const store = {
   del(k) { try { localStorage.removeItem('lotta.' + k); } catch (e) {} }
 };
 
+/* ---------- Zeitgeber, die beim Verlassen des Spiels verstummen ----------
+   Alles, was mit later() geplant ist, läuft zwar noch zu Ende (damit kein Spiel hängen bleibt),
+   darf aber nach dem Wechsel des Bildschirms nichts mehr sagen, klingen oder Konfetti werfen. */
+let screenGen = 0, ctxGen = null;
+const stale = () => ctxGen !== null && ctxGen !== screenGen;
+function later(fn, ms) {
+  const g = ctxGen === null ? screenGen : ctxGen;
+  return setTimeout(() => { const before = ctxGen; ctxGen = g; try { fn(); } finally { ctxGen = before; } }, ms);
+}
+const calmMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const buzz = ms => { try { if (navigator.vibrate && navigator.userActivation?.hasBeenActive !== false) navigator.vibrate(ms); } catch (e) {} };
+
 /* ---------- Ton ---------- */
 let soundOn = store.get('sound', true);
+// iPad: Töne auch bei stummgeschaltetem Gerät, genau wie die Stimme (Ton aus = Lautsprecher-Knopf auf der Startseite)
+try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
 let actx = null;
 function audio() {
   if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { actx = null; } }
-  if (actx && actx.state === 'suspended') actx.resume();
+  if (actx && actx.state !== 'running' && actx.state !== 'closed' && !document.hidden) actx.resume().catch(() => {});
   return actx;
 }
 document.addEventListener('pointerdown', () => audio(), { passive: true });
+document.addEventListener('pointerup', () => audio(), { passive: true });
+// iPad weggelegt oder andere App: sofort still. Zurück: weiter.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { if ('speechSynthesis' in window) speechSynthesis.cancel(); if (actx && actx.state === 'running') actx.suspend().catch(() => {}); }
+  else if (actx) audio();
+});
 
 // Alle Töne laufen durch eine gemeinsame Kette: weicher Hall und Begrenzer, damit nichts schrill klingt.
 let bus = null, noiseBuf = null;
@@ -60,16 +80,33 @@ function pling(a, f, t, dur, type, vol, slide, out) {
   return nodes;
 }
 function tone(notes, { dur = 0.14, type = 'sine', vol = 0.16, gap = 0.09, slide = 0 } = {}) {
-  if (!soundOn) return;
+  if (!soundOn || stale()) return;
   const a = audio(); if (!a) return;
   const out = soundBus(a); let t = a.currentTime + .005;
   for (const f of notes) { pling(a, f, t, dur, type, vol, slide, out); t += gap; }
 }
+function noise(a) { if (!noiseBuf) { noiseBuf = a.createBuffer(1, a.sampleRate * 2, a.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } return noiseBuf; }
+/* Dauergeräusch, das dem Finger folgt: Stift auf Papier, Pinsel, Wasser, Föhn, Bürste.
+   on(stärke 0–1) bei jeder Bewegung aufrufen, es verklingt von selbst. */
+function makeRub({ freq = 1800, q = .8, vol = .05, type = 'bandpass', wob = 0, hold = .09 } = {}) {
+  let n = null, f = null, g = null, t = 0;
+  const stop = () => { if (!n) return; const o = n; n = null; clearTimeout(t); try { g.gain.cancelScheduledValues(actx.currentTime); g.gain.setTargetAtTime(.0001, actx.currentTime, .05); } catch (e) {} setTimeout(() => { try { o.stop(); } catch (e) {} }, 400); };
+  return {
+    on(k = 1, tint = 1) {
+      if (!soundOn || stale()) return; const a = audio(); if (!a) return;
+      if (!n) { n = a.createBufferSource(); f = a.createBiquadFilter(); g = a.createGain(); n.buffer = noise(a); n.loop = true; f.type = type; f.Q.value = q; f.frequency.value = freq; g.gain.value = .0001; n.connect(f); f.connect(g); g.connect(soundBus(a)); n.start(0, Math.random()); }
+      const now = a.currentTime;
+      f.frequency.setTargetAtTime(freq * tint * (1 + (Math.random() - .5) * wob), now, .04);
+      g.gain.cancelScheduledValues(now); g.gain.setTargetAtTime(Math.max(.0001, vol * clamp(k, 0, 1)), now, .03); g.gain.setTargetAtTime(.0001, now + hold, .06);
+      clearTimeout(t); t = setTimeout(stop, 1500);
+    }, stop
+  };
+}
 // Rauschen für Wasser und Wind: gleitet von einer Tonhöhe zur anderen
 function whoosh({ from = 400, to = 1800, dur = .3, vol = .12, q = 1.2 } = {}) {
-  if (!soundOn) return;
+  if (!soundOn || stale()) return;
   const a = audio(); if (!a) return;
-  if (!noiseBuf) { noiseBuf = a.createBuffer(1, a.sampleRate, a.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  noise(a);
   const n = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime + .005;
   n.buffer = noiseBuf; n.loop = true; f.type = 'bandpass'; f.Q.value = q;
   f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + dur);
@@ -80,13 +117,13 @@ const sfx = {
   touch: () => tone([1320], { dur: .035, vol: .035 }),
   tap: () => tone([990], { dur: .05, vol: .06 }),
   pop: () => tone([420], { dur: .11, type: 'triangle', slide: 2.1, vol: .2 }),
-  snap: () => tone([523, 784], { dur: .11, type: 'triangle', gap: .07 }),
+  snap: () => { tone([523, 784], { dur: .11, type: 'triangle', gap: .07 }); buzz(10); },
   click: () => tone([660, 880], { dur: .05, vol: .08, gap: .04 }),
   poof: () => { whoosh({ from: 1400, to: 300, dur: .35, vol: .2 }); tone([420], { dur: .25, slide: .4, vol: .1 }); },
-  splash: () => { whoosh({ from: 700, to: 2600, dur: .16, vol: .22, q: .7 }); setTimeout(() => whoosh({ from: 2200, to: 500, dur: .4, vol: .16, q: .7 }), 90); },
+  splash: () => { whoosh({ from: 700, to: 2600, dur: .16, vol: .22, q: .7 }); later(() => whoosh({ from: 2200, to: 500, dur: .4, vol: .16, q: .7 }), 90); },
   swish: () => whoosh({ from: 350, to: 2200, dur: .32, vol: .1 }),
   soft: () => tone([392, 330], { dur: .16, type: 'sine', vol: .12, gap: .13 }),
-  win: () => { tone([523, 659, 784, 1047, 1319], { dur: .2, type: 'triangle', gap: .09, vol: .15 }); setTimeout(() => tone([1568, 2093, 2637], { dur: .1, vol: .04, gap: .06 }), 460); },
+  win: () => { tone([523, 659, 784, 1047, 1319], { dur: .2, type: 'triangle', gap: .09, vol: .15 }); buzz([12, 40, 18]); later(() => tone([1568, 2093, 2637], { dur: .1, vol: .04, gap: .06 }), 460); },
   toot: () => tone([392, 392], { dur: .3, type: 'sawtooth', vol: .08, gap: .38 }),
   magic: () => tone([1047, 1319, 1568, 2093], { dur: .12, type: 'sine', vol: .08, gap: .05 })
 };
@@ -140,7 +177,7 @@ function sprechText(t) {
 // Erklärungen klingen leicht unterschiedlich statt alles in einem Ton.
 let sayTimer = 0, sayUtts = [], lastSaid = '', labelUntil = 0;
 function say(text, { queue = false, label = false } = {}) {
-  if (!soundOn || !('speechSynthesis' in window) || !text) return;
+  if (!soundOn || stale() || !('speechSynthesis' in window) || !text) return;
   try {
     if (!deVoice) pickVoice();
     const now = performance.now();
@@ -182,6 +219,7 @@ const Confetti = (() => {
   addEventListener('resize', resize); resize();
   const COLS = ['#ff5d8f', '#ffca3a', '#8ac926', '#4cc9f0', '#9b5de5', '#ff8fab', '#f15bb5', '#00bbf9'];
   function burst(x = innerWidth / 2, y = innerHeight / 3, n = 90) {
+    if (stale()) return; if (calmMotion.matches) n = Math.min(n, 16);
     for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2, s = 4 + Math.random() * 10;
       parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 7, r: 7 + Math.random() * 9, c: COLS[i % COLS.length],
@@ -189,9 +227,8 @@ const Confetti = (() => {
     }
     if (!raf) raf = requestAnimationFrame(step);
   }
-  const calm = matchMedia('(prefers-reduced-motion: reduce)');
   function spark(x, y, n = 7) {
-    if (calm.matches || parts.length > 160) return;
+    if (calmMotion.matches || stale() || parts.length > 160) return;
     for (let i = 0; i < n; i++) {
       const a = i / n * Math.PI * 2 + Math.random() * .5, s = 2.5 + Math.random() * 2.5;
       parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 1, r: 4 + Math.random() * 4, c: COLS[rand(0, COLS.length - 1)], rot: Math.random() * 6, vr: .1, life: 22 + Math.random() * 10, k: 'star', g: .06 });
@@ -305,27 +342,43 @@ function injectIcons(root = document) {
 
 /* ---------- Bildschirme ---------- */
 const screens = {};
-let currentScreen = 'home';
+let currentScreen = 'home', screenAt = 0;
 function registerScreen(name, obj) { screens[name] = obj; }
 function showScreen(name) {
   if (name === currentScreen) return;
   const prev = screens[currentScreen];
   if (prev && prev.leave) prev.leave();
+  screenGen++; screenAt = performance.now();
+  stopMelody();
+  // Was das alte Spiel gerade noch sagen wollte, hört auf. Nur der Name des Ziels darf ausreden.
+  if ('speechSynthesis' in window && performance.now() > labelUntil) { clearTimeout(sayTimer); sayTimer = 0; speechSynthesis.cancel(); }
+  $$('.dz-fly').forEach(e => e.remove()); $('#ask').classList.remove('show'); $('#savebox').classList.remove('show');
   $$('.screen').forEach(s => s.classList.toggle('active', s.id === 's-' + name));
   currentScreen = name;
   const nx = screens[name];
   if (nx && nx.enter) nx.enter();
+  Hint.reset();
 }
 
-// Übergang ins Spiel: ein bunter Kreis wächst aus der Kachel und gibt dann das Spiel frei.
-function irisTo(name, el) {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { showScreen(name); return; }
+// Übergang: Ein bunter Kreis wächst aus der Kachel und gibt dann das Spiel frei. Zurück genauso, aus dem Haus-Knopf.
+let irisBusy = false;
+function irisTo(name, el, col) {
+  if (irisBusy || name === currentScreen) return;
+  if (calmMotion.matches) { showScreen(name); return; }
+  irisBusy = true;
   const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
   const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
   const d = document.createElement('div'); d.className = 'iris';
-  d.style.cssText = `left:${x}px;top:${y}px;--k:${far / 50 + .2};background:${getComputedStyle(el).getPropertyValue('--b') || '#ff8fb5'}`;
+  const pic = $('.tile-art', el);
+  d.style.cssText = `left:${x}px;top:${y}px;--k:${far / 50 + .2};background:${col || getComputedStyle(el).getPropertyValue('--b') || '#ff8fb5'}`;
   document.body.appendChild(d); sfx.swish();
-  setTimeout(() => { showScreen(name); d.classList.add('out'); setTimeout(() => d.remove(), 320); }, 330);
+  // Die Figur aus der Kachel fliegt kurz in die Mitte: so weiß man, wohin die Reise geht.
+  let fly = null;
+  if (pic) { fly = pic.cloneNode(true); fly.className = 'iris-pic'; const k = Math.min(innerWidth, innerHeight) * .46 / r.width; fly.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.width * .8}px;--fx:${innerWidth / 2 - x}px;--fy:${innerHeight / 2 - (r.top + r.width * .4)}px;--fk:${k}`; document.body.appendChild(fly); }
+  setTimeout(() => {
+    showScreen(name); d.classList.add('out'); if (fly) fly.classList.add('out'); irisBusy = false;
+    setTimeout(() => { d.remove(); if (fly) fly.remove(); }, 320);
+  }, pic ? 520 : 300);
 }
 
 /* ---------- SVG-Szenen: Dinge mit dem Finger verschieben ---------- */
@@ -359,13 +412,15 @@ function startSvgDrag(svg, g, e, o = {}) {
   };
   addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
 }
+// Hochformat: die Szene steht unten bei den Werkzeugen, darüber ist mehr Himmel oder Wand
+function fitScene(svg) { const f = () => svg.setAttribute('preserveAspectRatio', innerHeight > innerWidth ? 'xMidYMax meet' : 'xMidYMid meet'); f(); addEventListener('resize', f); }
 const svgEl = (tag, attrs = {}, html = '') => { const el = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) el.setAttribute(k, attrs[k]); if (html) el.innerHTML = html; return el; };
 
 /* ---------- kleine Melodien (traditionelle, gemeinfreie Lieder) ---------- */
 const NOTE = { C4: 261.6, D4: 293.7, E4: 329.6, F4: 349.2, 'F#4': 370, G4: 392, A4: 440, B4: 493.9, C5: 523.3, D5: 587.3, E5: 659.3, F5: 698.5, G5: 784, A5: 880, B5: 987.8, C6: 1046.5 };
-let melodyStop = null;
+let melodyStop = null, melodyEnd = 0;
 function playMelody(seq, { bpm = 100, type = 'triangle', vol = .12 } = {}) {
-  stopMelody(); if (!soundOn) return;
+  if (stale()) return; stopMelody(); if (!soundOn) return;
   const a = audio(); if (!a) return;
   let t = a.currentTime + .05; const beat = 60 / bpm; const nodes = [];
   for (const [n, d] of seq) {
@@ -374,39 +429,96 @@ function playMelody(seq, { bpm = 100, type = 'triangle', vol = .12 } = {}) {
     }
     t += d * beat;
   }
+  melodyEnd = t;
   melodyStop = () => nodes.forEach(o => { try { o.stop(); } catch (e) {} });
 }
-function stopMelody() { if (melodyStop) { melodyStop(); melodyStop = null; } }
+function stopMelody() { if (melodyStop) { melodyStop(); melodyStop = null; melodyEnd = 0; } }
 
 /* ---------- Schnelles, verzeihendes Antippen ----------
    Kinderfinger wackeln beim Tippen, Safari wertet das dann oft nicht als Klick.
    Knöpfe lösen hier beim Loslassen aus, auch wenn der Finger etwas verrutscht,
    und zeigen schon beim Berühren, dass sie gedrückt sind. */
 (() => {
-  const SEL = 'button, .tile, [data-go], [data-say], #title, .k-q, .g-q';
-  let cur = null, mute = null, muteUntil = 0;
-  const clear = () => { if (cur) { cur.el.classList.remove('pressed'); cur = null; } };
+  const SEL = 'button, .tile, [data-go], [data-say], #title, .k-q, .g-q, .tapme';
+  const downs = new Map();   // jeder Finger für sich: ein aufgelegter Handballen blockiert nichts mehr
+  let mute = null, muteUntil = 0;
+  const release = id => { const c = downs.get(id); if (!c) return null; downs.delete(id); if (![...downs.values()].some(o => o.el === c.el)) c.el.classList.remove('pressed'); return c; };
   document.addEventListener('pointerdown', e => {
-    if (e.isPrimary === false) return;
+    if (e.button > 0) return;
     const el = e.target.closest(SEL);
-    if (!el || el.disabled) { clear(); return; }
-    cur = { el, id: e.pointerId, x: e.clientX, y: e.clientY };
-    el.classList.add('pressed'); sfx.touch(); Confetti.spark(e.clientX, e.clientY);
+    release(e.pointerId);
+    if (!el || el.disabled) return;
+    downs.set(e.pointerId, { el, x: e.clientX, y: e.clientY });
+    el.classList.add('pressed'); sfx.touch(); buzz(6); Confetti.spark(e.clientX, e.clientY);
   }, true);
   document.addEventListener('pointerup', e => {
-    if (!cur || e.pointerId !== cur.id) return;
-    const { el, x, y } = cur; clear();
-    if (Math.hypot(e.clientX - x, e.clientY - y) > 40 || !el.isConnected) return;
+    const c = release(e.pointerId); if (!c) return;
+    const { el, x, y } = c;
+    if (Math.hypot(e.clientX - x, e.clientY - y) > 44 || !el.isConnected) return;
+    // Der letzte Finger des Spielwechsels soll im neuen Spiel nichts auslösen
+    if (performance.now() - screenAt < 250 && !el.closest('.screen.active')) return;
     const r = el.getBoundingClientRect(), pad = 30;
     if (e.clientX < r.left - pad || e.clientX > r.right + pad || e.clientY < r.top - pad || e.clientY > r.bottom + pad) return;
     mute = el; muteUntil = performance.now() + 700;
     el.click();
   }, true);
-  document.addEventListener('pointercancel', clear, true);
+  document.addEventListener('pointercancel', e => release(e.pointerId), true);
   // Den echten, späteren Klick des Browsers ignorieren, damit nichts doppelt passiert.
   document.addEventListener('click', e => {
     if (e.isTrusted && mute && performance.now() < muteUntil && (mute === e.target || mute.contains(e.target) || e.target.contains(mute))) {
       e.stopImmediatePropagation(); e.preventDefault(); mute = null;
     }
   }, true);
+  // Computer: Knöpfe mit Tastatur bedienen
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && currentScreen !== 'home') { const h = $('.screen.active .btn.home'); if (h) h.click(); } });
+})();
+
+/* ---------- Ein Finger pro Zeichenfläche: der zweite Finger oder Handballen lenkt nicht mit ---------- */
+function oneFinger(el, { down, move, up }) {
+  let id = null;
+  const end = e => { if (e.pointerId !== id) return; id = null; if (up) up(e); };
+  el.addEventListener('pointerdown', e => {
+    if (id !== null && e.pointerType !== 'mouse') return;
+    if (e.button > 0) return;
+    id = e.pointerId; try { el.setPointerCapture(id); } catch (_) {}
+    if (down(e) === false) id = null;
+  });
+  el.addEventListener('pointermove', e => { if (e.pointerId === id && move) move(e); });
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); el.addEventListener('lostpointercapture', end);
+  return { get active() { return id !== null; }, drop() { id = null; } };
+}
+// Schutz gegen Doppeltippen: nach dem ersten Mal wirkt die Funktion eine Weile nicht
+const once = (fn, ms = 900) => { let t = -1e9; return (...a) => { const n = performance.now(); if (n - t < ms) return; t = n; fn(...a); }; };
+
+/* ---------- Hilfehand: Wer eine Weile nichts tut, bekommt gezeigt, was geht ---------- */
+const Hint = (() => {
+  const h = document.createElement('div'); h.className = 'hint'; h.innerHTML = '<svg data-flat viewBox="0 0 92 92"><path d="M23 12c0-9 14-9 14 0v26l2-1c2-7 12-6 13 1 3-5 12-3 12 3 4-4 11-1 11 5v18c0 14-9 24-24 24-12 0-18-5-23-13L13 54c-5-8 5-14 10-8z" fill="#fff" stroke="#4a3560" stroke-width="5" stroke-linejoin="round"/><path d="M39 41v12M52 41v12M64 45v9" stroke="#4a3560" stroke-width="4" stroke-linecap="round"/><path d="M30 76q10 10 24 9 14-1 20-10" fill="none" stroke="#ff8fb5" stroke-width="6" stroke-linecap="round"/></svg>'; document.body.appendChild(h);
+  let t = 0, wait = 7000, anim = null, shown = 0;
+  const pos = v => { if (!v) return null; if (Array.isArray(v)) return v; if (!v.isConnected) return null; const r = v.getBoundingClientRect(); return r.width ? [r.left + r.width / 2, r.top + r.height / 2] : null; };
+  const hide = () => { if (anim) { anim.cancel(); anim = null; } h.classList.remove('show'); };
+  // Ohne eigenen Hinweis: das Nächste zeigen, was man hier antippen kann
+  const guess = () => {
+    const root = $('#s-' + currentScreen); if (!root) return null;
+    for (const q of ['.v-end.show .g-go', '.g-go', '.r-die.mine', '.r-pick.show .r-pick-b', '.k-size.glow', '.k-size', '.k-spot', '.un-card', '.g-card', '.tile']) { const l = $$(q, root).filter(e => e.offsetParent && e.getBoundingClientRect().width > 20); if (l.length) return l[shown % l.length]; }
+    return null;
+  };
+  function show() {
+    const s = screens[currentScreen]; let q = !document.hidden && currentScreen !== 'kuni' && !$('.ask.show, .savebox.show, .voicebox.show') && ((s && s.hint && s.hint()) || guess());
+    if (q) {
+      const a = pos(q.at || q.from || q), b = pos(q.to);
+      if (a) {
+        const p = (c, sc) => `translate(${c[0]}px, ${c[1]}px) scale(${sc})`;
+        h.classList.add('show'); shown++;
+        const kf = b ? [{ transform: p(a, 1.15), opacity: 0 }, { transform: p(a, 1.15), opacity: 1, offset: .12 }, { transform: p(a, .92), offset: .22 }, { transform: p(b, .92), offset: .72, easing: 'ease-out' }, { transform: p(b, 1.15), opacity: 1, offset: .85 }, { transform: p(b, 1.15), opacity: 0 }]
+          : [{ transform: p(a, 1.2), opacity: 0 }, { transform: p(a, 1.2), opacity: 1, offset: .15 }, { transform: p(a, .9), offset: .35 }, { transform: p(a, 1.15), offset: .52 }, { transform: p(a, .9), offset: .68 }, { transform: p(a, 1.15), opacity: 1, offset: .85 }, { transform: p(a, 1.15), opacity: 0 }];
+        anim = h.animate(kf, { duration: b ? 2400 : 2000, easing: 'ease-in-out' });
+        anim.onfinish = () => { anim = null; h.classList.remove('show'); };
+      }
+    }
+    plan(9000);
+  }
+  function plan(ms) { clearTimeout(t); t = setTimeout(show, ms); }
+  document.addEventListener('pointerdown', () => { hide(); plan(wait); }, true);
+  plan(wait);
+  return { reset() { hide(); plan(5500); }, now: show, get count() { return shown; } };
 })();
