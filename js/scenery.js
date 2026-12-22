@@ -1,57 +1,53 @@
 'use strict';
-/* ================= Gemalte Hintergründe: Startseite, Hangar, Garage, Hafen, Strand, Wolkenland ================= */
-const bgSVG = (inner, align = 'xMidYMax') => `<svg viewBox="0 0 1200 900" preserveAspectRatio="${align} slice">${inner}</svg>`;
-const bgCloud = (x, y, s, o = .95) => `<g transform="translate(${x} ${y}) scale(${s})" opacity="${o}"><path d="M-70 22a26 26 0 0 1 4-52 40 40 0 0 1 72-20 34 34 0 0 1 56 26 24 24 0 0 1 4 46z" fill="#fff"/><path d="M-70 22a26 26 0 0 1-22-22q30 14 84 12t72-20a24 24 0 0 1 2 30z" fill="#dcebfb" opacity=".7"/></g>`;
-const bgFlower = (x, y, s, c, d = 0) => `<g transform="translate(${x} ${y}) scale(${s})"><g class="bg-sway" style="animation-delay:${-d}s"><path d="M0 0q-3-22 0-44" stroke="#4f9f45" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M0-14q-16-2-20-14 16-2 20 14z" fill="#62b856"/><g transform="translate(0 -50)">${[0, 72, 144, 216, 288].map(a => `<circle cx="${(Math.cos(a * Math.PI / 180) * 11).toFixed(1)}" cy="${(Math.sin(a * Math.PI / 180) * 11).toFixed(1)}" r="9" fill="${c}"/>`).join('')}<circle r="7" fill="#ffd23f"/></g></g></g>`;
-const bgTree = (x, y, s, c = '#5fbf6a') => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-8 0h16l-3-50h-10z" fill="#a8703c"/><circle cx="-24" cy="-62" r="28" fill="${c}"/><circle cx="24" cy="-62" r="28" fill="${c}"/><circle cy="-88" r="34" fill="${c}"/><circle cx="-10" cy="-96" r="12" fill="#fff" opacity=".22"/><g fill="#ff6b81"><circle cx="-22" cy="-58" r="5"/><circle cx="20" cy="-72" r="5"/><circle cx="4" cy="-94" r="5"/></g></g>`;
-const bgRainbow = (x, y, r, w, o = .85) => `<g fill="none" stroke-width="${w}" opacity="${o}">${['#ff8fa3', '#ffbe7a', '#ffe58a', '#a9e39a', '#93d9f8', '#c5a5f3'].map((c, i) => `<circle cx="${x}" cy="${y}" r="${r - i * w}" stroke="${c}"/>`).join('')}</g>`;
-const bgSun = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><g class="bg-spin">${Array.from({ length: 12 }, (_, i) => `<path d="M-8-66 0-96 8-66z" fill="#ffd96b" transform="rotate(${i * 30})"/>`).join('')}</g><circle r="58" fill="#ffd23f"/><circle r="58" fill="none" stroke="#ffb703" stroke-width="5"/><circle cx="-18" cy="-6" r="6" fill="#7a4b00"/><circle cx="18" cy="-6" r="6" fill="#7a4b00"/><path d="M-16 14q16 16 32 0" stroke="#7a4b00" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="-34" cy="10" r="9" fill="#ff9e7a" opacity=".7"/><circle cx="34" cy="10" r="9" fill="#ff9e7a" opacity=".7"/></g>`;
-const bgCastle = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" stroke="#b98fd6" stroke-width="4" stroke-linejoin="round"><path d="M-70 0v-90h140V0z" fill="#ffe3f2"/><path d="M-70-90v-16h20v16h20v-16h20v16h20v-16h20v16h20v-16h20v16" fill="#ffe3f2"/><rect x="-104" y="-140" width="44" height="140" fill="#ffd3ea"/><rect x="60" y="-140" width="44" height="140" fill="#ffd3ea"/><rect x="-26" y="-190" width="52" height="104" fill="#ffd3ea"/><path d="M-112-138l30-66 30 66zM52-138l30-66 30 66z" fill="#c79bf2"/><path d="M-36-188 0-268l36 80z" fill="#ff8fc3"/><path d="M0-268v-34l30 11-30 11" fill="#ffd23f"/><path d="M-22 0v-38a22 22 0 0 1 44 0V0z" fill="#b98fd6"/><g fill="#8fd8ff"><path d="M-10-128v-16a10 10 0 0 1 20 0v16zM-90-84v-14a8 8 0 0 1 16 0v14zM74-84v-14a8 8 0 0 1 16 0v14z"/></g></g>`;
+/* ================= Gemalte Bilder (img/): Hintergründe, Figuren und plastische Farben für alle gezeichneten Teile ================= */
+const PIC = n => `<img src="img/${n}.webp" alt="" draggable="false">`;
+const BACKDROP = Object.fromEntries(['hangar', 'garage', 'hafen', 'strand', 'wiese', 'wolken'].map(n => [n, PIC(n)]));
+BACKDROP.auto = BACKDROP.garage;
 
-const BACKDROP = {
-  // Hangar mit offenem Tor zum Flugfeld
-  hangar: bgSVG(`<rect width="1200" height="900" fill="#ffe9c9"/>${Array.from({ length: 13 }, (_, i) => `<rect x="${i * 100}" width="50" height="700" fill="#ffe2b8"/>`).join('')}
-    <path d="M110 690V330Q110 110 600 110T1090 330V690z" fill="#9adcff"/><path d="M110 690V560Q300 500 520 560T1090 540V690z" fill="#8ad46f"/>
-    ${bgCloud(330, 260, 1)}${bgCloud(820, 220, 1.2)}${bgSun(980, 350, .6)}
-    <g><rect x="205" y="430" width="44" height="170" fill="#fff" stroke="#8b7aa8" stroke-width="4"/><path d="M180 382h94l-12 52h-70z" fill="#4cc9f0" stroke="#8b7aa8" stroke-width="4"/><rect x="176" y="368" width="102" height="16" rx="6" fill="#ff5d8f"/></g>
-    <path d="M430 690 560 566h80l130 124z" fill="#8d8aa0"/><path d="M596 580h8l3 20h-14zM590 620h20l5 40h-30z" fill="#fff"/>
-    <path d="M110 690V330Q110 110 600 110T1090 330V690" fill="none" stroke="#f08a4b" stroke-width="26"/><path d="M110 690V330Q110 110 600 110T1090 330V690" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="4 26" stroke-linecap="round"/>
-    <rect y="690" width="1200" height="210" fill="#d9cbe8"/><path d="M0 690h1200" stroke="#b7a4cf" stroke-width="8"/><path d="M80 900 300 690M600 900V690M1120 900 900 690" stroke="#ffd23f" stroke-width="10" stroke-dasharray="40 26"/>`),
-  // Werkstatt mit Regal, Reifen und Wimpeln
-  garage: bgSVG(`<rect width="1200" height="900" fill="#ffe7b0"/><g stroke="#ffdb91" stroke-width="5">${Array.from({ length: 9 }, (_, r) => `<path d="M0 ${r * 80}h1200"/>${Array.from({ length: 8 }, (_, c) => `<path d="M${c * 170 + (r % 2) * 85} ${r * 80}v80"/>`).join('')}`).join('')}</g>
-    <path d="M0 40Q300 150 600 60T1200 40" stroke="#8b5e3c" stroke-width="5" fill="none"/>${Array.from({ length: 16 }, (_, i) => { const x = 30 + i * 76, y = 66 + Math.sin(i * .62) * 26; return `<path d="M${x} ${y}h48l-24 48z" fill="${['#ff5d8f', '#4cc9f0', '#6cc551', '#9b5de5', '#ff9f1c'][i % 5]}"/>`; }).join('')}
-    <g><rect x="20" y="330" width="150" height="14" rx="5" fill="#b9793f"/><rect x="34" y="272" width="34" height="58" rx="6" fill="#ff5d8f"/><rect x="78" y="286" width="30" height="44" rx="6" fill="#4cc9f0"/><rect x="118" y="264" width="36" height="66" rx="6" fill="#6cc551"/></g>
-    <g><rect x="1030" y="330" width="150" height="14" rx="5" fill="#b9793f"/><rect x="1046" y="280" width="44" height="50" rx="6" fill="#ffd23f"/><rect x="1102" y="266" width="30" height="64" rx="6" fill="#9b5de5"/><rect x="1142" y="290" width="26" height="40" rx="6" fill="#ff9f1c"/></g>
-    <rect y="700" width="1200" height="200" fill="#efeaf7"/>${Array.from({ length: 26 }, (_, i) => `<rect x="${(i % 13) * 100 + (i > 12 ? 50 : 0)}" y="${i > 12 ? 800 : 700}" width="50" height="100" fill="#d6cbe8"/>`).join('')}
-    <g fill="#4a4358"><circle cx="70" cy="700" r="54"/><circle cx="1130" cy="700" r="54"/><circle cx="110" cy="780" r="54"/></g><g fill="#dfe5ee"><circle cx="70" cy="700" r="22"/><circle cx="1130" cy="700" r="22"/><circle cx="110" cy="780" r="22"/></g>`),
-  // Hafen mit Leuchtturm
-  hafen: bgSVG(`<defs><linearGradient id="bgh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd8ff"/><stop offset="1" stop-color="#e8f9ff"/></linearGradient></defs><rect width="1200" height="900" fill="url(#bgh)"/>${bgSun(130, 130, .8)}${bgCloud(420, 120, 1)}${bgCloud(860, 90, 1.3)}
-    <path d="M900 560q120-90 300-60v110H880z" fill="#8ad46f"/><g stroke="#4a3560" stroke-width="4"><path d="M1050 500l14-230h52l14 230z" fill="#fff"/><path d="M1060 350h60l4 50h-68zM1053 450h74l3 50h-80z" fill="#ff5d6c"/><rect x="1058" y="226" width="64" height="46" rx="6" fill="#ffe066"/><path d="M1050 228l40-40 40 40z" fill="#ff5d6c"/></g>
-    <path d="M0 540q150-70 330 10v60H0z" fill="#a8e08f"/>${bgTree(90, 540, .9)}${bgTree(200, 540, .7, '#7ccf72')}
-    <rect y="560" width="1200" height="340" fill="#4cc9f0"/>${[600, 670, 750, 830].map((y, r) => `<path d="M${-60 - r * 30} ${y}${'q30-22 60 0t60 0'.repeat(12)}" stroke="#fff" stroke-width="6" fill="none" opacity="${.65 - r * .1}" stroke-linecap="round"/>`).join('')}`),
-  // Strand für die Kite-Auswahl
-  strand: bgSVG(`<defs><linearGradient id="bgs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd6ff"/><stop offset="1" stop-color="#eefbff"/></linearGradient></defs><rect width="1200" height="900" fill="url(#bgs)"/>${bgSun(1070, 120, .8)}${bgCloud(210, 110, 1.1)}${bgCloud(700, 70, .9)}
-    <rect y="520" width="1200" height="260" fill="#35c4d8"/>${[560, 620, 680].map((y, r) => `<path d="M${-50 - r * 30} ${y}${'q30-20 60 0t60 0'.repeat(12)}" stroke="#fff" stroke-width="6" fill="none" opacity=".6" stroke-linecap="round"/>`).join('')}
-    <path d="M0 750Q300 690 620 740T1200 720V900H0z" fill="#fff" opacity=".8"/><path d="M0 768Q300 706 620 756T1200 738V900H0z" fill="#ffe2a0"/>
-    <g fill="#f3c97a">${Array.from({ length: 24 }, (_, i) => `<circle cx="${(i * 173) % 1200}" cy="${800 + (i * 37) % 90}" r="4"/>`).join('')}</g>
-    <path d="M150 850l10 22 24 2-18 16 6 24-22-13-22 13 6-24-18-16 24-2z" fill="#ff9f7a" stroke="#e5774d" stroke-width="4"/><path d="M1050 870a34 34 0 1 1 60-22q0 26-28 26z" fill="#ffd3ea" stroke="#e08ab8" stroke-width="4"/>`),
-  // Wiese für Mäuserennen und Dino-Zoo
-  wiese: bgSVG(`<defs><linearGradient id="bgm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd8ff"/><stop offset="1" stop-color="#ecfaff"/></linearGradient></defs><rect width="1200" height="900" fill="url(#bgm)"/>${bgSun(130, 150, .8)}${bgCloud(420, 150, 1.1)}${bgCloud(900, 110, 1.3)}
-    <path d="M0 540Q250 430 520 520T1200 480V900H0z" fill="#bfeaa8"/>${bgTree(90, 545, 1.2)}${bgTree(210, 520, .8, '#7ccf72')}${bgTree(1100, 520, 1.1)}${bgTree(990, 505, .75, '#7ccf72')}
-    <path d="M0 600Q300 540 640 590T1200 570V900H0z" fill="#8ad46f"/><path d="M0 780Q400 720 1200 790V900H0z" fill="#7bcb62"/>
-    ${[[60, 860, 1, '#ff8fc3'], [170, 880, .9, '#fff'], [560, 880, .8, '#c79bf2'], [1040, 880, .9, '#fff'], [1140, 860, 1, '#ff8fc3']].map((f, i) => bgFlower(...f, i * .6)).join('')}`),
-  // Wolkenland für das Einhorn
-  wolken: bgSVG(`<defs><linearGradient id="bgw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9b7ff"/><stop offset=".45" stop-color="#ffd3ee"/><stop offset="1" stop-color="#fff0d9"/></linearGradient></defs><rect width="1200" height="900" fill="url(#bgw)"/>${bgRainbow(600, 880, 720, 34, .55)}
-    <g fill="#fff">${Array.from({ length: 26 }, (_, i) => `<path class="bg-twinkle" style="animation-delay:${-(i * .43) % 3}s" transform="translate(${(i * 211) % 1200} ${(i * 97) % 520}) scale(${.5 + (i % 3) * .3})" d="M0-16 4-4 16 0 4 4 0 16-4 4-16 0-4-4z"/>`).join('')}</g>
-    ${bgCastle(1050, 740, .9)}<rect y="800" width="1200" height="100" fill="#fff"/><g fill="#fff">${[[60, 800, 110], [190, 840, 120], [330, 830, 90], [470, 860, 100], [620, 850, 80], [760, 860, 100], [900, 830, 90], [1030, 850, 110], [1160, 800, 110]].map(c => `<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}"/>`).join('')}</g>${bgCloud(150, 180, .9, .8)}${bgCloud(1010, 140, 1.1, .8)}`)
-};
+// Ausschnitt eines Bildes (5:4) und einzelne Figur innerhalb einer SVG-Zeichnung
+const crop = (n, x, y, w) => `<svg x="0" y="0" width="200" height="160" viewBox="${x} ${y} ${w} ${w * .8}"><image href="img/${n}.webp" width="1200" height="900"/></svg>`;
+const fig = (n, x, y, w, h) => `<image href="img/${n}.webp" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
 
-/* Startseite: Regenbogen, Schloss, Hügel und Blumen */
-$('#home-bg').innerHTML = bgSVG(`<defs><linearGradient id="bgo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd4ff"/><stop offset=".6" stop-color="#d9f2ff"/><stop offset="1" stop-color="#fff3fa"/></linearGradient></defs>
-  <rect y="-900" width="1200" height="1800" fill="url(#bgo)"/>${bgRainbow(600, 700, 660, 30, .7)}${bgSun(130, 140, .95)}
-  <path d="M0 610Q200 500 420 600T860 560T1200 600V900H0z" fill="#bfeaa8"/>${bgTree(60, 620, 1.1)}
-  <path d="M0 740Q260 640 560 730T1200 700V900H0z" fill="#9adf86"/>
-  <path d="M0 850Q300 780 640 836T1200 812V900H0z" fill="#7fd06d"/>
-  ${bgCastle(1090, 836, .72)}${bgTree(112, 862, 1.25)}${bgTree(196, 850, .85, '#6cc96a')}
-  ${[[40, 860, 1.1, '#ff8fc3'], [160, 892, .8, '#fff'], [226, 884, .9, '#c79bf2'], [990, 880, .9, '#ff8fc3'], [1180, 886, 1, '#ff9e7a'], [1140, 896, .7, '#fff']].map((f, i) => bgFlower(...f, i * .6)).join('')}
-  <g class="bg-fly"><g transform="translate(0 700)"><path d="M0 0C-20-26-44-20-38-2-34 12-12 10 0 0zM0 0C20-26 44-20 38-2 34 12 12 10 0 0z" fill="#ff8fc3" stroke="#d65a9a" stroke-width="3"/><path d="M0-12v24" stroke="#4a3560" stroke-width="5" stroke-linecap="round"/></g></g>`);
+/* Bilder für die Zeichenflächen */
+const _spr = {};
+function spr(n) { if (!_spr[n]) { _spr[n] = new Image(); _spr[n].src = `img/${n}.webp`; } return _spr[n]; }
+// x = Mitte, y = Unterkante, w = Breite
+function drawSpr(ctx, n, x, y, w, a = 1) { const i = spr(n); if (!i.complete || !i.naturalWidth) return; const h = w * i.naturalHeight / i.naturalWidth; ctx.globalAlpha = a; ctx.drawImage(i, x - w / 2, y - h, w, h); ctx.globalAlpha = 1; }
+// Ganzes Bild so legen, dass die Bildzeile „row“ (0 bis 900) auf der Höhe y liegt und die Fläche gefüllt ist
+function drawScene(ctx, n, W, H, row, y) { const i = spr(n); if (!i.complete || !i.naturalWidth) return; const k = Math.max(W / 1200, y / row, row < 900 ? (H - y) / (900 - row) : 0); ctx.drawImage(i, W / 2 - 600 * k, y - row * k, 1200 * k, 900 * k); }
+['cloud', 'tree', 'tree2', 'palm', 'bush', 'castle', 'sun', 'unicorn', 'kiter', 'wiese', 'wolken'].forEach(spr);
+
+/* Flache Farben bekommen Licht und Schatten, dunkle Umrisse werden weich eingefärbt */
+const Gloss = (() => {
+  const INK = '#4a3560', made = new Set();
+  const full = h => h.length === 4 ? '#' + [...h.slice(1)].map(c => c + c).join('') : h.toLowerCase();
+  const mixc = (h, t, f) => { const a = parseInt(h.slice(1), 16), b = parseInt(t.slice(1), 16), m = s => Math.round(((a >> s) & 255) * (1 - f) + ((b >> s) & 255) * f); return '#' + ((1 << 24) + (m(16) << 16) + (m(8) << 8) + m(0)).toString(16).slice(1); };
+  const deep = (h, f) => { const n = parseInt(h.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255, l = (r + g + b) / 3, k = v => Math.max(0, Math.min(255, Math.round((l + (v - l) * 1.12) * f))); return '#' + ((1 << 24) + (k(r) << 16) + (k(g) << 8) + k(b)).toString(16).slice(1); };
+  const dark = h => { const n = parseInt(h.slice(1), 16); return (n >> 16) + ((n >> 8) & 255) + (n & 255) < 260; };
+  const white = h => { const n = parseInt(h.slice(1), 16); return Math.min(n >> 16, (n >> 8) & 255, n & 255) > 236; };
+  const id = h => 'gl' + h.slice(1);
+  const def = h => { const w = white(h); return `<radialGradient id="${id(h)}" cx=".34" cy=".2" r=".95"><stop offset="0" stop-color="${mixc(h, '#ffffff', w ? .6 : dark(h) ? .28 : .5)}"/><stop offset=".45" stop-color="${h}"/><stop offset="1" stop-color="${w ? '#d3c9ec' : deep(h, .74)}"/></radialGradient>`; };
+  const ink = h => white(h) ? '#8d7cb8' : dark(h) ? INK : deep(h, .5);
+  const box = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); box.setAttribute('style', 'position:absolute;width:0;height:0;pointer-events:none'); box.innerHTML = '<defs></defs>'; document.body.prepend(box);
+  const need = h => { if (!made.has(h)) { made.add(h); box.firstChild.insertAdjacentHTML('beforeend', def(h)); } return `url(#${id(h)})`; };
+  const ok = v => v && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v);
+  function el(e) {
+    const v = e.getAttribute('fill'); if (!ok(v)) return; const h = full(v);
+    e.setAttribute('fill', need(h)); if ((e.getAttribute('stroke') || '').toLowerCase() === INK) e.setAttribute('stroke', ink(h));
+  }
+  const SKIP = '.ico, .btn svg:not(.keep), [data-flat], #s-malen, #s-ausmalen, .r-die';
+  const walk = n => { if (n.nodeType !== 1) return; if (n.closest(SKIP)) return; if (n.namespaceURI.endsWith('svg')) el(n); n.querySelectorAll('svg [fill], svg[fill]').forEach(e => { if (!e.closest(SKIP)) el(e); }); if (n.namespaceURI.endsWith('svg')) n.querySelectorAll('[fill]').forEach(e => { if (!e.closest(SKIP)) el(e); }); };
+  walk(document.body);
+  new MutationObserver(l => l.forEach(m => m.type === 'attributes' ? walk1(m.target) : m.addedNodes.forEach(walk))).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['fill'] });
+  function walk1(e) { if (e.namespaceURI.endsWith('svg') && !e.closest(SKIP)) el(e); }
+  // für Bilder, die als Text gebaut werden (Zeichenfläche)
+  function str(s) {
+    const used = new Set();
+    s = s.replace(/<(path|rect|circle|ellipse|g)\b[^>]*>/g, t => { const m = t.match(/\sfill="(#[0-9a-fA-F]{3,6})"/); if (!m || !ok(m[1])) return t; const h = full(m[1]); used.add(h); return t.replace(m[0], ` fill="url(#${id(h)})"`).replace(/stroke="#4a3560"/i, `stroke="${ink(h)}"`); });
+    return '<defs>' + [...used].map(def).join('') + '</defs>' + s;
+  }
+  return { str };
+})();
+
+/* Startseite */
+$('#home-bg').innerHTML = PIC('home') + `<svg viewBox="0 0 1200 900" preserveAspectRatio="xMidYMax slice"><g class="bg-fly"><g transform="translate(0 700)"><path d="M0 0C-20-26-44-20-38-2-34 12-12 10 0 0zM0 0C20-26 44-20 38-2 34 12 12 10 0 0z" fill="#ff8fc3" stroke="#d65a9a" stroke-width="2"/><path d="M0-12v24" stroke="#4a3560" stroke-width="5" stroke-linecap="round"/></g></g></svg>`;

@@ -12,28 +12,26 @@
   svg.innerHTML = `
     <defs><linearGradient id="fwall" gradientUnits="userSpaceOnUse" x1="0" y1="-100" x2="1000" y2="800"><stop offset="0" stop-color="#ffe3f1"/><stop offset="1" stop-color="#e3d1ff"/></linearGradient>
       <radialGradient id="fmirror" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d6ecff"/></radialGradient></defs>
-    <rect x="-1000" y="-1000" width="3000" height="3000" fill="url(#fwall)"/>
-    <g opacity=".6">${Array.from({ length: 40 }, (_, i) => `<path d="${T.star(-650 + (i % 10) * 250 + (Math.floor(i / 10) % 2) * 125, -220 + Math.floor(i / 10) * 260, 13, 6)}" fill="#fff"/>`).join('')}</g>
+    <image href="img/salon.webp" x="-640" y="-505" width="2280" height="1710"/>
     <ellipse cx="${CX}" cy="330" rx="330" ry="300" fill="url(#fmirror)" stroke="#ffd23f" stroke-width="18"/>
     <ellipse cx="${CX}" cy="330" rx="330" ry="300" fill="none" stroke="#e8a200" stroke-width="4"/>
     <g>${Array.from({ length: 14 }, (_, i) => { const a = Math.PI * (1.02 + i * .96 / 13); return `<circle class="f-bulb" style="animation-delay:${(i % 3) * .4}s" cx="${CX + Math.cos(a) * 352}" cy="${330 + Math.sin(a) * 322}" r="13" fill="#fff6c9" stroke="#ffb703" stroke-width="3"/>`; }).join('')}</g>
     <g id="f-hairback"></g>
-    <path d="M${CX - 175} 1500V700q0-170 175-170t175 170V1500z" fill="#4cc9f0" stroke="${KK}" stroke-width="5"/>
-    <path d="M${CX - 175} 1500V700q0-170 175-170t175 170V1500" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="2 24" opacity=".8"/>
-    <rect id="f-neck" x="${CX - 32}" y="${CY + 105}" width="64" height="80" rx="20" stroke="${KK}" stroke-width="4"/>
+    <path d="M${CX - 175} 1500V625q0-165 175-165t175 165V1500z" fill="#4cc9f0" stroke="${KK}" stroke-width="5"/>
+    <path d="M${CX - 175} 1500V625q0-165 175-165t175 165V1500" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="2 24" opacity=".8"/>
+    <rect id="f-neck" x="${CX - 32}" y="${CY + 105}" width="64" height="84" rx="20" stroke="${KK}" stroke-width="4"/>
     <ellipse id="f-face" cx="${CX}" cy="${CY}" rx="${R - 5}" ry="${R + 10}" stroke="${KK}" stroke-width="5"/>
     <ellipse id="f-earl" cx="${CX - R + 2}" cy="${CY + 10}" rx="20" ry="28" stroke="${KK}" stroke-width="4"/>
     <ellipse id="f-earr" cx="${CX + R - 2}" cy="${CY + 10}" rx="20" ry="28" stroke="${KK}" stroke-width="4"/>
-    <g id="f-shadow" opacity="0"><ellipse cx="${CX - 42}" cy="${CY - 6}" rx="30" ry="18"/><ellipse cx="${CX + 42}" cy="${CY - 6}" rx="30" ry="18"/></g>
-    <g><ellipse cx="${CX - 42}" cy="${CY + 8}" rx="20" ry="24" fill="#fff" stroke="${KK}" stroke-width="3"/><ellipse cx="${CX + 42}" cy="${CY + 8}" rx="20" ry="24" fill="#fff" stroke="${KK}" stroke-width="3"/>
-      <circle id="f-iris1" cx="${CX - 40}" cy="${CY + 12}" r="12" fill="#4a90d9"/><circle id="f-iris2" cx="${CX + 44}" cy="${CY + 12}" r="12" fill="#4a90d9"/>
-      <circle cx="${CX - 40}" cy="${CY + 12}" r="6" fill="${KK}"/><circle cx="${CX + 44}" cy="${CY + 12}" r="6" fill="${KK}"/><circle cx="${CX - 36}" cy="${CY + 6}" r="3.5" fill="#fff"/><circle cx="${CX + 48}" cy="${CY + 6}" r="3.5" fill="#fff"/>
-      <path d="M${CX - 66} ${CY - 14}q10-14 26-12M${CX + 66} ${CY - 14}q-10-14-26-12" stroke="${KK}" stroke-width="4" fill="none" stroke-linecap="round"/>
-      <path d="M${CX - 62} ${CY - 34}q22-12 40-4M${CX + 62} ${CY - 34}q-22-12-40-4" stroke="${KK}" stroke-width="6" fill="none" stroke-linecap="round" class="brows"/></g>
-    <path d="M${CX} ${CY + 30}q-8 22 6 26" stroke="${KK}" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <g id="f-shadow" opacity="0"><ellipse cx="${CX - 46}" cy="${CY - 10}" rx="37" ry="30"/><ellipse cx="${CX + 46}" cy="${CY - 10}" rx="37" ry="30"/></g>
+    <g data-flat="1">${[-46, 46].map((dx, i) => `<ellipse cx="${CX + dx}" cy="${CY + 10}" rx="27" ry="31" fill="#fff" stroke="#6a4a5a" stroke-width="2.5"/><circle id="f-iris${i + 1}" cx="${CX + dx + 2}" cy="${CY + 13}" r="20" fill="#4a90d9"/><path d="M${CX + dx - 17} ${CY + 20}a20 20 0 0 0 38 0q-19 10-38 0z" fill="#fff" opacity=".38"/><circle cx="${CX + dx + 2}" cy="${CY + 13}" r="20" fill="none" stroke="#2a1b45" stroke-width="3" opacity=".55"/><circle cx="${CX + dx + 2}" cy="${CY + 12}" r="10.5" fill="#1d1233"/><circle cx="${CX + dx - 6}" cy="${CY + 2}" r="7.5" fill="#fff"/><circle cx="${CX + dx + 11}" cy="${CY + 23}" r="3.8" fill="#fff"/>
+      <path d="M${CX + dx - 28} ${CY + 4}q6-27 28-27t28 27" stroke="#3b2a45" stroke-width="6" fill="none" stroke-linecap="round"/>`).join('')}
+      <path d="M${CX - 73} ${CY + 1}l-13-9M${CX - 66} ${CY - 12}l-10-12M${CX + 73} ${CY + 1}l13-9M${CX + 66} ${CY - 12}l10-12" stroke="#3b2a45" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M${CX - 68} ${CY - 42}q22-13 42-3M${CX + 68} ${CY - 42}q-22-13-42-3" stroke="#6a4632" stroke-width="6" fill="none" stroke-linecap="round" class="brows"/>
+      <path d="M${CX - 8} ${CY + 52}q8 7 16 0" stroke="#7a3a2a" stroke-width="4" fill="none" stroke-linecap="round" opacity=".55"/><ellipse cx="${CX - 2}" cy="${CY + 42}" rx="7" ry="5" fill="#fff" opacity=".35"/></g>
     <g id="f-blush" opacity=".15"><circle cx="${CX - 72}" cy="${CY + 50}" r="22" fill="#ff5d8f"/><circle cx="${CX + 72}" cy="${CY + 50}" r="22" fill="#ff5d8f"/></g>
-    <path id="f-lips" d="M${CX - 32} ${CY + 80}q16-14 32-4 16-10 32 4-14 26-32 26t-32-26z" fill="#e98a96" stroke="${KK}" stroke-width="4" stroke-linejoin="round"/>
-    <path d="M${CX - 28} ${CY + 82}q28 10 56 0" stroke="${KK}" stroke-width="3" fill="none"/>
+    <path id="f-lips" d="M${CX - 34} ${CY + 76}q18-9 34-2 16-7 34 2-10 28-34 28t-34-28z" fill="#e98a96" stroke="#9c3b55" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M${CX - 32} ${CY + 77}q32 15 64 0" stroke="#9c3b55" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M${CX - 9} ${CY + 95}q9 4 18 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".6"/>
     <g id="f-hairfront"></g>
     <g pointer-events="none"><rect x="-1000" y="676" width="3000" height="1500" fill="#ffb3cf"/><rect x="-1000" y="664" width="3000" height="26" rx="8" fill="#fff" stroke="#f08bb5" stroke-width="4"/></g>
     <g id="f-foam"></g>
@@ -81,10 +79,11 @@
   }
   function drawHair() {
     const sw = 46;
-    back.innerHTML = strands.filter(s => !s.mid).map(s => `<path d="${strandPath(s)}" stroke="${s.col}" stroke-width="${sw}" fill="none" stroke-linecap="round"/><path d="${strandPath(s)}" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".18" transform="translate(-8 0)"/>`).join('');
-    frontH.innerHTML = `<path d="M${CX - R - 12} ${CY + 12}A${R + 12} ${R + 20} 0 0 1 ${CX + R + 12} ${CY + 12}Q${CX + R - 20} ${CY - 70} ${CX} ${CY - 92}Q${CX - R + 20} ${CY - 70} ${CX - R - 12} ${CY + 12}z" fill="${cap.col}" stroke="${shadeC(cap.col)}" stroke-width="4"/>`
-      + strands.filter(s => s.mid).map(s => `<path d="${strandPath(s)}" stroke="${s.col}" stroke-width="40" fill="none" stroke-linecap="round"/>`).join('')
-      + `<path d="M${CX - 70} ${CY - 100}q40-20 90-10" stroke="#fff" stroke-width="8" fill="none" opacity=".3" stroke-linecap="round"/>`;
+    const lock = (p, col, w) => `<g data-flat="1" fill="none" stroke-linecap="round"><path d="${p}" stroke="${shadeC(col)}" stroke-width="${w + 5}"/><path d="${p}" stroke="${col}" stroke-width="${w}"/><path d="${p}" stroke="#2a1030" stroke-width="${w * .2}" opacity=".14" transform="translate(${w * .28} 2)"/><path d="${p}" stroke="#fff" stroke-width="${w * .2}" opacity=".3" transform="translate(${-w * .2} 0)"/><path d="${p}" stroke="#fff" stroke-width="${w * .07}" opacity=".35" transform="translate(${w * .06} 0)"/></g>`;
+    back.innerHTML = strands.filter(s => !s.mid).map(s => lock(strandPath(s), s.col, sw)).join('');
+    frontH.innerHTML = strands.filter(s => s.mid).map(s => lock(strandPath(s), s.col, 38)).join('')
+      + `<path d="M${CX - R - 12} ${CY + 12}A${R + 12} ${R + 20} 0 0 1 ${CX + R + 12} ${CY + 12}Q${CX + R - 20} ${CY - 70} ${CX} ${CY - 92}Q${CX - R + 20} ${CY - 70} ${CX - R - 12} ${CY + 12}z" fill="${cap.col}" stroke="${shadeC(cap.col)}" stroke-width="3"/>`
+      + `<g data-flat="1" fill="none" stroke="#fff" stroke-linecap="round"><path d="M${CX - 92} ${CY - 62}Q${CX - 58} ${CY - 122} ${CX + 6} ${CY - 126}" stroke-width="11" opacity=".32"/><path d="M${CX + 34} ${CY - 122}q22 6 38 20" stroke-width="8" opacity=".26"/></g>`;
   }
   function shadeC(hex) { const [r, g, b] = hexToRgb(hex); return `rgb(${r * .7 | 0},${g * .7 | 0},${b * .7 | 0})`; }
 

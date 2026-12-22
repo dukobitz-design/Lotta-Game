@@ -3,7 +3,7 @@
 (() => {
   const stage = $('#fl-stage');
   const ZIELE = {
-    strand: { name: 'Strand', art: '🏖️', sky: ['#7fd3ff', '#d8f3ff'], ground: '#ffe2a0', far: '#4cc9f0',
+    strand: { palm: true, name: 'Strand', art: '🏖️', sky: ['#7fd3ff', '#d8f3ff'], ground: '#ffe2a0', far: '#4cc9f0',
       props: [['🌴', 'Palme'], ['⛱️', 'Sonnenschirm'], ['🦀', 'Krabbe'], ['🐚', 'Muschel'], ['🍦', 'Eis'], ['🏰', 'Sandburg']] },
     berge: { name: 'Berge', art: '🏔️', sky: ['#9fd8ff', '#eef9ff'], ground: '#8ad46f', far: '#b9c6e0',
       props: [['🌲', 'Tanne'], ['🐐', 'Ziege'], ['🐄', 'Kuh'], ['🌼', 'Blume'], ['🏡', 'Hütte'], ['🐿️', 'Eichhörnchen']] },
@@ -94,19 +94,17 @@
   }
 
   /* ---------- Zeichnen ---------- */
-  function cloud(x, y, s, a = .95) {
-    ctx.fillStyle = `rgba(255,255,255,${a})`; ctx.beginPath();
-    ctx.arc(x, y, 26 * s, 0, 7); ctx.arc(x + 30 * s, y - 14 * s, 32 * s, 0, 7); ctx.arc(x + 64 * s, y, 26 * s, 0, 7); ctx.rect(x, y - 2 * s, 64 * s, 28 * s); ctx.fill();
-  }
+  function cloud(x, y, s, a = .95) { drawSpr(ctx, 'cloud', x + 32 * s, y + 44 * s, 190 * s, a); }
   function hills(off, base, amp, col, wl) {
-    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, S.H);
+    { const g = ctx.createLinearGradient(0, base - amp * 1.3, 0, base + 150); g.addColorStop(0, shade(col, .35)); g.addColorStop(.35, col); g.addColorStop(1, shade(col, -.2)); ctx.fillStyle = g; } ctx.beginPath(); ctx.moveTo(0, S.H);
     for (let x = 0; x <= S.W + 20; x += 20) ctx.lineTo(x, base - amp * (0.5 + 0.5 * Math.sin((x + off) / wl)) - amp * .3 * Math.sin((x + off) / (wl * .43)));
     ctx.lineTo(S.W, S.H); ctx.fill();
   }
   function sky(c1, c2) { const g = ctx.createLinearGradient(0, 0, 0, S.H); g.addColorStop(0, c1); g.addColorStop(1, c2); ctx.fillStyle = g; ctx.fillRect(0, 0, S.W, S.H); }
+  function field(W, H) { sky('#8fd8ff', '#e8f8ff'); drawScene(ctx, 'wiese', W, H, 610, ground - 6); }
   function emoji(e, x, y, size) { ctx.font = `${size}px ${EMOJI_FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(e, x, y); }
   function runway(x0, w, y) {
-    ctx.fillStyle = '#6d6a7c'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x0, y, w, 34, 10) : ctx.rect(x0, y, w, 34); ctx.fill();
+    { const g = ctx.createLinearGradient(0, y, 0, y + 34); g.addColorStop(0, '#a29db4'); g.addColorStop(1, '#625d74'); ctx.fillStyle = g; } ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x0, y, w, 34, 10) : ctx.rect(x0, y, w, 34); ctx.fill();
     ctx.fillStyle = '#fff'; for (let x = x0 + 20; x < x0 + w - 40; x += 70) ctx.fillRect(x, y + 14, 38, 6);
     ctx.fillStyle = '#ffd23f'; for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(x0 + 10 + i * (w - 20) / 4, y - 4, 5, 0, 7); ctx.fill(); }
   }
@@ -130,8 +128,7 @@
     const dt = Math.min(.05, (t - (last || t)) / 1000); last = t; hint += dt;
     const W = S.W, H = S.H, w = pw(), h = phh();
     if (phase === 'runway') {
-      sky('#8fd8ff', '#e8f8ff'); cloud(W * .15, H * .2, 1); cloud(W * .62, H * .14, .8); cloud(W * .85, H * .3, .6);
-      hills(0, ground - 40, 60, '#a8e08f', 160); ctx.fillStyle = '#8ad46f'; ctx.fillRect(0, ground - 10, W, H);
+      field(W, H);
       // Tower
       ctx.fillStyle = '#fff'; ctx.fillRect(W * .02, ground - 150, 36, 150); ctx.fillStyle = '#4cc9f0'; ctx.fillRect(W * .02 - 12, ground - 180, 60, 34); ctx.fillStyle = '#ff5d8f'; ctx.fillRect(W * .02 - 16, ground - 190, 68, 12);
       runway(W * .06, W * .92, ground);
@@ -148,8 +145,7 @@
       if (px > W * .6) { phase = 'takeoff'; vx = 420; sfx.magic(); say('Abheben!'); }
       drawPlane(prog > .05);
     } else if (phase === 'takeoff') {
-      sky('#8fd8ff', '#e8f8ff'); cloud(W * .15, H * .2, 1); cloud(W * .62, H * .14, .8);
-      hills(0, ground - 40, 60, '#a8e08f', 160); ctx.fillStyle = '#8ad46f'; ctx.fillRect(0, ground - 10, W, H); runway(W * .06, W * .92, ground);
+      field(W, H); runway(W * .06, W * .92, ground);
       px += vx * dt; py -= 260 * dt; rot = Math.max(rot - dt * .8, -.35); engine.set(160);
       drawPlane();
       if (py < -h || px > W) { px = W * .28 - w / 2; py = H * .4; rot = 0; worldX = 0; startFlight(); }
@@ -173,7 +169,8 @@
       const gTarget = (phase === 'fly') ? H * .95 : H * .76;
       ground += (gTarget - ground) * Math.min(1, dt * 1.5);
       hills(worldX * .3, ground - 30, 70, z.far, 190);
-      ctx.fillStyle = z.ground; hills(worldX, ground + 6, 12, z.ground, 120); ctx.fillRect(0, ground + 12, W, H);
+      for (let i = 0; i < 6 && z.trees !== 0; i++) { const u = W + 260, q = ((i * u / 6 - worldX * .6) % u + u) % u - 130; drawSpr(ctx, z.palm ? 'palm' : i % 3 ? 'tree' : 'bush', q, ground + 8, (i % 3 ? 96 : 84) + (i % 2) * 20); }
+      hills(worldX, ground + 6, 12, z.ground, 120);
       if (phase !== 'fly') {
         const rl = Math.max(W * 2.4, 1600);
         if (phase === 'land') { speed += (170 - speed) * Math.min(1, dt); if (runwayX + rl < px + w * 2) ty = ground; }

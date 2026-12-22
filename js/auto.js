@@ -96,17 +96,19 @@
     /* Hintergrund */
     const g = ctx.createLinearGradient(0, 0, 0, H * .3); g.addColorStop(0, '#8fd8ff'); g.addColorStop(1, '#e8f8ff'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H * .36);
     // Hügel und Bäume (Parallax)
-    ctx.fillStyle = '#a8e08f'; ctx.beginPath(); ctx.moveTo(0, H * .36);
+    for (let i = 0; i < 4; i++) drawSpr(ctx, 'cloud', ((i * 340 - camX * .06) % (W + 300) + W + 300) % (W + 300) - 150, H * (.13 + (i % 2) * .08), Math.min(170, H * .24));
+    const hg = ctx.createLinearGradient(0, H * .2, 0, H * .38); hg.addColorStop(0, '#d2efab'); hg.addColorStop(1, '#8ccf7c'); ctx.fillStyle = hg; ctx.beginPath(); ctx.moveTo(0, H * .39);
     for (let x = 0; x <= W + 20; x += 20) ctx.lineTo(x, H * .3 - 30 * (0.5 + 0.5 * Math.sin((x + camX * .2) / 140)));
-    ctx.lineTo(W, H * .36); ctx.fill();
-    ctx.fillStyle = '#8ad46f'; ctx.fillRect(0, H * .33, W, H * .06);
+    ctx.lineTo(W, H * .39); ctx.fill();
+    const gg = ctx.createLinearGradient(0, H * .31, 0, H * .4); gg.addColorStop(0, '#a9e07a'); gg.addColorStop(1, '#5fb75a'); ctx.fillStyle = gg; ctx.fillRect(0, H * .32, W, H * .07);
     for (let i = -1; i < W / 160 + 2; i++) {
-      const x = i * 160 - ((camX * .5) % 160); const k = Math.floor((camX * .5) / 160) + i;
-      emoji(['🌳', '🌲', '🌷', '🏡', '🌳', '🌻'][((k % 6) + 6) % 6], x, H * .32, Math.min(56, H * .08));
+      const x = i * 160 - ((camX * .5) % 160); const k = Math.floor((camX * .5) / 160) + i, o = ((k % 6) + 6) % 6, z = Math.min(56, H * .08);
+      if (o === 0 || o === 4) drawSpr(ctx, 'tree', x, H * .355, z * 1.9); else if (o === 1) drawSpr(ctx, 'tree2', x, H * .355, z * 1.6); else if (o === 5) drawSpr(ctx, 'bush', x, H * .355, z * 1.6);
+      else emoji(o === 2 ? '🌷' : '🏡', x, H * .32, z);
     }
     // Straße
     const top = H * .39, bot = H * .97;
-    ctx.fillStyle = '#5c5a6e'; ctx.fillRect(0, top, W, bot - top);
+    { const g = ctx.createLinearGradient(0, top, 0, bot); g.addColorStop(0, '#7d788f'); g.addColorStop(.5, '#6a667c'); g.addColorStop(1, '#565268'); ctx.fillStyle = g; } ctx.fillRect(0, top, W, bot - top);
     ctx.fillStyle = '#fff'; ctx.fillRect(0, top, W, 8); ctx.fillRect(0, bot - 8, W, 8);
     ctx.fillStyle = '#ff5d8f'; for (let x = -((camX) % 80); x < W; x += 80) { ctx.fillRect(x, top - 10, 40, 10); ctx.fillRect(x + 40, bot, 40, 10); }
     ctx.fillStyle = 'rgba(255,255,255,.8)';

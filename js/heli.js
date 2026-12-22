@@ -60,14 +60,9 @@
     const vx = (nx - hx) * 3; hx += vx * dt; hy += (ny - hy) * 3 * dt; tilt += (clamp(vx / 1500, -.22, .22) - tilt) * Math.min(1, dt * 6);
     engine.set(60 + Math.min(80, Math.abs(vx) * .2));
     // Hintergrund
-    const sg = ctx.createLinearGradient(0, 0, 0, H); sg.addColorStop(0, '#8fd8ff'); sg.addColorStop(1, '#eaf9ff'); ctx.fillStyle = sg; ctx.fillRect(0, 0, W, H);
+    const sg = ctx.createLinearGradient(0, 0, 0, H); sg.addColorStop(0, '#8fd8ff'); sg.addColorStop(1, '#eaf9ff'); ctx.fillStyle = sg; ctx.fillRect(0, 0, W, H); drawScene(ctx, 'wiese', W, H, 640, g);
     ctx.fillStyle = 'rgba(255,255,255,.95)';
-    for (let i = 0; i < 4; i++) { const x = ((i * 320 + hint * 12) % (W + 300)) - 150, y = H * (.12 + (i % 2) * .14); ctx.beginPath(); ctx.arc(x, y, 24, 0, 7); ctx.arc(x + 28, y - 12, 30, 0, 7); ctx.arc(x + 58, y, 24, 0, 7); ctx.fill(); }
-    ctx.fillStyle = '#b6e39c'; ctx.beginPath(); ctx.moveTo(0, g);
-    for (let x = 0; x <= W + 20; x += 20) ctx.lineTo(x, g - 50 - 40 * (0.5 + 0.5 * Math.sin(x / 170)));
-    ctx.lineTo(W, g); ctx.fill();
-    ctx.fillStyle = '#8ad46f'; ctx.fillRect(0, g - 6, W, H - g + 6);
-    ['🌳', '🌷', '🌲', '🌻', '🌳'].forEach((e, i) => emoji(e, W * (.05 + i * .225), g - 30, 50));
+    for (let i = 0; i < 4; i++) { const x = ((i * 320 + hint * 12) % (W + 300)) - 150, y = H * (.12 + (i % 2) * .14); drawSpr(ctx, 'cloud', x + 29, y + 44, 180); }
     // Landeplatz in der Mitte
     ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.ellipse(W * .5, g + 14, 60, 14, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#4a3560'; ctx.font = '900 22px Fredoka, ui-rounded, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('H', W * .5, g + 14);
     // Ziel mit leuchtendem Ring

@@ -705,3 +705,15 @@ svg { display: block; }
   .screen.active { animation: none; }
 }
 .k-prev b { margin-top: -34px; }
+
+/* ===== Runde 10: gemalte Bilder ===== */
+.home-bg img, .g-bg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+.home-bg svg { position: absolute; inset: 0; }
+.sky .cloud { display: none; }
+.dz-dino img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; pointer-events: none; }
+.tile-art { padding: 0; } .tile-art svg { display: block; }
+.k-sun { width: 26%; max-width: 210px; right: 2%; top: -6%; background: url(img/sun.webp) center/contain no-repeat; box-shadow: none; border-radius: 0; }
+.k-wind img.k-palm { width: auto; height: 78%; bottom: 16%; left: 5%; transform-origin: 40% 100%; }
+.k-sea { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='30'%3E%3Cpath d='M0 9q15-9 30 0t30 0 30 0 30 0' fill='none' stroke='white' stroke-width='3' opacity='.75'/%3E%3C/svg%3E") 0 0/120px 30px repeat, linear-gradient(rgba(255,255,255,.28), rgba(0,20,80,.18)), var(--sea, #22c3c8); }
+.un-paint > :not(.g-bg):not(.un-sleigh) { position: relative; z-index: 1; }
+.un-tools { background: rgba(255,255,255,.88); border-radius: 30px; padding: 8px 22px 6px; justify-self: center; box-shadow: 0 6px 16px rgba(60,40,110,.16); }

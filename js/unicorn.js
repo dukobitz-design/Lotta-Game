@@ -8,27 +8,16 @@
     { c: '#6cc551', n: 'Grün' }, { c: '#4cc9f0', n: 'Blau' }, { c: '#9b5de5', n: 'Lila' }
   ];
   // Das Einhorn (schaut nach rechts)
-  const UNI = `<path d="M44 98C18 88 6 112 16 136c6-14 14-20 28-24z" fill="#ff8fc3" stroke="#d65a9a" stroke-width="3"/><path d="M44 104C24 104 16 124 26 146c4-14 12-22 22-26z" fill="#b388ff" stroke="#8a5cd6" stroke-width="3"/><path d="M46 110c-14 6-16 22-8 38 2-12 8-20 16-24z" fill="#7fd4ff" stroke="#3fa5d6" stroke-width="3"/>
-<g fill="#fff" stroke="#c9b8e8" stroke-width="4"><rect x="58" y="116" width="17" height="50" rx="8"/><rect x="80" y="118" width="17" height="48" rx="8"/><rect x="112" y="118" width="17" height="48" rx="8"/><rect x="132" y="116" width="17" height="50" rx="8"/></g>
-<g fill="#c9a7f5"><rect x="58" y="156" width="17" height="12" rx="5"/><rect x="80" y="156" width="17" height="12" rx="5"/><rect x="112" y="156" width="17" height="12" rx="5"/><rect x="132" y="156" width="17" height="12" rx="5"/></g>
-<ellipse cx="98" cy="104" rx="56" ry="36" fill="#fff" stroke="#c9b8e8" stroke-width="4"/>
-<path d="M118 92Q128 62 140 50L172 70Q152 92 146 112Z" fill="#fff" stroke="#c9b8e8" stroke-width="4" stroke-linejoin="round"/>
-<ellipse cx="158" cy="58" rx="30" ry="24" fill="#fff" stroke="#c9b8e8" stroke-width="4"/>
-<ellipse cx="182" cy="68" rx="17" ry="14" fill="#ffe8f2" stroke="#c9b8e8" stroke-width="4"/><circle cx="188" cy="66" r="2.5" fill="#d65a9a"/>
-<path d="M142 40 147 16 160 36z" fill="#fff" stroke="#c9b8e8" stroke-width="4" stroke-linejoin="round"/><path d="M146 34 148 24 154 34z" fill="#ffc2dd"/>
-<path d="M152 38 172 4 166 42z" fill="#ffd23f" stroke="#e0a800" stroke-width="3" stroke-linejoin="round"/><path d="M156 32 168 28M159 24 169 20M162 16 170 13" stroke="#e0a800" stroke-width="2.5"/>
-<g stroke-width="3"><circle cx="140" cy="40" r="12" fill="#ff8fc3" stroke="#d65a9a"/><circle cx="132" cy="56" r="12" fill="#b388ff" stroke="#8a5cd6"/><circle cx="126" cy="72" r="12" fill="#7fd4ff" stroke="#3fa5d6"/><circle cx="122" cy="88" r="11" fill="#ff8fc3" stroke="#d65a9a"/><circle cx="150" cy="34" r="9" fill="#b388ff" stroke="#8a5cd6"/></g>
-<path d="M149 56q7 7 14 0" stroke="#4a3560" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M151 60l-3 5M156 62v6M161 60l3 5" stroke="#4a3560" stroke-width="2.5" stroke-linecap="round"/>
-<circle cx="168" cy="72" r="6" fill="#ff9ec7" opacity=".8"/><path d="M176 78q6 4 12 0" stroke="#d65a9a" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  const UNI = `<image href="img/unicorn.webp" width="210" height="180"/>`;
   const uniSVG = `<svg viewBox="0 0 210 180">${UNI}</svg>`;
-  const uniImg = () => svgImg(UNI, '0 0 210 180');
+  const uniImg = () => spr('unicorn');
 
   const menu = document.createElement('div'); menu.className = 'un-menu'; stage.appendChild(menu);
   const endBox = document.createElement('div'); endBox.className = 'v-end'; stage.appendChild(endBox);
   const ARTS = {
-    slide: `<svg viewBox="0 0 200 140"><rect width="200" height="140" fill="#d9f1ff"/>${[0, 1, 2, 3, 4, 5].map(i => `<path d="M14 ${40 + i * 7}Q100 ${-10 + i * 7} 186 ${110 + i * 4}" stroke="${RAINBOW[i].c}" stroke-width="8" fill="none"/>`).join('')}<g fill="#fff"><circle cx="20" cy="56" r="16"/><circle cx="36" cy="52" r="14"/><circle cx="176" cy="124" r="16"/><circle cx="192" cy="118" r="12"/></g><g transform="translate(70 4) scale(.36)">${UNI}</g></svg>`,
-    paint: `<svg viewBox="0 0 200 140"><rect width="200" height="140" fill="#e9f7ff"/>${[0, 1, 2, 3, 4, 5].map(i => `<path d="M${40 + i * 10} 130A${70 - i * 10} ${70 - i * 10} 0 0 1 ${180 - i * 10} 130" stroke="${i < 3 ? RAINBOW[i].c : '#e4e0ea'}" stroke-width="9" fill="none" ${i < 3 ? '' : 'stroke-dasharray="6 5"'}/>`).join('')}<text x="30" y="132" font-size="52" text-anchor="middle">🎅</text><text x="110" y="128" font-size="26" text-anchor="middle">🖌️</text></svg>`,
-    candy: `<svg viewBox="0 0 200 140"><rect width="200" height="140" fill="#fff0f7"/><rect x="96" y="80" width="8" height="56" rx="4" fill="#f4e3c6" stroke="#c9a77a" stroke-width="2"/>${[5, 4, 3, 2, 1, 0].map(i => `<circle cx="100" cy="58" r="${8 + i * 8}" fill="${RAINBOW[i].c}"/>`).join('')}<path d="M100 58m-36 0a36 36 0 0 1 36-36a28 28 0 0 1 28 28a20 20 0 0 1-20 20a12 12 0 0 1-12-12" stroke="#fff" stroke-width="4" fill="none" opacity=".75"/><g transform="translate(140 74) scale(.28)">${UNI}</g></svg>`
+    slide: `<svg viewBox="0 0 200 140">${crop('wolken', 380, 330, 400)}${[0, 1, 2, 3, 4, 5].map(i => `<path d="M14 ${40 + i * 7}Q100 ${-10 + i * 7} 186 ${110 + i * 4}" stroke="${RAINBOW[i].c}" stroke-width="8" fill="none"/>`).join('')}${fig('cloud', -18, 32, 76, 43)}${fig('cloud', 146, 96, 76, 43)}<g transform="translate(70 4) scale(.36)">${UNI}</g></svg>`,
+    paint: `<svg viewBox="0 0 200 140">${crop('wiese', 380, 330, 400)}${[0, 1, 2, 3, 4, 5].map(i => `<path d="M${40 + i * 10} 130A${70 - i * 10} ${70 - i * 10} 0 0 1 ${180 - i * 10} 130" stroke="${i < 3 ? RAINBOW[i].c : '#e4e0ea'}" stroke-width="9" fill="none" ${i < 3 ? '' : 'stroke-dasharray="6 5"'}/>`).join('')}<text x="30" y="132" font-size="52" text-anchor="middle">🎅</text><text x="110" y="128" font-size="26" text-anchor="middle">🖌️</text></svg>`,
+    candy: `<svg viewBox="0 0 200 140">${crop('salon', 380, 200, 400)}<rect x="96" y="80" width="8" height="56" rx="4" fill="#f4e3c6" stroke="#c9a77a" stroke-width="2"/>${[5, 4, 3, 2, 1, 0].map(i => `<circle cx="100" cy="58" r="${8 + i * 8}" fill="${RAINBOW[i].c}"/>`).join('')}<path d="M100 58m-36 0a36 36 0 0 1 36-36a28 28 0 0 1 28 28a20 20 0 0 1-20 20a12 12 0 0 1-12-12" stroke="#fff" stroke-width="4" fill="none" opacity=".75"/><g transform="translate(140 74) scale(.28)">${UNI}</g></svg>`
   };
   function showMenu() {
     mode = 'menu'; stopLoop(); endBox.classList.remove('show'); hideAll(); menu.style.display = '';
@@ -54,7 +43,7 @@
   const S = makeStageCanvas(stage); const { ctx } = S; S.cv.style.display = 'none';
   let mode = 'menu', raf = 0, last = 0, T = 0, parts = [];
   function emoji(e, x, y, size) { ctx.font = `${size}px ${EMOJI_FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(e, x, y); }
-  function cloud(x, y, s) { ctx.fillStyle = '#fff'; ctx.beginPath(); [[0, 0, 40], [-38, 10, 30], [38, 10, 32], [-14, -22, 30], [18, -18, 28], [0, 18, 34]].forEach(([dx, dy, r]) => { ctx.moveTo(x + dx * s + r * s, y + dy * s); ctx.arc(x + dx * s, y + dy * s, r * s, 0, 7); }); ctx.fill(); }
+  function cloud(x, y, s) { drawSpr(ctx, 'cloud', x, y + 62 * s, 190 * s); }
   function burst(x, y, n, cols) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, sp = 60 + Math.random() * 200; parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 80, l: .7 + Math.random() * .5, c: pick(cols) }); } }
   function drawParts(dt) {
     parts = parts.filter(p => (p.l -= dt) > 0);
@@ -140,13 +129,13 @@
   }
   function slideFrame(dt) {
     const W = S.W, H = S.H, uw = Math.min(W * .13, 150);
-    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#bfe6ff'); g.addColorStop(.6, '#ffe3f1'); g.addColorStop(1, '#fff3c4'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#d9b8f3'; ctx.fillRect(0, 0, W, H); drawScene(ctx, 'wolken', W, H, 900, H);
     // kleine Hintergrundwolken und Funkeln
     for (let i = 0; i < 5; i++) cloud(((i * 260 + T * 12) % (W + 300)) - 150, H * (.12 + (i % 3) * .1), .5);
     ctx.fillStyle = 'rgba(255,255,255,.9)'; for (let i = 0; i < 14; i++) { const tw = Math.abs(Math.sin(T * 2 + i)); ctx.globalAlpha = tw; ctx.beginPath(); ctx.arc((i * 137) % W, (i * 89) % (H * .9), 2 + tw * 2, 0, 7); ctx.fill(); } ctx.globalAlpha = 1;
     // Wolken
     cloud(sl.a.x, sl.a.y + 18, 1.3);
-    if (sl.b.castle) { cloud(sl.b.x, sl.b.y + 26, 1.4); emoji('🏰', sl.b.x + 70, sl.b.y - 70, 130); }
+    if (sl.b.castle) { cloud(sl.b.x, sl.b.y + 26, 1.4); drawSpr(ctx, 'castle', sl.b.x + 74, sl.b.y + 6, 170); cloud(sl.b.x + 70, sl.b.y + 34, .9); }
     else cloud(sl.b.x, sl.b.y + 18, 1.3);
     if (sl.phase === 'draw' && !sl.drawing) { ctx.strokeStyle = 'rgba(255,143,195,' + (.5 + .4 * Math.sin(T * 5)) + ')'; ctx.lineWidth = 6; ctx.setLineDash([10, 10]); ctx.beginPath(); ctx.arc(sl.b.x, sl.b.y - 10, 70, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
     // Sterne
@@ -191,7 +180,7 @@
   const SEG = 30, CX = 200, CY = 222, R0 = 186, BW = 27;
   const arcD = (r, a0, a1) => { const p = a => [CX + Math.cos(a) * r, CY + Math.sin(a) * r]; const [x0, y0] = p(a0), [x1, y1] = p(a1); return `M${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`; };
   const paintBox = document.createElement('div'); paintBox.className = 'un-paint'; paintBox.style.display = 'none'; stage.appendChild(paintBox);
-  paintBox.innerHTML = `
+  paintBox.innerHTML = `<div class="g-bg">${BACKDROP.wiese}</div>
     <div class="un-santa"><div class="un-santa-e">🎅</div><div class="un-bubble"></div></div>
     <svg class="un-rb" viewBox="0 0 400 236">
       <g class="un-base">${RAINBOW.map((r, i) => `<path d="${arcD(R0 - i * BW, Math.PI, 2 * Math.PI)}" stroke="#ece6f3" stroke-width="${BW - 3}" fill="none" stroke-linecap="round"/><path d="${arcD(R0 - i * BW, Math.PI, 2 * Math.PI)}" stroke="#d4c9e2" stroke-width="2" stroke-dasharray="6 8" fill="none"/>`).join('')}</g>
@@ -339,8 +328,8 @@
   }
   function candyFrame(dt) {
     const W = S.W, H = S.H, g = cGeo();
-    const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#fff0f7'); bg.addColorStop(1, '#ffe2f0'); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = 'rgba(255,143,195,.18)'; for (let i = 0; i < 18; i++) { ctx.beginPath(); ctx.arc((i * 173) % W, (i * 97) % H, 10 + (i % 4) * 6, 0, 7); ctx.fill(); }
+    const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#fff0f7'); bg.addColorStop(1, '#ffe2f0'); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H); drawScene(ctx, 'wolken', W, H, 900, H);
+    ctx.fillStyle = 'rgba(255,255,255,.22)'; for (let i = 0; i < 18; i++) { ctx.beginPath(); ctx.arc((i * 173) % W, (i * 97) % H, 10 + (i % 4) * 6, 0, 7); ctx.fill(); }
     // Einhorn rechts und Glas mit Zuckerl links
     const uw = Math.min(W * .22, 260), ux = W * .84, uy = H * .9;
     const chew = cd.eatT > 0 ? Math.sin(T * 18) * .05 : 0; if (cd.eatT > 0) cd.eatT -= dt;

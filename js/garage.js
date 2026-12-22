@@ -15,8 +15,10 @@ const VCOLORS = ['#ff5d8f', '#ff4d5e', '#ff9f1c', '#ffd23f', '#6cc551', '#2bb3a3
 function driverSVG(kind, x, y, r) {
   if (kind === 'hase') return `<g transform="translate(${x} ${y})"><ellipse cx="-6" cy="${-r * 1.5}" rx="${r * .3}" ry="${r * .9}" fill="#fff" stroke="${VK}" stroke-width="2.5"/><ellipse cx="7" cy="${-r * 1.5}" rx="${r * .3}" ry="${r * .9}" fill="#fff" stroke="${VK}" stroke-width="2.5"/><ellipse cx="-6" cy="${-r * 1.45}" rx="${r * .13}" ry="${r * .6}" fill="#ffb3cf"/><ellipse cx="7" cy="${-r * 1.45}" rx="${r * .13}" ry="${r * .6}" fill="#ffb3cf"/><circle r="${r}" fill="#fff" stroke="${VK}" stroke-width="2.5"/><circle cx="${r * .35}" cy="${-r * .15}" r="${r * .14}" fill="${VK}"/><circle cx="${r * .75}" cy="${r * .2}" r="${r * .16}" fill="#ff8fab"/></g>`;
   if (kind === 'baer') return `<g transform="translate(${x} ${y})"><circle cx="${-r * .6}" cy="${-r * .8}" r="${r * .38}" fill="#b07a4a" stroke="${VK}" stroke-width="2.5"/><circle cx="${r * .6}" cy="${-r * .8}" r="${r * .38}" fill="#b07a4a" stroke="${VK}" stroke-width="2.5"/><circle r="${r}" fill="#c98a5a" stroke="${VK}" stroke-width="2.5"/><ellipse cx="${r * .5}" cy="${r * .3}" rx="${r * .4}" ry="${r * .3}" fill="#f0d2b0"/><circle cx="${r * .75}" cy="${r * .2}" r="${r * .12}" fill="${VK}"/><circle cx="${r * .3}" cy="${-r * .25}" r="${r * .13}" fill="${VK}"/></g>`;
-  // Lotta: Gesicht mit Haaren und rosa Schleife
-  return `<g transform="translate(${x} ${y})"><path d="M${-r * 1.05} ${r * .2}C${-r * 1.3} ${-r * 1.3} ${r * 1.2} ${-r * 1.5} ${r * 1.05} 0L${r * .9} ${-r * .3}C${r * .2} ${-r * .9} ${-r * .6} ${-r * .6} ${-r * 1.05} ${r * .2}z" fill="#8d5a3b"/><circle r="${r * .9}" fill="#ffe0c7" stroke="${VK}" stroke-width="2.5"/><path d="M${-r * .95} ${-r * .1}C${-r * .9} ${-r * 1.1} ${r * .7} ${-r * 1.25} ${r * .95} ${-r * .2}C${r * .3} ${-r * .55} ${-r * .3} ${-r * .55} ${-r * .95} ${-r * .1}z" fill="#8d5a3b" stroke="${VK}" stroke-width="2"/><circle cx="${r * .38}" cy="${r * .05}" r="${r * .13}" fill="${VK}"/><path d="M${r * .2} ${r * .45}q${r * .25} ${r * .2} ${r * .5} 0" stroke="#e0559a" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="${r * .7}" cy="${r * .32}" r="${r * .14}" fill="#ff8fab" opacity=".8"/><path d="M${-r * .5} ${-r * .95}l${-r * .5} ${-r * .35}l${-r * .05} ${r * .6}zM${-r * .5} ${-r * .95}l${r * .1} ${-r * .6}l${-r * .55} ${r * .15}z" fill="#ff5d8f" stroke="${VK}" stroke-width="1.8"/></g>`;
+  // Lotta: Gesicht mit Pferdeschwanz und rosa Schleife (Maße für Radius 10)
+  return `<g transform="translate(${x} ${y}) scale(${r / 10})"><path d="M-8-4C-17-6-20 3-16 10-14 5-10 4-7 4z" fill="#8a5534" stroke="#5e3620" stroke-width="1"/><circle cx="0" cy="0" r="9.6" fill="#ffd9bd" stroke="#a85a5a" stroke-width="1.2"/><path d="M-9.8 1C-12-13 8-15 10-3 5-7.500 0-8-3-6.500-5.500-5-8-2-9.800 1z" fill="#8a5534" stroke="#5e3620" stroke-width="1"/>
+<ellipse cx="1.400" cy="1" rx="1.700" ry="2.300" fill="#2a1b35"/><ellipse cx="6.600" cy="1" rx="1.500" ry="2.200" fill="#2a1b35"/><circle cx=".9" cy=".2" r=".75" fill="#fff"/><circle cx="6.100" cy=".2" r=".7" fill="#fff"/><path d="M2 5q2.500 2.300 5 0" stroke="#a83a5a" stroke-width="1.200" fill="none" stroke-linecap="round"/><circle cx="-1.500" cy="4.200" r="1.900" fill="#ff6f98" opacity=".5"/><circle cx="8" cy="4" r="1.300" fill="#ff6f98" opacity=".5"/>
+<path d="M-5-10C-11-16-15-10-12-7-14-4-8-3-5-8zM-5-10C-3-17 3-15 1-11 4-8 0-5-5-8z" fill="#ff5d8f" stroke="#b8235a" stroke-width=".9" stroke-linejoin="round"/><circle cx="-5" cy="-9" r="1.900" fill="#ff9ec4"/></g>`;
 }
 
 function decalSVG(d, x, y, s) {
@@ -149,7 +151,7 @@ function svgImg(inner, vb = '0 0 200 110') {
   const key = vb + inner;
   if (_imgCache.has(key)) return _imgCache.get(key);
   const img = new Image();
-  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="400" height="${Math.round(400 * vb.split(' ')[3] / vb.split(' ')[2])}">${inner}</svg>`);
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="400" height="${Math.round(400 * vb.split(' ')[3] / vb.split(' ')[2])}">${Gloss.str(inner)}</svg>`);
   _imgCache.set(key, img);
   return img;
 }

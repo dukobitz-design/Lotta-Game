@@ -21,8 +21,8 @@
   ];
   let spot = SPOTS[0];
   const spotSVG = sp => {
-    const hills = { chame: `<path d="M0 70Q30 40 60 62T120 56T160 66V80H0z" fill="#4caf50"/><text x="30" y="70" font-size="30">🌴</text><text x="120" y="72" font-size="26">🌴</text>`, ventana: `<path d="M0 72L30 30L52 52L80 18L112 58L132 40L160 70V80H0z" fill="#c98a5a" stroke="#9a5f36" stroke-width="2"/><text x="22" y="78" font-size="24">🌵</text><text x="120" y="78" font-size="22">🌵</text>`, grado: `<path d="M0 74Q40 64 80 70T160 68V80H0z" fill="#9fc7a0"/><rect x="104" y="28" width="12" height="44" fill="#e8d2b0" stroke="#9a7650" stroke-width="2"/><path d="M102 30L110 14L118 30z" fill="#c0563b"/><text x="20" y="76" font-size="26">⛱️</text>` }[sp.id];
-    return `<svg viewBox="0 0 160 110"><rect width="160" height="80" fill="${sp.sky[0]}"/><circle cx="134" cy="18" r="10" fill="#ffd23f"/>${hills}<rect y="80" width="160" height="30" fill="${sp.sea}"/><path d="M0 84q10-4 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/></svg>`;
+    const hills = { chame: `<path d="M0 70Q30 40 60 62T120 56T160 66V80H0z" fill="#4caf50"/>${fig('palm', 14, 22, 62, 57)}${fig('palm', 92, 30, 54, 50)}`, ventana: `<path d="M0 72L30 30L52 52L80 18L112 58L132 40L160 70V80H0z" fill="#c98a5a" stroke="#9a5f36" stroke-width="2"/><text x="22" y="78" font-size="24">🌵</text><text x="120" y="78" font-size="22">🌵</text>`, grado: `<path d="M0 74Q40 64 80 70T160 68V80H0z" fill="#9fc7a0"/><rect x="104" y="28" width="12" height="44" fill="#e8d2b0" stroke="#9a7650" stroke-width="2"/><path d="M102 30L110 14L118 30z" fill="#c0563b"/><text x="20" y="76" font-size="26">⛱️</text>` }[sp.id];
+    return `<svg viewBox="0 0 160 110"><defs><linearGradient id="kh${sp.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sp.sky[0]}"/><stop offset="1" stop-color="#eefaff"/></linearGradient><linearGradient id="ks${sp.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(sp.sea, .3)}"/><stop offset="1" stop-color="${shade(sp.sea, -.2)}"/></linearGradient></defs><rect width="160" height="82" fill="url(#kh${sp.id})"/>${fig('sun', 106, -10, 56, 56)}${fig('cloud', 30, 4, 48, 27)}${hills}<rect y="78" width="160" height="32" fill="url(#ks${sp.id})"/><path d="M0 82q10-4 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0M-10 94q10-4 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0" stroke="#fff" stroke-width="2.5" fill="none" opacity=".7"/></svg>`;
   };
 
   const sayK = t => say(t);   // Aussprache von „Kite“ steht zentral in common.js
@@ -39,7 +39,7 @@
       <div class="k-spotname">${spot.flag} ${spot.name}</div>
       <div class="k-sun"></div>
       ${Array.from({ length: lines }, (_, i) => `<i class="k-line" style="top:${10 + (i * 37) % 70}%;animation-delay:${-(i * .37) % dur}s"></i>`).join('')}
-      ${spot.id === 'chame' ? `<div class="k-palm"><svg viewBox="0 0 120 200"><path d="M60 200c4-60 0-110-6-150" stroke="#a0663a" stroke-width="14" fill="none" stroke-linecap="round"/><g class="k-fronds"><path d="M54 50c-30-10-46 4-52 20 16-14 34-14 52-20zM54 50c20-24 44-24 60-10-22-4-40 0-60 10zM54 50c-6-26 8-44 26-48-14 14-20 30-26 48zM54 50c-26-24-48-18-54-4 18-8 36-6 54 4zM54 50c30 0 46 16 50 36-14-18-30-28-50-36z" fill="#6cc551" stroke="#3f9a2c" stroke-width="3" stroke-linejoin="round"/></g></svg></div>` : `<div class="k-deco">${spot.id === 'ventana' ? '🌵' : '⛱️'}</div>`}
+      ${spot.id === 'chame' ? `<img class="k-palm" src="img/palm.webp" alt="">` : `<div class="k-deco">${spot.id === 'ventana' ? '🌵' : '⛱️'}</div>`}
       <div class="k-flagpole"><div class="k-flag"></div></div>
       <div class="k-knots">${w.kn} Knoten</div>
       <div class="k-sea"></div>
@@ -167,7 +167,7 @@
     ctx.font = `${size}px ${EMOJI_FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(e, 0, 0); ctx.restore();
   }
   function burst(x, y, n, cols) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, s = 60 + Math.random() * 180; parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 90, l: .6 + Math.random() * .4, c: pick(cols) }); } }
-  function wave(y, amp, wl, off, col) { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, S.H); for (let x = 0; x <= S.W + 20; x += 16) ctx.lineTo(x, y + Math.sin((x + off) / wl) * amp); ctx.lineTo(S.W, S.H); ctx.fill(); }
+  function wave(y, amp, wl, off, col) { { const g = ctx.createLinearGradient(0, y - amp, 0, y + S.H * .3); g.addColorStop(0, col[0] === '#' ? shade(col, .35) : col); g.addColorStop(.12, col); g.addColorStop(1, col[0] === '#' ? shade(col, -.22) : col); ctx.fillStyle = g; } ctx.beginPath(); ctx.moveTo(0, S.H); for (let x = 0; x <= S.W + 20; x += 16) ctx.lineTo(x, y + Math.sin((x + off) / wl) * amp); ctx.lineTo(S.W, S.H); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 3; ctx.beginPath(); for (let x = 0; x <= S.W + 20; x += 16) ctx.lineTo(x, y + 2 + Math.sin((x + off) / wl) * amp); ctx.stroke(); ctx.lineCap = 'round'; ctx.lineWidth = 2; for (let i = 0; i < 9; i++) { const u = S.W + 80, q = ((i * 137 + y * 3 - off) % u + u) % u - 40, v = y + 14 + (i * 29) % 46; ctx.beginPath(); ctx.moveTo(q, v); ctx.quadraticCurveTo(q + 14, v - 5, q + 28, v); ctx.stroke(); } }
   function drawRay(x, y, s) {
     ctx.save(); ctx.translate(x, y); ctx.scale(s, s * .55);
     ctx.fillStyle = '#5f5c86'; ctx.strokeStyle = '#3d3348'; ctx.lineWidth = 3;
@@ -220,19 +220,7 @@
   const BAR = [30, -30];
   function drawKiter(x, y, s, wob) {
     ctx.save(); ctx.translate(x, y); ctx.rotate(wob); ctx.scale(s, s); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.save(); ctx.translate(2, 27); ctx.rotate(-.1);
-    ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = '#4a3560'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(-46, -8); ctx.quadraticCurveTo(-40, 6, -28, 6); ctx.lineTo(28, 6); ctx.quadraticCurveTo(42, 6, 48, -8); ctx.quadraticCurveTo(38, -4, 28, -4); ctx.lineTo(-28, -4); ctx.quadraticCurveTo(-38, -4, -46, -8); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#ff5d8f'; ctx.fillRect(-6, -3, 12, 8); ctx.restore();
-    const limb = (pts, w, c) => { for (const [lw, col] of [[w + 5, '#4a3560'], [w, c]]) { ctx.lineWidth = lw; ctx.strokeStyle = col; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); } };
-    limb([[-10, 0], [-14, 12], [-20, 22]], 8, '#ffd0ae'); limb([[-6, 0], [12, 8], [18, 20]], 8, '#ffd0ae');   // Beine, leicht gebeugt
-    limb([[-16, -24], [8, -26], BAR], 6, '#ffd0ae');
-    ctx.fillStyle = '#ff5d8f'; ctx.strokeStyle = '#4a3560'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(-26, -32); ctx.quadraticCurveTo(-16, -40, -6, -32); ctx.lineTo(3, 2); ctx.quadraticCurveTo(-8, 9, -19, 4); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.lineWidth = 5; ctx.strokeStyle = '#ffd23f'; ctx.beginPath(); ctx.moveTo(-19, -5); ctx.lineTo(0, -8); ctx.stroke();   // Gurt
-    limb([[-12, -24], [12, -20], [BAR[0] + 3, BAR[1] + 8]], 6, '#ffd0ae');
-    ctx.strokeStyle = '#3d3348'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(BAR[0] - 5, BAR[1] - 10); ctx.lineTo(BAR[0] + 7, BAR[1] + 14); ctx.stroke();
-    const face = svgImg(driverSVG('lotta', 20, 20, 16), '0 0 40 40');
-    if (face.complete && face.naturalWidth) ctx.drawImage(face, -46, -78, 52, 52);
+    const p = spr('kiter'); if (p.complete && p.naturalWidth) ctx.drawImage(p, -64, -98, 130, 136);
     ctx.restore();
   }
   function barPos(x, y, s, wob) { const c = Math.cos(wob), n = Math.sin(wob); return [x + (BAR[0] * c - BAR[1] * n) * s, y + (BAR[0] * n + BAR[1] * c) * s]; }
@@ -244,7 +232,7 @@
 
   function drawLand(W, H) {
     const hz = H * .53, off = (d * .06) % (W * 1.2);
-    ctx.fillStyle = spot.hill; ctx.strokeStyle = shade(spot.hill, -.3); ctx.lineWidth = 2;
+    { const g = ctx.createLinearGradient(0, hz - H * .18, 0, hz); g.addColorStop(0, shade(spot.hill, .45)); g.addColorStop(1, shade(spot.hill, -.1)); ctx.fillStyle = g; } ctx.strokeStyle = shade(spot.hill, .5); ctx.lineWidth = 2.5;
     ctx.beginPath(); ctx.moveTo(0, hz);
     for (let x = 0; x <= W + 20; x += 20) {
       const u = (x + off) / W * 6.283;
@@ -257,7 +245,7 @@
       if (spot.id === 'grado' && i === 1) {   // Glockenturm von Grado
         ctx.fillStyle = '#e8d2b0'; ctx.strokeStyle = '#9a7650'; ctx.fillRect(x - 9, hz - H * .15, 18, H * .13); ctx.strokeRect(x - 9, hz - H * .15, 18, H * .13);
         ctx.fillStyle = '#c0563b'; ctx.beginPath(); ctx.moveTo(x - 12, hz - H * .15); ctx.lineTo(x, hz - H * .2); ctx.lineTo(x + 12, hz - H * .15); ctx.fill();
-      } else emoji(spot.deco[i % 2], x, hz - H * .045, Math.min(54, H * .07));
+      } else if (spot.deco[i % 2] === '🌴') drawSpr(ctx, 'palm', x, hz - H * .005, H * .15); else emoji(spot.deco[i % 2], x, hz - H * .045, Math.min(54, H * .07));
     }
   }
   function frame(t) {
@@ -271,7 +259,7 @@
     ly += ((phase === 'ride' ? tgt : lane) - ly) * Math.min(1, dt * 7);
     // Himmel und Sonne
     const g = ctx.createLinearGradient(0, 0, 0, H * .5); g.addColorStop(0, spot.sky[0]); g.addColorStop(1, spot.sky[1]); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H * .55);
-    ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(W * .88, H * .12, Math.min(46, H * .065), 0, 7); ctx.fill();
+    drawSpr(ctx, 'sun', W * .88, H * .14 + Math.min(138, H * .195), Math.min(276, H * .39)); for (let i = 0; i < 3; i++) drawSpr(ctx, 'cloud', ((i * 430 - d * .05) % (W + 300) + W + 300) % (W + 300) - 150, H * (.2 + (i % 2) * .1), Math.min(210, H * .28));
     // Landschaft des Spots am Horizont
     drawLand(W, H);
     // Windlinien

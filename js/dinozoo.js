@@ -15,16 +15,7 @@
   const ROUND = 6;
   const ENTCHEN = [['C4', 1], ['D4', 1], ['E4', 1], ['F4', 1], ['G4', 2], ['G4', 2], ['A4', 1], ['A4', 1], ['A4', 1], ['A4', 1], ['G4', 4], ['A4', 1], ['A4', 1], ['A4', 1], ['A4', 1], ['G4', 4], ['F4', 1], ['F4', 1], ['F4', 1], ['F4', 1], ['E4', 2], ['E4', 2], ['D4', 1], ['D4', 1], ['D4', 1], ['D4', 1], ['C4', 4]];
   // Zoowärter-Dino mit Mütze und Futtereimer
-  const DINO = `<svg viewBox="0 0 220 240"><path d="M70 196Q-8 206-14 140Q14 176 66 158Z" fill="#7ad66b" stroke="#3f9a2c" stroke-width="6" stroke-linejoin="round"/>
-<path d="M84 96 42 92 62 134zM64 128 20 132 54 164zM58 160 18 176 62 196zM84 38 44 42 72 78z" fill="#ffd23f" stroke="#e8a200" stroke-width="4" stroke-linejoin="round"/>
-<ellipse cx="110" cy="160" rx="62" ry="70" fill="#7ad66b" stroke="#3f9a2c" stroke-width="6"/><ellipse cx="118" cy="172" rx="38" ry="50" fill="#e2f8d6"/>
-<ellipse cx="124" cy="74" rx="58" ry="48" fill="#7ad66b" stroke="#3f9a2c" stroke-width="6"/>
-<path d="M70 52c4-30 46-42 80-26 14 6 22 16 22 26z" fill="#2bb3a3" stroke="#1d7a6f" stroke-width="5" stroke-linejoin="round"/><path d="M160 50h34c4 0 4 8 0 8h-34z" fill="#1d7a6f"/><circle cx="118" cy="34" r="8" fill="#ffd23f" stroke="#e8a200" stroke-width="3"/>
-<circle cx="110" cy="72" r="13" fill="#fff"/><circle cx="150" cy="72" r="13" fill="#fff"/><circle cx="114" cy="74" r="7" fill="#4a3560"/><circle cx="154" cy="74" r="7" fill="#4a3560"/><circle cx="116" cy="71" r="2.5" fill="#fff"/><circle cx="156" cy="71" r="2.5" fill="#fff"/>
-<path class="dz-mouth" d="M118 98Q134 112 152 98" stroke="#4a3560" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="96" cy="92" r="8" fill="#ff8fab" opacity=".8"/><circle cx="170" cy="90" r="8" fill="#ff8fab" opacity=".8"/>
-<path d="M160 150q30-10 36 10" stroke="#3f9a2c" stroke-width="14" fill="none" stroke-linecap="round"/>
-<path d="M176 158h40l-6 44h-28z" fill="#ff8fc3" stroke="#4a3560" stroke-width="5" stroke-linejoin="round"/><path d="M178 158q18-26 36 0" stroke="#4a3560" stroke-width="4" fill="none"/>
-<ellipse cx="86" cy="228" rx="22" ry="10" fill="#7ad66b" stroke="#3f9a2c" stroke-width="5"/><ellipse cx="140" cy="228" rx="22" ry="10" fill="#7ad66b" stroke="#3f9a2c" stroke-width="5"/></svg>`;
+  const DINO = PIC('keeper');
 
   const scr = $('#s-dzoo');
   scr.insertAdjacentHTML('beforeend', `<div class="dz-scene" id="dz-scene"><div class="g-bg">${BACKDROP.wiese}</div>
