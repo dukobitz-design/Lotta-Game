@@ -15,7 +15,31 @@ function spr(n) { if (!_spr[n]) { _spr[n] = new Image(); _spr[n].src = `img/${n}
 function drawSpr(ctx, n, x, y, w, a = 1) { const i = spr(n); if (!i.complete || !i.naturalWidth) return; const h = w * i.naturalHeight / i.naturalWidth; ctx.globalAlpha = a; ctx.drawImage(i, x - w / 2, y - h, w, h); ctx.globalAlpha = 1; }
 // Ganzes Bild so legen, dass die Bildzeile „row“ (0 bis 900) auf der Höhe y liegt und die Fläche gefüllt ist
 function drawScene(ctx, n, W, H, row, y) { const i = spr(n); if (!i.complete || !i.naturalWidth) return; const k = Math.max(W / 1200, y / row, row < 900 ? (H - y) / (900 - row) : 0); ctx.drawImage(i, W / 2 - 600 * k, y - row * k, 1200 * k, 900 * k); }
-['cloud', 'tree', 'tree2', 'palm', 'bush', 'castle', 'sun', 'unicorn', 'kiter', 'wiese', 'wolken'].forEach(spr);
+['cloud', 'tree', 'palm', 'bush', 'castle', 'sun', 'unicorn', 'kiter', 'wiese', 'wolken'].forEach(spr);
+
+
+/* Gemalte Bilder statt Emojis. „flip“ = Figur soll nach rechts schauen */
+const PICS = { '🐒': 'monkey', '🐘': 'elephant', '🦁': 'lion', '🦒': 'giraffe', '🐧': 'penguin', '🦓': 'zebra', '🐻': 'bear', '🐼': 'panda', '🐰': 'rabbit', '🦆': 'duck', '🐸': 'frog', '🐢': 'turtle', '🐶': 'dog', '🐱': 'cat', '🐷': 'pig', '🐣': 'chick', '🐔': 'hen', '🐄': 'cow', '🐐': 'goat', '🐿': 'squirrel', '🦀': 'crab', '🪼': 'jellyfish', '🐬': 'dolphin', '🐋': 'whale', '🦭': 'sealion', '🦢': 'swan', '🐟': 'fish-blue', '🐠': 'fish-orange', '🦈': 'shark', '🍎': 'apple', '🍌': 'banana', '🥕': 'carrot', '🍓': 'strawberry', '🥜': 'peanuts', '🍖': 'meat', '🌿': 'leaves', '🌾': 'hay', '🍯': 'honey', '🎋': 'bamboo', '🥥': 'coconut', '🍦': 'icecream', '🍭': 'lollipop', '🍬': 'candy', '🏠': 'house', '🏡': 'house', '🎁': 'gift', '🥅': 'goal', '⚽': 'football', '🧺': 'basket', '🦴': 'bone', '🧸': 'teddy', '👧': 'girl', '🏖': 'umbrella', '⛱': 'umbrella', '🐚': 'shell', '🏔': 'mountain', '🌲': 'fir', '🌼': 'flower', '🌷': 'flower', '🌸': 'blossom', '🏰': 'castle', '🏯': 'sandcastle', '🌈': 'rainbow', '👑': 'crown', '🧚': 'fairy', '⭐': 'star', '🌟': 'star', '💖': 'heart', '🎈': 'balloon', '💎': 'gem', '🎀': 'bow', '🌵': 'cactus', '⛪': 'church', '⛵': 'sailboat', '🌴': 'palm', '🎄': 'xtree', '🦄': 'unicorn', '🎅': 'santa' };
+const LOOKS_RIGHT = new Set(['dolphin', 'whale', 'sealion', 'swan', 'fish-blue', 'fish-orange']);
+const picName = e => PICS[String(e).replace(/\uFE0F/g, '')];
+const picHTML = e => picName(e) ? `<img class="emo" src="img/${picName(e)}.webp" alt="${e}" draggable="false">` : e;
+function drawPic(ctx, e, x, y, size, flip) {
+  const n = picName(e), i = n && spr(n);
+  ctx.save(); ctx.translate(x, y);
+  if (n) {
+    if (i.complete && i.naturalWidth) {
+      const k = size * 1.18 / Math.max(i.naturalWidth, i.naturalHeight), w = i.naturalWidth * k, h = i.naturalHeight * k;
+      if (LOOKS_RIGHT.has(n) && !flip) ctx.scale(-1, 1);
+      ctx.imageSmoothingQuality = 'high'; ctx.drawImage(i, -w / 2, -h / 2, w, h);
+    }
+  } else {
+    if (flip) ctx.scale(-1, 1);
+    ctx.font = `${size}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(e, 0, 0);
+  }
+  ctx.restore();
+}
+// Alle Bilder in Ruhe vorladen, damit im Spiel nichts fehlt
+addEventListener('load', () => setTimeout(() => new Set(Object.values(PICS)).forEach(spr), 1200));
 
 /* Flache Farben bekommen Licht und Schatten, dunkle Umrisse werden weich eingefärbt */
 const Gloss = (() => {

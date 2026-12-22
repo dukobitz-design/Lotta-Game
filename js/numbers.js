@@ -10,13 +10,13 @@
   const level = () => (stars < 6 ? 5 : 10);
 
   const OBJS = [
-    { s: 'Apfel', p: 'Äpfel', g: 'm', svg: '<path d="M50 30C35 18 12 24 12 52c0 26 20 42 38 36 18 6 38-10 38-36 0-28-23-34-38-22z" fill="#ff4d5e" stroke="#c81e3a" stroke-width="4"/><path d="M50 30c0-10 3-17 9-22" stroke="#7a4a1e" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M56 18c8-9 20-8 24-4-7 8-17 9-24 4z" fill="#5cc251"/><ellipse cx="30" cy="46" rx="6" ry="10" fill="#fff" opacity=".55"/>' },
-    { s: 'Stern', p: 'Sterne', g: 'm', svg: '<path d="M50 6l12 27 29 3-22 20 7 29-26-15-26 15 7-29L9 36l29-3z" fill="#ffd23f" stroke="#e8a200" stroke-width="4" stroke-linejoin="round"/><circle cx="42" cy="46" r="4" fill="#5a3a00"/><circle cx="58" cy="46" r="4" fill="#5a3a00"/><path d="M42 58q8 7 16 0" stroke="#5a3a00" stroke-width="3" fill="none" stroke-linecap="round"/>' },
-    { s: 'Fisch', p: 'Fische', g: 'm', svg: '<path d="M8 50c14-24 50-30 66 0-16 30-52 24-66 0z" fill="#ff9f43" stroke="#d96b00" stroke-width="4"/><path d="M72 50l20-16v32z" fill="#ffbe76" stroke="#d96b00" stroke-width="4" stroke-linejoin="round"/><circle cx="28" cy="46" r="6" fill="#fff"/><circle cx="29" cy="46" r="3" fill="#333"/><path d="M42 36q8 14 0 28" stroke="#d96b00" stroke-width="3" fill="none"/>' },
-    { s: 'Ball', p: 'Bälle', g: 'm', svg: '<circle cx="50" cy="50" r="40" fill="#4cc9f0" stroke="#1a8fb5" stroke-width="4"/><path d="M12 42q38 16 76 0M14 64q36-14 72 0" stroke="#fff" stroke-width="8" fill="none"/><circle cx="36" cy="30" r="7" fill="#fff" opacity=".6"/>' },
-    { s: 'Blume', p: 'Blumen', g: 'f', svg: '<g fill="#ff8fc3" stroke="#e0559a" stroke-width="3"><circle cx="50" cy="24" r="17"/><circle cx="75" cy="42" r="17"/><circle cx="66" cy="72" r="17"/><circle cx="34" cy="72" r="17"/><circle cx="25" cy="42" r="17"/></g><circle cx="50" cy="50" r="14" fill="#ffd23f" stroke="#e8a200" stroke-width="3"/>' },
+    { s: 'Apfel', p: 'Äpfel', g: 'm', svg: '<image href="img/apple.webp" x="4" y="4" width="92" height="92"/>' },
+    { s: 'Stern', p: 'Sterne', g: 'm', svg: '<image href="img/star.webp" x="4" y="4" width="92" height="92"/>' },
+    { s: 'Fisch', p: 'Fische', g: 'm', svg: '<image href="img/fish-orange.webp" x="4" y="4" width="92" height="92"/>' },
+    { s: 'Ball', p: 'Bälle', g: 'm', svg: '<image href="img/football.webp" x="4" y="4" width="92" height="92"/>' },
+    { s: 'Blume', p: 'Blumen', g: 'f', svg: '<image href="img/blossom.webp" x="4" y="4" width="92" height="92"/>' },
     { s: 'Marienkäfer', p: 'Marienkäfer', g: 'm', svg: '<circle cx="50" cy="24" r="13" fill="#333"/><ellipse cx="50" cy="56" rx="36" ry="34" fill="#ff3b3b" stroke="#a80000" stroke-width="4"/><path d="M50 22v68" stroke="#333" stroke-width="4"/><g fill="#333"><circle cx="34" cy="46" r="7"/><circle cx="66" cy="46" r="7"/><circle cx="30" cy="70" r="6"/><circle cx="70" cy="70" r="6"/></g><circle cx="45" cy="20" r="3" fill="#fff"/><circle cx="55" cy="20" r="3" fill="#fff"/>' },
-    { s: 'Herz', p: 'Herzen', g: 'n', svg: '<path d="M50 88C12 62 4 38 20 22c14-12 26-4 30 8 4-12 16-20 30-8 16 16 8 40-30 66z" fill="#ff5d8f" stroke="#d6336c" stroke-width="4" stroke-linejoin="round"/><ellipse cx="32" cy="36" rx="7" ry="4" fill="#fff" opacity=".6" transform="rotate(-35 32 36)"/>' }
+    { s: 'Herz', p: 'Herzen', g: 'n', svg: '<image href="img/heart.webp" x="4" y="4" width="92" height="92"/>' }
   ];
   const numTile = n => { const t = document.createElement('div'); t.className = 'ntile'; t.style.setProperty('--nc', NUMCOL[n]); t.dataset.n = n; t.innerHTML = `<span>${n}</span>`; return t; };
   const nennen = n => cap(ZAHLWORT[n]);

@@ -9,15 +9,10 @@
     Papa: { name: 'Papa', col: '#8ec9f5', dk: '#3d8bd0' }
   };
   const PLAYERS = [{ name: 'Lotta', col: '#ff8fc3', dk: '#e0559a' }, PARTNERS[store.get('mausPartner', 'Mama')] || PARTNERS.Mama];
-  const EXTRA = {
-    Lotta: '<path d="M44 34l-8-8-4 10z M44 34l-8 8-4-10z" fill="#ff5d8f" stroke="#4a3560" stroke-width="2" transform="translate(4 -6)"/>',
-    Mama: '<g transform="translate(44 26)"><circle cx="0" cy="-7" r="4.5" fill="#ff8fc3"/><circle cx="7" cy="-1" r="4.5" fill="#ff8fc3"/><circle cx="-7" cy="-1" r="4.5" fill="#ff8fc3"/><circle cx="4" cy="6" r="4.5" fill="#ff8fc3"/><circle cx="-4" cy="6" r="4.5" fill="#ff8fc3"/><circle r="4" fill="#ffd23f"/></g>',
-    Papa: '<g transform="translate(58 30)"><rect x="-14" y="-12" width="26" height="14" rx="4" fill="#3d8bd0" stroke="#4a3560" stroke-width="2.5"/><path d="M-18 2h34" stroke="#4a3560" stroke-width="4" stroke-linecap="round"/></g><circle cx="71" cy="57" r="7" fill="none" stroke="#4a3560" stroke-width="2"/>'
-  };
   const mouseSVG = p => `<svg viewBox="0 0 104 104"><image href="img/${{ Lotta: 'maus1', Mama: 'maus2', Papa: 'maus3' }[p.name]}.webp" width="104" height="104"/></svg>`;
-  const CHEESE = `<svg viewBox="0 0 100 100"><path d="M8 70 60 22l32 24v32H8z" fill="#ffd23f" stroke="#c98a00" stroke-width="4" stroke-linejoin="round"/><path d="M8 70h84" stroke="#c98a00" stroke-width="4"/><circle cx="30" cy="80" r="6" fill="#f2b700"/><circle cx="62" cy="58" r="8" fill="#f2b700"/><circle cx="78" cy="82" r="5" fill="#f2b700"/><circle cx="50" cy="84" r="4" fill="#f2b700"/></svg>`;
-  const HOUSE = `<svg viewBox="0 0 100 100"><path d="M18 50v40h64V50L50 22z" fill="#ffe0cc" stroke="#4a3560" stroke-width="4" stroke-linejoin="round"/><path d="M50 12 8 50l6 6 36-32 36 32 6-6z" fill="#ff8fc3" stroke="#4a3560" stroke-width="4" stroke-linejoin="round"/><path d="M38 90V70a12 12 0 0 1 24 0v20z" fill="#4a3560"/></svg>`;
-  const STAR_SVG = `<svg viewBox="0 0 100 100"><path d="M50 8l12 26 28 3-21 19 6 28-25-14-25 14 6-28-21-19 28-3z" fill="#ffd23f" stroke="#e8a200" stroke-width="4" stroke-linejoin="round"/></svg>`;
+  const CHEESE = `<svg viewBox="0 0 100 100">${fig('cheese', 0, 0, 100, 100)}</svg>`;
+  const HOUSE = `<svg viewBox="0 0 100 100">${fig('house', 0, 0, 100, 100)}</svg>`;
+  const STAR_SVG = `<svg viewBox="0 0 100 100">${fig('star', 0, 0, 100, 100)}</svg>`;
   const DOTS = { 1: [[50, 50]], 2: [[28, 28], [72, 72]], 3: [[26, 26], [50, 50], [74, 74]], 4: [[28, 28], [72, 28], [28, 72], [72, 72]], 5: [[26, 26], [74, 26], [50, 50], [26, 74], [74, 74]], 6: [[28, 24], [72, 24], [28, 50], [72, 50], [28, 76], [72, 76]] };
   const dieSVG = n => `<svg viewBox="0 0 100 100"><rect x="5" y="5" width="90" height="90" rx="22" fill="#fff" stroke="#4a3560" stroke-width="5"/>${DOTS[n].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="${n % 2 ? '#ff5d8f' : '#9b5de5'}"/>`).join('')}</svg>`;
 

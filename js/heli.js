@@ -48,7 +48,7 @@
   S.cv.addEventListener('pointermove', e => { if (!down || phase !== 'fly') return; const p = S.pt(e); tx = p.x; ty = p.y - 70; });
   ['pointerup', 'pointercancel'].forEach(ev => S.cv.addEventListener(ev, () => { down = false; }));
 
-  function emoji(e, x, y, size) { ctx.font = `${size}px ${EMOJI_FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(e, x, y); }
+  const emoji = (e, x, y, size, flip) => drawPic(ctx, e, x, y, size, flip);
   function burst(x, y, n, cols) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, s = 60 + Math.random() * 200; parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 80, l: .7 + Math.random() * .5, c: pick(cols) }); } }
 
   function frame(t) {
@@ -96,7 +96,7 @@
     if (!item.hide) emoji(mission.e, item.x, item.y, 62);
     // Hubschrauber
     ctx.save(); ctx.translate(hx, hy); ctx.rotate(tilt);
-    const img = svgImg(HELIS[heli.kind].svg(heli.color, heli.decal, { noRotor: true }));
+    const img = HELIS[heli.kind].img(heli.color, heli.decal, { noRotor: true });
     if (img.complete) ctx.drawImage(img, -w / 2, -h / 2, w, h);
     const rotors = Array.isArray(HELIS[heli.kind].rotor[0]) ? HELIS[heli.kind].rotor : [HELIS[heli.kind].rotor];
     for (const [rx, ry, rl] of rotors) {

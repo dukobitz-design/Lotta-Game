@@ -16,8 +16,8 @@
   const endBox = document.createElement('div'); endBox.className = 'v-end'; stage.appendChild(endBox);
   const ARTS = {
     slide: `<svg viewBox="0 0 200 140">${crop('wolken', 380, 330, 400)}${[0, 1, 2, 3, 4, 5].map(i => `<path d="M14 ${40 + i * 7}Q100 ${-10 + i * 7} 186 ${110 + i * 4}" stroke="${RAINBOW[i].c}" stroke-width="8" fill="none"/>`).join('')}${fig('cloud', -18, 32, 76, 43)}${fig('cloud', 146, 96, 76, 43)}<g transform="translate(70 4) scale(.36)">${UNI}</g></svg>`,
-    paint: `<svg viewBox="0 0 200 140">${crop('wiese', 380, 330, 400)}${[0, 1, 2, 3, 4, 5].map(i => `<path d="M${40 + i * 10} 130A${70 - i * 10} ${70 - i * 10} 0 0 1 ${180 - i * 10} 130" stroke="${i < 3 ? RAINBOW[i].c : '#e4e0ea'}" stroke-width="9" fill="none" ${i < 3 ? '' : 'stroke-dasharray="6 5"'}/>`).join('')}<text x="30" y="132" font-size="52" text-anchor="middle">🎅</text><text x="110" y="128" font-size="26" text-anchor="middle">🖌️</text></svg>`,
-    candy: `<svg viewBox="0 0 200 140">${crop('salon', 380, 200, 400)}<rect x="96" y="80" width="8" height="56" rx="4" fill="#f4e3c6" stroke="#c9a77a" stroke-width="2"/>${[5, 4, 3, 2, 1, 0].map(i => `<circle cx="100" cy="58" r="${8 + i * 8}" fill="${RAINBOW[i].c}"/>`).join('')}<path d="M100 58m-36 0a36 36 0 0 1 36-36a28 28 0 0 1 28 28a20 20 0 0 1-20 20a12 12 0 0 1-12-12" stroke="#fff" stroke-width="4" fill="none" opacity=".75"/><g transform="translate(140 74) scale(.28)">${UNI}</g></svg>`
+    paint: `<svg viewBox="0 0 200 140">${crop('wiese', 380, 330, 400)}${[0, 1, 2, 3, 4, 5].map(i => `<path d="M${40 + i * 10} 130A${70 - i * 10} ${70 - i * 10} 0 0 1 ${180 - i * 10} 130" stroke="${i < 3 ? RAINBOW[i].c : '#e4e0ea'}" stroke-width="9" fill="none" ${i < 3 ? '' : 'stroke-dasharray="6 5"'}/>`).join('')}${fig('santa', -4, 68, 70, 72)}<text x="110" y="128" font-size="26" text-anchor="middle">🖌️</text></svg>`,
+    candy: `<svg viewBox="0 0 200 140">${crop('salon', 380, 200, 400)}${fig('lollipop', 40, 8, 110, 128)}<g transform="translate(140 74) scale(.28)">${UNI}</g></svg>`
   };
   function showMenu() {
     mode = 'menu'; stopLoop(); endBox.classList.remove('show'); hideAll(); menu.style.display = '';
@@ -42,7 +42,7 @@
   /* ---------- gemeinsame Zeichenfläche ---------- */
   const S = makeStageCanvas(stage); const { ctx } = S; S.cv.style.display = 'none';
   let mode = 'menu', raf = 0, last = 0, T = 0, parts = [];
-  function emoji(e, x, y, size) { ctx.font = `${size}px ${EMOJI_FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(e, x, y); }
+  const emoji = (e, x, y, size, flip) => drawPic(ctx, e, x, y, size, flip);
   function cloud(x, y, s) { drawSpr(ctx, 'cloud', x, y + 62 * s, 190 * s); }
   function burst(x, y, n, cols) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, sp = 60 + Math.random() * 200; parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 80, l: .7 + Math.random() * .5, c: pick(cols) }); } }
   function drawParts(dt) {
@@ -52,7 +52,7 @@
   }
   function drawUni(x, y, w, rot = 0, flip = false) {   // x,y = Mitte unten (Hufe)
     const img = uniImg(); if (!img.complete) return;
-    const h = w * 180 / 210;
+    w *= .84; const h = w * img.naturalHeight / img.naturalWidth;
     ctx.save(); ctx.translate(x, y); ctx.rotate(rot); if (flip) ctx.scale(-1, 1); ctx.drawImage(img, -w * .48, -h, w, h); ctx.restore();
   }
   function frame(t) {
@@ -181,7 +181,7 @@
   const arcD = (r, a0, a1) => { const p = a => [CX + Math.cos(a) * r, CY + Math.sin(a) * r]; const [x0, y0] = p(a0), [x1, y1] = p(a1); return `M${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`; };
   const paintBox = document.createElement('div'); paintBox.className = 'un-paint'; paintBox.style.display = 'none'; stage.appendChild(paintBox);
   paintBox.innerHTML = `<div class="g-bg">${BACKDROP.wiese}</div>
-    <div class="un-santa"><div class="un-santa-e">🎅</div><div class="un-bubble"></div></div>
+    <div class="un-santa"><div class="un-santa-e">${picHTML('🎅')}</div><div class="un-bubble"></div></div>
     <svg class="un-rb" viewBox="0 0 400 236">
       <g class="un-base">${RAINBOW.map((r, i) => `<path d="${arcD(R0 - i * BW, Math.PI, 2 * Math.PI)}" stroke="#ece6f3" stroke-width="${BW - 3}" fill="none" stroke-linecap="round"/><path d="${arcD(R0 - i * BW, Math.PI, 2 * Math.PI)}" stroke="#d4c9e2" stroke-width="2" stroke-dasharray="6 8" fill="none"/>`).join('')}</g>
       <g class="un-segs"></g><g class="un-glow"></g>
@@ -192,7 +192,7 @@
       <div class="un-bowl"><i></i><b>Mischen</b></div>
       <div class="un-brush"><i></i><span>🖌️</span></div>
     </div>
-    <div class="un-sleigh">🛷</div>`;
+    <div class="un-sleigh"><img src="img/santa-sleigh.webp" alt=""></div>`;
   const segG = $('.un-segs', paintBox), glowG = $('.un-glow', paintBox), rbSvg = $('.un-rb', paintBox), bubble = $('.un-bubble', paintBox), bowl = $('.un-bowl', paintBox), brushEl = $('.un-brush', paintBox), sleigh = $('.un-sleigh', paintBox);
   const pt = { arc: 0, painted: null, brush: null, bowl: [], wrong: 0, nagT: 0, busy: false };
   function santa(t, speak = true) { bubble.textContent = t; bubble.classList.remove('pop'); void bubble.offsetWidth; bubble.classList.add('pop'); if (speak) say(t); }

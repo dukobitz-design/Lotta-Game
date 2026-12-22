@@ -50,7 +50,7 @@
     let best = 0, bd = 1e9; for (let i = 0; i < 3; i++) { const dd = Math.abs(laneY(i) - p.y); if (dd < bd) { bd = dd; best = i; } } lane = best;
   });
 
-  function emoji(e, x, y, size) { ctx.font = `${size}px ${EMOJI_FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(e, x, y); }
+  const emoji = (e, x, y, size, flip) => drawPic(ctx, e, x, y, size, flip);
   function burst(x, y, n, cols) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, s = 60 + Math.random() * 160; parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 80, l: .6 + Math.random() * .4, c: pick(cols) }); } }
   function wave(y, amp, wl, off, col) {
     { const g = ctx.createLinearGradient(0, y - amp, 0, y + S.H * .3); g.addColorStop(0, col[0] === '#' ? shade(col, .35) : col); g.addColorStop(.12, col); g.addColorStop(1, col[0] === '#' ? shade(col, -.22) : col); ctx.fillStyle = g; } ctx.beginPath(); ctx.moveTo(0, S.H);
@@ -67,9 +67,9 @@
     ly += (lane - ly) * Math.min(1, dt * 5);
     // Himmel, Sonne, Wolken
     const g = ctx.createLinearGradient(0, 0, 0, H * .45); g.addColorStop(0, '#7fd3ff'); g.addColorStop(1, '#dff6ff'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H * .5);
-    drawSpr(ctx, 'sun', W * .85, H * .14 + Math.min(150, H * .21), Math.min(300, H * .42));
     ctx.fillStyle = 'rgba(255,255,255,.95)';
     for (let i = 0; i < 4; i++) { const x = ((i * 300 - d * .15) % (W + 300) + W + 300) % (W + 300) - 150, y = H * (.1 + (i % 2) * .12); drawSpr(ctx, 'cloud', x + 29, y + 44, 180); }
+    { const z = Math.min(170, H * .25); drawSpr(ctx, 'sun', W * .88, H * .05 + z, z); }
     // Insel am Ende
     if (island) {
       const ix = island.x - d;
@@ -130,7 +130,7 @@
         ctx.save(); ctx.translate(bx + w / 2, y - h * .35 + bob); ctx.rotate(tilt);
         // Passagiere an Deck
         if (phase !== 'party') aboard.forEach((a, i) => emoji(a[0], -w * .32 + i * w * .13, -h * .02 - (i % 2) * 6, Math.min(40, w * .16)));
-        const img = svgImg(BOATS[boat.kind].svg(boat.color, boat.decal));
+        const img = BOATS[boat.kind].img(boat.color, boat.decal);
         if (img.complete) ctx.drawImage(img, -w / 2, -h / 2, w, h);
         ctx.restore();
         // Bugwelle

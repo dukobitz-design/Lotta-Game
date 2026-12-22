@@ -31,24 +31,24 @@
   function start() {
     token++; round = shuffle(TIERE.slice()).slice(0, ROUND); idx = 0; busy = false;
     party.innerHTML = ''; party.classList.remove('show'); endBox.classList.remove('show'); pen.style.display = ''; foods.style.display = '';
-    prog.innerHTML = round.map(t => `<span class="dz-p">${t.e}</span>`).join('');
+    prog.innerHTML = round.map(t => `<span class="dz-p">${picHTML(t.e)}</span>`).join('');
     show(true);
   }
   function show(first) {
     const t = round[idx]; tries = 0;
-    animalEl.textContent = t.e; animalEl.className = 'dz-animal in';
+    animalEl.innerHTML = picHTML(t.e); animalEl.className = 'dz-animal in';
     bubble.textContent = '?'; bubble.classList.remove('food');
     $$('.dz-p', prog).forEach((p, i) => { p.classList.toggle('now', i === idx); p.classList.toggle('done', i < idx); });
     // drei falsche und das richtige Futter
     const others = shuffle(TIERE.filter(x => x.f !== t.f)).slice(0, 3);
     const opts = shuffle([t, ...others]);
-    foods.innerHTML = opts.map(o => `<button class="dz-food" data-f="${o.f}" aria-label="${o.fn}">${o.f}</button>`).join('');
+    foods.innerHTML = opts.map(o => `<button class="dz-food" data-f="${o.f}" aria-label="${o.fn}">${picHTML(o.f)}</button>`).join('');
     $$('.dz-food', foods).forEach(b => b.addEventListener('click', () => feed(b)));
     say((first ? 'Hilf dem Dino beim Füttern! ' : '') + cap(t.n) + ' hat Hunger! Was frisst ' + t.n + '?');
   }
   function fly(fromEl, toEl, txt, ms = 650) {
     const a = fromEl.getBoundingClientRect(), b = toEl.getBoundingClientRect();
-    const f = document.createElement('div'); f.className = 'dz-fly'; f.textContent = txt; document.body.appendChild(f);
+    const f = document.createElement('div'); f.className = 'dz-fly'; f.innerHTML = picHTML(txt); document.body.appendChild(f);
     const x0 = a.left + a.width / 2, y0 = a.top + a.height / 2, x1 = b.left + b.width * .5, y1 = b.top + b.height * .45;
     f.style.left = x0 + 'px'; f.style.top = y0 + 'px';
     const anim = f.animate([{ transform: 'translate(-50%,-50%) scale(1)' }, { transform: `translate(calc(-50% + ${(x1 - x0) / 2}px), calc(-50% + ${(y1 - y0) / 2 - 140}px)) scale(1.3)` }, { transform: `translate(calc(-50% + ${x1 - x0}px), calc(-50% + ${y1 - y0}px)) scale(.6)` }], { duration: ms, easing: 'ease-in-out' });
@@ -64,7 +64,7 @@
       animalEl.classList.remove('in', 'shake'); void animalEl.offsetWidth; animalEl.classList.add('shake'); sfx.soft();
       const o = TIERE.find(x => x.f === btn.dataset.f);
       say('Hmm, ' + o.fn + '? Nein danke! ' + (tries >= 2 ? cap(t.n) + ' mag lieber ' + t.fn + '.' : 'Probier was anderes.'));
-      if (tries >= 2) { bubble.textContent = t.f; bubble.classList.add('food'); $$('.dz-food', foods).forEach(b => b.classList.toggle('glow', b.dataset.f === t.f)); }
+      if (tries >= 2) { bubble.innerHTML = picHTML(t.f); bubble.classList.add('food'); $$('.dz-food', foods).forEach(b => b.classList.toggle('glow', b.dataset.f === t.f)); }
       return;
     }
     busy = true; sfx.pop();
@@ -86,7 +86,7 @@
   function hearts() {
     const r = animalEl.getBoundingClientRect();
     for (let i = 0; i < 6; i++) {
-      const h = document.createElement('div'); h.className = 'dz-fly heart'; h.textContent = '💖'; document.body.appendChild(h);
+      const h = document.createElement('div'); h.className = 'dz-fly heart'; h.innerHTML = picHTML('💖'); document.body.appendChild(h);
       h.style.left = r.left + r.width * (.3 + Math.random() * .4) + 'px'; h.style.top = r.top + r.height * .3 + 'px';
       h.animate([{ transform: 'translate(-50%,-50%) scale(.4)', opacity: 1 }, { transform: `translate(calc(-50% + ${(Math.random() - .5) * 160}px), calc(-50% - ${120 + Math.random() * 80}px)) scale(1)`, opacity: 0 }], { duration: 1200 + i * 120, easing: 'ease-out' }).onfinish = () => h.remove();
     }
@@ -94,7 +94,7 @@
   function zooParty() {
     $$('.dz-p', prog).forEach(p => { p.classList.remove('now'); p.classList.add('done'); });
     pen.style.display = 'none'; foods.style.display = 'none';
-    party.innerHTML = round.map((t, i) => `<span style="animation-delay:${i * .12}s">${t.e}</span>`).join('');
+    party.innerHTML = round.map((t, i) => `<span style="animation-delay:${i * .12}s">${picHTML(t.e)}</span>`).join('');
     party.classList.add('show'); dinoEl.classList.add('dance');
     sfx.win(); Confetti.burst(innerWidth / 2, innerHeight * .35);
     say('Alle Tiere sind satt! Zoo-Party mit dem Dino! ' + lobText());

@@ -5,21 +5,12 @@
   const KK = '#4a3560', G = '#7ad66b', GD = '#3f9a2c';
   const svg = svgEl('svg', { viewBox: '0 0 1000 700', preserveAspectRatio: 'xMidYMid meet', class: 'd-svg' });
   host.appendChild(svg);
-  const DINO = `<image href="img/dinobody.webp" x="-230" y="-270" width="460" height="430"/>
-    <g class="d-dirt"></g>
-    <image href="img/dinohead.webp" x="-123" y="-262" width="260" height="212"/>
-    <g class="d-eyes-open" data-flat>${[-12, 58].map(x => `<ellipse cx="${x}" cy="-168" rx="19" ry="22" fill="#fff" stroke="#2c5a3a" stroke-width="3"/><ellipse cx="${x + 3}" cy="-166" rx="14" ry="16.5" fill="#2f7d50"/><ellipse cx="${x + 3}" cy="-161" rx="11" ry="10" fill="#6fc98a"/><circle cx="${x + 3}" cy="-167" r="8" fill="#1d1233"/><circle cx="${x - 2}" cy="-173" r="5.6" fill="#fff"/><circle cx="${x + 8}" cy="-159" r="3" fill="#fff"/>`).join('')}</g>
-    <g class="d-eyes-closed" style="display:none"><path d="M-30-165q18 14 36 0M40-165q18 14 36 0" stroke="#2c5a3a" stroke-width="6" fill="none" stroke-linecap="round"/></g>
-    <path class="d-mouth-closed" d="M-6-112Q24-86 54-112" stroke="#2c5a3a" stroke-width="5.5" fill="none" stroke-linecap="round"/>
-    <g class="d-mouth-open" style="display:none"><path d="M-10-120Q24-128 58-120Q56-82 24-80Q-8-82-10-120Z" fill="#a3263f" stroke="#2c5a3a" stroke-width="4" stroke-linejoin="round"/><ellipse cx="24" cy="-91" rx="19" ry="9" fill="#ff8fab"/></g>
-    <g class="d-teeth" style="display:none"><ellipse cx="23" cy="-105" rx="58" ry="36" fill="#a3263f" stroke="#2c5a3a" stroke-width="5"/><ellipse cx="23" cy="-88" rx="30" ry="12" fill="#ff8fab"/>
-      <g fill="#fff" stroke="#ccc" stroke-width="2">${[-25, -5, 15, 35, 55, 72].map((x, i) => `<rect x="${x - 2 - (i === 5 ? 6 : 0)}" y="-140" width="18" height="20" rx="5"/>`).join('')}</g>
-      <g class="d-plaque">${[-20, 0, 22, 42, 62].map(x => `<circle cx="${x + 5}" cy="-130" r="8" fill="#c9a227" opacity=".85"/>`).join('')}</g></g>`;
+  // Vier gemalte Bilder: normal, Mund auf, schlafen, Zähne zeigen (gespiegelt, damit er zu den Sachen schaut)
+  const pose = (n, k) => `<image class="d-pose d-${k}" href="img/${n}.webp" x="-143" y="-300" width="286" height="470"/>`;
+  const DINO = `<g transform="scale(-1 1)">${pose('dino', 'normal')}${pose('dino-eat', 'eat')}${pose('dino-sleep', 'sleep')}<image class="d-pose d-teeth" href="img/dino-teeth.webp" x="-125" y="-268" width="250" height="378"/></g><g class="d-dirt"></g>
+    <g class="d-plaque" style="display:none">${[[-35, -73], [-17, -68], [3, -66], [25, -68], [43, -75], [-11, -26], [8, -24], [25, -28]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="7" ry="5" fill="#d9a514" opacity=".85"/>`).join('')}</g>`;
   svg.innerHTML = `
-    <image href="img/zimmer.webp" x="-520" y="-551" width="2040" height="1530"/>
-    <g stroke="#4a3560" stroke-width="5"><rect x="560" y="80" width="90" height="110" rx="10" fill="#fff"/><path d="M605 168c-34-24-36-46-22-52 10-4 18 2 22 10 4-8 12-14 22-10 14 6 12 28-22 52z" fill="#ff8fc3" stroke-width="4"/></g>
-    <svg x="690" y="70" width="200" height="170" viewBox="80 330 330 280" preserveAspectRatio="xMidYMid slice"><image href="img/wiese.webp" width="1200" height="900"/></svg><rect x="690" y="70" width="200" height="170" rx="8" fill="none" stroke="#fff" stroke-width="12"/><rect x="683" y="63" width="214" height="184" rx="12" fill="none" stroke="#b9875a" stroke-width="3"/><path d="M790 70v170M690 155h200" stroke="#fff" stroke-width="9"/><path d="M668 58h244" stroke="#a8672f" stroke-width="10" stroke-linecap="round"/><g fill="#ff8fc3" stroke="#e0559a" stroke-width="4"><path d="M676 60q64 70 6 190h-26q26-90-6-190zM904 60q-64 70-6 190h26q-26-90 6-190z"/></g>
-    <ellipse cx="420" cy="650" rx="360" ry="52" fill="#c9a7f5"/><ellipse cx="420" cy="650" rx="310" ry="40" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="2 20" stroke-linecap="round"/>
+    <image href="img/zimmer.webp" x="-350" y="-330" width="1700" height="1275"/>
     <g id="d-props"></g>
     <g id="d-dino" class="d-dino"><g class="d-inner">${DINO}</g></g>
     <g id="d-front"></g>
@@ -32,31 +23,29 @@
   let mode = 'essen', doneActs = new Set(), token = 0;
 
   const FOOD = {
-    apfel: { n: 'Apfel', svg: '<path d="M0-22C-15-34-38-28-38 0c0 26 20 42 38 36 18 6 38-10 38-36 0-28-23-34-38-22z" fill="#ff4d5e" stroke="#c81e3a" stroke-width="4"/><path d="M0-22c0-10 3-17 9-22" stroke="#7a4a1e" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M6-34c8-9 20-8 24-4-7 8-17 9-24 4z" fill="#5cc251"/>' },
-    banane: { n: 'Banane', svg: '<path d="M-36-20c4 40 44 56 74 30-30 10-58-2-66-34z" fill="#ffe066" stroke="#c98a00" stroke-width="4" stroke-linejoin="round"/><path d="M-38-22l-4-8" stroke="#7a4a1e" stroke-width="6" stroke-linecap="round"/>' },
-    karotte: { n: 'Karotte', svg: '<path d="M-10-26 34 34-26-14z" fill="#ff8c1a" stroke="#d96b00" stroke-width="4" stroke-linejoin="round"/><path d="M-18-20l-14-18M-14-24l-4-20M-22-16l-20-6" stroke="#5cc251" stroke-width="6" stroke-linecap="round"/>' },
-    brokkoli: { n: 'Brokkoli', svg: '<path d="M-8 6h16l4 32H-12z" fill="#a8e08f" stroke="#3f9a2c" stroke-width="4"/><circle cx="-18" cy="-8" r="16" fill="#43b04a" stroke="#2a7a30" stroke-width="3"/><circle cx="16" cy="-8" r="16" fill="#43b04a" stroke="#2a7a30" stroke-width="3"/><circle cy="-24" r="18" fill="#4fc057" stroke="#2a7a30" stroke-width="3"/>' },
-    kuchen: { n: 'Kuchen', svg: '<path d="M-38 30V-6L30-30v60z" fill="#ffd6a5" stroke="#c98a4b" stroke-width="4" stroke-linejoin="round"/><path d="M-38-6L30-30l8 10v50h-8" fill="#f4b67a" stroke="#c98a4b" stroke-width="4" stroke-linejoin="round"/><path d="M-38 8 30-16" stroke="#ff8fc3" stroke-width="7"/><circle cx="2" cy="-30" r="9" fill="#ff3b3b"/>' },
-    erdbeere: { n: 'Erdbeere', svg: '<path d="M0 36C-26 22-34-2-26-16c6-10 20-10 26-4 6-6 20-6 26 4 8 14 0 38-26 52z" fill="#ff4d6d" stroke="#c81e3a" stroke-width="4"/><path d="M-20-18l10-14 10 10 10-10 10 14-20-4z" fill="#6cc551" stroke="#3f9a2c" stroke-width="3"/>' },
-    milch: { n: 'Milch', svg: '<path d="M-20-30h40l-4 64h-32z" fill="#fff" stroke="#7cc6ff" stroke-width="4" stroke-linejoin="round"/><path d="M-18-8h36l-3 42h-30z" fill="#f2f8ff"/><path d="M-20-30h40" stroke="#7cc6ff" stroke-width="6"/>' }
+    apfel: { n: 'Apfel', svg: '<image href="img/apple.webp" x="-44" y="-44" width="88" height="88"/>' },
+    banane: { n: 'Banane', svg: '<image href="img/banana.webp" x="-44" y="-44" width="88" height="88"/>' },
+    karotte: { n: 'Karotte', svg: '<image href="img/carrot.webp" x="-44" y="-44" width="88" height="88"/>' },
+    brokkoli: { n: 'Brokkoli', svg: '<image href="img/broccoli.webp" x="-44" y="-44" width="88" height="88"/>' },
+    kuchen: { n: 'Kuchen', svg: '<image href="img/cake.webp" x="-44" y="-44" width="88" height="88"/>' },
+    erdbeere: { n: 'Erdbeere', svg: '<image href="img/strawberry.webp" x="-44" y="-44" width="88" height="88"/>' },
+    milch: { n: 'Milch', svg: '<image href="img/milk.webp" x="-44" y="-44" width="88" height="88"/>' }
   };
   const TOYS = [
-    { n: 'Ball', svg: '<circle r="34" fill="#4cc9f0" stroke="#1a8fb5" stroke-width="4"/><path d="M-32-8q32 16 64 0M-30 14q30-12 60 0" stroke="#fff" stroke-width="7" fill="none"/>' },
-    { n: 'Teddy', svg: '<circle cx="-22" cy="-34" r="13" fill="#c98a4b" stroke="#7a4a1e" stroke-width="3"/><circle cx="22" cy="-34" r="13" fill="#c98a4b" stroke="#7a4a1e" stroke-width="3"/><ellipse cy="18" rx="28" ry="26" fill="#c98a4b" stroke="#7a4a1e" stroke-width="3"/><circle cy="-18" r="27" fill="#d9a066" stroke="#7a4a1e" stroke-width="3"/><circle cx="-9" cy="-22" r="4" fill="#4a3560"/><circle cx="9" cy="-22" r="4" fill="#4a3560"/><ellipse cy="-10" rx="9" ry="6" fill="#f4d3b0"/><circle cy="-12" r="3" fill="#4a3560"/>' },
+    { n: 'Ball', svg: '<image href="img/football.webp" x="-44" y="-44" width="88" height="88"/>' },
+    { n: 'Teddy', svg: '<image href="img/teddy.webp" x="-52" y="-52" width="104" height="104"/>' },
     { n: 'Baustein', svg: '<rect x="-34" y="-18" width="68" height="40" rx="6" fill="#ff5d8f" stroke="#d6336c" stroke-width="4"/><rect x="-26" y="-30" width="18" height="14" rx="4" fill="#ff5d8f" stroke="#d6336c" stroke-width="4"/><rect x="8" y="-30" width="18" height="14" rx="4" fill="#ff5d8f" stroke="#d6336c" stroke-width="4"/>' },
-    { n: 'Auto', svg: '<path d="M-40 14v-16q2-8 12-10l14-18h28l14 18q14 2 14 12v14z" fill="#ffd23f" stroke="#c98a00" stroke-width="4" stroke-linejoin="round"/><circle cx="-22" cy="16" r="11" fill="#444" stroke="#222" stroke-width="3"/><circle cx="24" cy="16" r="11" fill="#444" stroke="#222" stroke-width="3"/><path d="M-10-26h12v14h-20zM8-26h8l10 14H8z" fill="#bfe9ff"/>' },
-    { n: 'Puppe', svg: '<circle cy="-20" r="18" fill="#ffd8b8" stroke="#4a3560" stroke-width="3"/><path d="M-20-24q0-24 20-24t20 24q-6-12-20-12t-20 12z" fill="#ffd23f" stroke="#4a3560" stroke-width="3"/><path d="M-16 0h32l10 36h-52z" fill="#c77dff" stroke="#4a3560" stroke-width="3" stroke-linejoin="round"/><circle cx="-6" cy="-20" r="3" fill="#4a3560"/><circle cx="6" cy="-20" r="3" fill="#4a3560"/>' },
+    { n: 'Auto', svg: '<image href="img/car-cabrio.webp" x="-52" y="-52" width="104" height="104"/>' },
+    { n: 'Puppe', svg: '<image href="img/fairy.webp" x="-52" y="-52" width="104" height="104"/>' },
     { n: 'Buch', svg: '<path d="M-36-24h32q4 0 4 4v48q0-4-4-4h-32z" fill="#6cc551" stroke="#3f9a2c" stroke-width="4" stroke-linejoin="round"/><path d="M36-24H4q-4 0-4 4v48q0-4 4-4h32z" fill="#8ad97a" stroke="#3f9a2c" stroke-width="4" stroke-linejoin="round"/>' }
   ];
   const BUBBLE = '<circle r="16" fill="#fff" opacity=".9" stroke="#bfe9ff" stroke-width="3"/><circle cx="-5" cy="-5" r="4" fill="#bfe9ff"/>';
 
   function setDino(x, y, s, opts = {}) {
     dino.dataset.s = s; setPos(dino, x, y);
-    part('.d-mouth-closed').style.display = opts.mouth === 'teeth' || opts.mouth === 'open' ? 'none' : '';
-    part('.d-mouth-open').style.display = opts.mouth === 'open' ? '' : 'none';
-    part('.d-teeth').style.display = opts.mouth === 'teeth' ? '' : 'none';
-    part('.d-eyes-open').style.display = opts.sleep ? 'none' : '';
-    part('.d-eyes-closed').style.display = opts.sleep ? '' : 'none';
+    const p = opts.mouth === 'teeth' ? 'teeth' : opts.mouth === 'open' ? 'eat' : opts.sleep ? 'sleep' : 'normal';
+    $$('.d-pose', dino).forEach(i => { i.style.display = i.classList.contains('d-' + p) ? '' : 'none'; });
+    part('.d-plaque').style.display = p === 'teeth' ? '' : 'none';
   }
   function happy() { const i = $('.d-inner', dino); i.classList.remove('dance'); void i.getBBox(); i.classList.add('dance'); }
   function finish(act, text) {
@@ -104,7 +93,7 @@
         e.preventDefault();
         const p = svgPt(svg, e.clientX, e.clientY);
         const g = svgEl('g', { class: 'food' }, f.svg); front.appendChild(g); g.dataset.s = 1.3; setPos(g, p.x, p.y);
-        const mouth = () => { const s = 1.15; return [330 + 23 * s, 420 - 110 * s]; };
+        const mouth = () => { const s = 1.15; return [330 + 58 * s, 420 - 125 * s]; };
         startSvgDrag(svg, g, e, {
           moved: true,
           onMove: (x, y) => { const [mx, my2] = mouth(); const near = Math.hypot(x - mx, y - my2) < 140; setDino(330, 420, 1.15, { mouth: near ? 'open' : '' }); },
@@ -157,9 +146,9 @@
   }
   /* ---- Baden ---- */
   function sceneBaden() {
-    setDino(470, 470, 1);
+    setDino(470, 425, 1);
     const dirt = part('.d-dirt'); dirt.innerHTML = '';
-    const spots = [[-50, -20], [40, 40], [-20, 70], [70, -30], [10, -170], [-40, -140], [60, -190]];
+    const spots = [[45, -25], [-55, 5], [5, 15], [-10, -60], [-55, -160], [70, -130], [0, -245]];
     spots.forEach(([x, y]) => dirt.appendChild(svgEl('g', { class: 'spot', 'data-x': x, 'data-y': y, 'data-o': 1 }, `<ellipse cx="${x}" cy="${y}" rx="22" ry="16" fill="#8d5524" opacity=".75"/><circle cx="${x + 18}" cy="${y - 10}" r="8" fill="#8d5524" opacity=".75"/>`)));
     props.innerHTML = `<rect x="210" y="380" width="30" height="190" rx="8" fill="#bcc8d8" stroke="${KK}" stroke-width="4"/>`;
     front.innerHTML = `<g class="tub"><path d="M200 480h540q-10 150-140 150H340q-130 0-140-150z" fill="#fff" stroke="${KK}" stroke-width="7"/><rect x="190" y="460" width="560" height="34" rx="17" fill="#e8f5ff" stroke="${KK}" stroke-width="7"/><path d="M260 630l-20 40M680 630l20 40" stroke="${KK}" stroke-width="10" stroke-linecap="round"/></g><g class="bubbles"></g>`;
@@ -172,7 +161,7 @@
     };
     // Schwamm
     makeTool(`<rect x="-45" y="-30" width="90" height="60" rx="16" fill="#ffe066" stroke="#c98a00" stroke-width="5"/><g fill="#e8c23a"><circle cx="-20" cy="-8" r="6"/><circle cx="10" cy="8" r="7"/><circle cx="25" cy="-12" r="5"/></g>`, 110, 640, (x, y) => {
-      const dx = (x - 470), dy = (y - 470);
+      const dx = (x - 470), dy = (y - 425);
       $$('.spot', dirt).forEach(s => {
         if (Math.hypot(dx - +s.dataset.x, dy - +s.dataset.y) < 60 && +s.dataset.o > 0) {
           s.dataset.o = Math.max(0, +s.dataset.o - .08); s.style.opacity = s.dataset.o;
@@ -189,14 +178,14 @@
   }
   /* ---- Zähne putzen ---- */
   function sceneZaehne() {
-    setDino(470, 720, 2.3, { mouth: 'teeth' });
-    const plaque = $$('.d-plaque circle', dino); plaque.forEach(c => { c.dataset.o = .85; c.setAttribute('opacity', .85); });
+    setDino(470, 545, 2.2, { mouth: 'teeth' });
+    const plaque = $$('.d-plaque ellipse', dino); plaque.forEach(c => { c.dataset.o = .85; c.setAttribute('opacity', .85); });
     const foam = svgEl('g'); front.appendChild(foam);
     const my = token; let doneFlag = false;
     makeTool(`<rect x="-10" y="-12" width="150" height="24" rx="12" fill="#ff8fc3" stroke="#e0559a" stroke-width="5"/><rect x="-60" y="-30" width="56" height="22" rx="6" fill="#fff" stroke="#7cc6ff" stroke-width="4"/><path d="M-56-30v-12M-44-30v-12M-32-30v-12M-20-30v-12" stroke="#7cc6ff" stroke-width="5"/>`, 840, 640, (x, y) => {
       plaque.forEach((c, i) => {
         // Zahn-Positionen in Bildkoordinaten
-        const s = 2.3, cx = 470 + (+c.getAttribute('cx')) * s, cy = 720 + (+c.getAttribute('cy')) * s;
+        const s = 2.2, cx = 470 + (+c.getAttribute('cx')) * s, cy = 545 + (+c.getAttribute('cy')) * s;
         if (Math.hypot(x - 30 - cx, y - 30 - cy) < 70 && +c.dataset.o > 0) {
           c.dataset.o = Math.max(0, +c.dataset.o - .07); c.setAttribute('opacity', c.dataset.o);
           if (foam.children.length < 25 && Math.random() < .5) { const b = svgEl('g', {}, BUBBLE); b.dataset.s = .5 + Math.random() * .5; setPos(b, cx + rand(-30, 30), cy + rand(-20, 30)); foam.appendChild(b); }
@@ -207,7 +196,7 @@
       if (doneFlag) return;
       if (plaque.every(c => +c.dataset.o < .05)) {
         doneFlag = true; foam.innerHTML = '';
-        setTimeout(() => { if (my === token) { setDino(470, 720, 2.3, { mouth: 'teeth' }); finish('zaehne', 'Strahlend weiße Zähne!'); } }, 300);
+        setTimeout(() => { if (my === token) { setDino(470, 545, 2.2, { mouth: 'teeth' }); finish('zaehne', 'Strahlend weiße Zähne!'); } }, 300);
       }
     });
     say('Putz dem Dino die Zähne! Schrubb die gelben Flecken weg.');
@@ -215,8 +204,8 @@
   /* ---- Schlafen ---- */
   const WIEGENLIED = [['E4', .5], ['E4', .5], ['G4', 2], ['E4', .5], ['E4', .5], ['G4', 2], ['E4', .5], ['G4', .5], ['C5', 1], ['B4', 1.5], ['A4', .5], ['A4', 1], ['G4', 1], ['D4', .5], ['E4', .5], ['F4', 1], ['D4', 1], ['D4', .5], ['E4', .5], ['F4', 2]];
   function sceneSchlafen() {
-    setDino(480, 450, 1);
-    props.innerHTML = `<rect x="200" y="440" width="600" height="150" rx="30" fill="#c77dff" stroke="${KK}" stroke-width="6"/><rect x="170" y="330" width="60" height="300" rx="20" fill="#a86d34" stroke="${KK}" stroke-width="6"/><rect x="770" y="380" width="60" height="250" rx="20" fill="#a86d34" stroke="${KK}" stroke-width="6"/><ellipse cx="420" cy="300" rx="90" ry="40" fill="#fff" stroke="${KK}" stroke-width="5"/>`;
+    setDino(480, 405, 1);
+    props.innerHTML = `<rect x="200" y="440" width="600" height="150" rx="30" fill="#c77dff" stroke="${KK}" stroke-width="6"/><rect x="170" y="330" width="60" height="300" rx="20" fill="#a86d34" stroke="${KK}" stroke-width="6"/><rect x="770" y="380" width="60" height="250" rx="20" fill="#a86d34" stroke="${KK}" stroke-width="6"/><ellipse cx="480" cy="300" rx="190" ry="62" fill="#fff" stroke="${KK}" stroke-width="5"/>`;
     front.innerHTML = `<path d="M230 470q260-40 540 0v120H230z" fill="#ff8fc3" stroke="${KK}" stroke-width="6"/><g fill="#fff" opacity=".7">${[300, 420, 540, 660].map(x => `<circle cx="${x}" cy="530" r="12"/>`).join('')}</g>
       <g class="lamp" style="cursor:pointer"><rect x="880" y="420" width="16" height="190" fill="${KK}"/><path d="M840 420h96l-24-80h-48z" fill="#ffe066" stroke="${KK}" stroke-width="5" stroke-linejoin="round"/><ellipse cx="888" cy="612" rx="44" ry="12" fill="${KK}"/><circle cx="888" cy="440" r="70" fill="#fff6a0" opacity=".25" class="glow"/></g>`;
     const lamp = $('.lamp', front); let dark = false; const my = token;
@@ -224,7 +213,7 @@
       e.preventDefault(); dark = !dark;
       night.setAttribute('opacity', dark ? .72 : 0); zzz.setAttribute('opacity', dark ? 1 : 0); setPos(zzz, 600, 250);
       $('.glow', lamp).style.display = dark ? 'none' : '';
-      setDino(480, 450, 1, { sleep: dark });
+      setDino(480, 405, 1, { sleep: dark });
       if (dark) { sfx.click(); say('Gute Nacht, kleiner Dino.'); setTimeout(() => { if (my === token && dark) playMelody(WIEGENLIED, { bpm: 80, type: 'sine', vol: .1 }); }, 1500); setTimeout(() => { if (my === token && dark) finish('schlafen', 'Psst, der Dino schläft.'); }, 9000); }
       else { stopMelody(); sfx.magic(); say('Guten Morgen!'); happy(); }
     });

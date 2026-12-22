@@ -4,7 +4,7 @@
   const stage = $('#fl-stage');
   const ZIELE = {
     strand: { palm: true, name: 'Strand', art: '🏖️', sky: ['#7fd3ff', '#d8f3ff'], ground: '#ffe2a0', far: '#4cc9f0',
-      props: [['🌴', 'Palme'], ['⛱️', 'Sonnenschirm'], ['🦀', 'Krabbe'], ['🐚', 'Muschel'], ['🍦', 'Eis'], ['🏰', 'Sandburg']] },
+      props: [['🌴', 'Palme'], ['⛱️', 'Sonnenschirm'], ['🦀', 'Krabbe'], ['🐚', 'Muschel'], ['🍦', 'Eis'], ['🏯', 'Sandburg']] },
     berge: { name: 'Berge', art: '🏔️', sky: ['#9fd8ff', '#eef9ff'], ground: '#8ad46f', far: '#b9c6e0',
       props: [['🌲', 'Tanne'], ['🐐', 'Ziege'], ['🐄', 'Kuh'], ['🌼', 'Blume'], ['🏡', 'Hütte'], ['🐿️', 'Eichhörnchen']] },
     zoo: { name: 'Zoo', art: '🦒', sky: ['#a6e3ff', '#f2fbff'], ground: '#9be07a', far: '#7cc46a',
@@ -23,7 +23,7 @@
   // Ziel-Auswahl
   const zielBox = document.createElement('div'); zielBox.className = 'v-ziel'; stage.appendChild(zielBox);
   zielBox.innerHTML = `<div class="g-q">Wohin fliegen wir?</div><div class="g-grid">${Object.entries(ZIELE).map(([k, z]) =>
-    `<button class="g-card z-card" data-z="${k}"><span class="z-art">${z.art}</span><b>${z.name}</b></button>`).join('')}</div>`;
+    `<button class="g-card z-card" data-z="${k}"><span class="z-art">${picHTML(z.art)}</span><b>${z.name}</b></button>`).join('')}</div>`;
   $$('.z-card', zielBox).forEach(b => b.addEventListener('click', () => { ziel = ZIELE[b.dataset.z]; sfx.magic(); startRunway(); }));
   // Am Ziel: nochmal fliegen
   const endBox = document.createElement('div'); endBox.className = 'v-end'; stage.appendChild(endBox);
@@ -43,7 +43,7 @@
   let px, py, ty, vx, rot, worldX, speed, items, parts, got, spawnT, ground, runwayX, hint, idleT, landed, propsPos, pointerDown = false, dragOff = 0, sayT = 0;
   const pw = () => Math.min(S.W * .24, 260);           // Flugzeugbreite
   const phh = () => pw() * .55;
-  function planeImg(spin) { return svgImg(PLANES[plane.kind].svg(plane.color, plane.decal, { spin })); }
+  function planeImg(spin) { return PLANES[plane.kind].img(plane.color, plane.decal, { spin }); }
 
   function startRunway() {
     token++; hideAll(); phase = 'runway'; S.cv.style.display = 'block'; S.resize();
@@ -102,7 +102,7 @@
   }
   function sky(c1, c2) { const g = ctx.createLinearGradient(0, 0, 0, S.H); g.addColorStop(0, c1); g.addColorStop(1, c2); ctx.fillStyle = g; ctx.fillRect(0, 0, S.W, S.H); }
   function field(W, H) { sky('#8fd8ff', '#e8f8ff'); drawScene(ctx, 'wiese', W, H, 610, ground - 6); }
-  function emoji(e, x, y, size) { ctx.font = `${size}px ${EMOJI_FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(e, x, y); }
+  const emoji = (e, x, y, size, flip) => drawPic(ctx, e, x, y, size, flip);
   function runway(x0, w, y) {
     { const g = ctx.createLinearGradient(0, y, 0, y + 34); g.addColorStop(0, '#a29db4'); g.addColorStop(1, '#625d74'); ctx.fillStyle = g; } ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x0, y, w, 34, 10) : ctx.rect(x0, y, w, 34); ctx.fill();
     ctx.fillStyle = '#fff'; for (let x = x0 + 20; x < x0 + w - 40; x += 70) ctx.fillRect(x, y + 14, 38, 6);
