@@ -51,8 +51,8 @@ function fitHome() {
 fitHome(); addEventListener('resize', fitHome); addEventListener('orientationchange', () => setTimeout(fitHome, 250));
 
 // Kunibert Kaktus: das Spiel liegt in einer eigenen Datei und bekommt Ton und Stimme von hier
-const setSound = v => { soundOn = v; store.set('sound', v); updSound(); if (!v) { stopMelody(); if ('speechSynthesis' in window) speechSynthesis.cancel(); } };
-window.LottaHost = { sound(v) { if (v !== undefined) setSound(v); return soundOn; }, audio, voice: () => deVoice, home() { irisTo('home', $('#s-kuni'), '#ffb3cf'); } };
+const setSound = v => { soundOn = v; store.set('sound', v); updSound(); if (!v) { stopMelody(); clearTimeout(sayTimer); sayTimer = 0; Stimme.cancel(); } };
+window.LottaHost = { sound(v) { if (v !== undefined) setSound(v); return soundOn; }, audio, stimme: Stimme, voice: () => deVoice, home() { irisTo('home', $('#s-kuni'), '#ffb3cf'); } };
 registerScreen('kuni', {
   enter() { const f = document.createElement('iframe'); f.src = 'kunibert.html' + kuniTeil; f.title = 'Kunibert Kaktus'; f.allow = 'autoplay'; $('#s-kuni').appendChild(f); },
   leave() { $$('#s-kuni iframe').forEach(f => f.remove()); }

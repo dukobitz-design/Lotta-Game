@@ -57,7 +57,7 @@ const wind = (() => { let n = null, f, g; return { set(k) {
 }, stop() { if (!n) return; const o = n; n = null; try { g.gain.setTargetAtTime(0, ac.currentTime, .3); o.stop(ac.currentTime + 2); } catch (e) {} } }; })();
 
 /* ---------- Stimme ---------- */
-const VW = HOST ? parent : window, SY = VW.speechSynthesis || null;
+const VW = HOST ? parent : window, SY = HOST && HOST.stimme || VW.speechSynthesis || null;
 const voices = l => SY ? SY.getVoices().filter(v => v.lang.toLowerCase().startsWith(l)) : [];
 const score = v => { const n = (v.name + v.voiceURI).toLowerCase(); return (/premium/.test(n) ? 60 : 0) + (/enhanced|erweitert|mejorada/.test(n) ? 45 : 0) + (/siri|natural|neural/.test(n) ? 40 : 0) + (/anna|helena|petra|katja|paulina|google/.test(n) ? 12 : 0) + (/de[-_]de|es[-_]mx/i.test(v.lang) ? 10 : 0) - (/eloquence|grandma|grandpa|rocko|reed|eddy|flo|sandy|shelley/.test(n) ? 80 : 0); };
 const best = l => voices(l).sort((a, b) => score(b) - score(a))[0] || null;
@@ -82,6 +82,7 @@ function say(text, { then, es = false, pitch = 1.12, stay = false, rep = true } 
     SY.cancel(); keep = [];
     const parts = (es ? [text] : text.match(/[^.!?]+[.!?]*/g) || [text]).map(s => s.trim()).filter(Boolean);
     parts.forEach((p, i) => { const u = new VW.SpeechSynthesisUtterance(p.replace('La Ventana', 'La Wentahna')); const l = es ? 'es' : 'de', v = !es && HOST && HOST.voice && HOST.voice() || best(l); u.lang = v ? v.lang : es ? 'es-MX' : 'de-DE'; if (v) u.voice = v; u.rate = opt.rate; u.pitch = pitch; if (i === parts.length - 1) { u.onend = () => { if (me === tok) wait(120, fin); }; u.onerror = () => { if (me === tok) wait(est * .6, fin); }; } keep.push(u); });
+    if (SY.gemeinsam) SY.gemeinsam(keep);
     wait(50, () => { if (me === tok) keep.forEach(u => SY.speak(u)); });
     wait(est * 1.9 + 1500, fin);   // Sicherheitsnetz, falls die Stimme nie „fertig“ meldet
   } catch (e) { wait(est, fin); }

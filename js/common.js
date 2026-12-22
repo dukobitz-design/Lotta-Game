@@ -41,7 +41,7 @@ document.addEventListener('pointerdown', () => audio(), { passive: true });
 document.addEventListener('pointerup', () => audio(), { passive: true });
 // iPad weggelegt oder andere App: sofort still. Zurück: weiter.
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { if ('speechSynthesis' in window) speechSynthesis.cancel(); if (actx && actx.state === 'running') actx.suspend().catch(() => {}); }
+  if (document.hidden) { Stimme.cancel(); if (actx && actx.state === 'running') actx.suspend().catch(() => {}); }
   else if (actx) audio();
 });
 
@@ -219,11 +219,12 @@ function say(text, { queue = false, label = false } = {}) {
       u.rate = clamp(rate * (x.length > 45 ? .96 : freude ? 1.03 : 1), .5, 1.5);
       return u;
     });
-    const go = () => { sayTimer = 0; utts.forEach(u => speechSynthesis.speak(u)); };
+    Stimme.gemeinsam(utts);
+    const go = () => { sayTimer = 0; utts.forEach(u => Stimme.speak(u)); };
     if (queue && !sayTimer) { sayUtts = sayUtts.concat(utts).slice(-20); go(); return; }
-    if (queue) { const first = sayUtts; clearTimeout(sayTimer); sayUtts = first.concat(utts); sayTimer = setTimeout(() => { sayTimer = 0; sayUtts.forEach(u => speechSynthesis.speak(u)); }, 40); return; }
+    if (queue) { const first = sayUtts; clearTimeout(sayTimer); sayUtts = first.concat(utts); sayTimer = setTimeout(() => { sayTimer = 0; sayUtts.forEach(u => Stimme.speak(u)); }, 40); return; }
     // Neues verdrängt Altes, auch wenn das Alte noch in der kurzen Wartezeit steckt.
-    clearTimeout(sayTimer); speechSynthesis.cancel(); sayUtts = utts;
+    clearTimeout(sayTimer); Stimme.cancel(); sayUtts = utts;
     // iOS verschluckt manchmal das erste Wort direkt nach cancel()
     sayTimer = setTimeout(go, 40);
   } catch (e) {}
@@ -384,7 +385,7 @@ function showScreen(name) {
   screenGen++; screenAt = performance.now();
   stopMelody();
   // Was das alte Spiel gerade noch sagen wollte, hört auf. Nur der Name des Ziels darf ausreden.
-  if ('speechSynthesis' in window && performance.now() > labelUntil) { clearTimeout(sayTimer); sayTimer = 0; speechSynthesis.cancel(); }
+  if (performance.now() > labelUntil) { clearTimeout(sayTimer); sayTimer = 0; Stimme.cancel(); }
   $$('.dz-fly').forEach(e => e.remove()); $('#ask').classList.remove('show'); $('#savebox').classList.remove('show');
   $$('.screen').forEach(s => s.classList.toggle('active', s.id === 's-' + name));
   currentScreen = name;
