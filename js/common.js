@@ -166,7 +166,7 @@ if ('speechSynthesis' in window) {
 const AUSSPRACHE = [
   [/Kitesurfen/g, 'Keitsörfen'], [/Kiteloop/g, 'Keitluup'], [/kiten/g, 'keiten'], [/Kite/g, 'Keit'],
   [/Wingfoiler/g, 'Wing-Feuler'], [/Chame/g, 'Tschahme'], [/La Ventana/g, 'La Wentahna'],
-  [/\bM+h?\b/gi, 'Njam'], [/\bHm+\b/g, 'Oh'], [/Roo?a+r/gi, 'Roar'],
+  [/(^|[^a-zäöüß])M+h?(?![a-zäöüß])/gi, '$1Njam'], [/(^|[^a-zäöüß])Hm+(?![a-zäöüß])/gi, '$1Oh'], [/Roo?a+r/gi, 'Roar'],
   [/([a-zäöü])\1{2,}/gi, '$1']
 ];
 function sprechText(t) {

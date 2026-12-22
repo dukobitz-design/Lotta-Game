@@ -897,3 +897,10 @@ svg { display: block; }
 /* Dino: ohne Tablett rückt das Zimmer etwas hoch, damit unten nichts abgeschnitten ist */
 @media (min-height: 561px) { #d-tray:empty:not(.flach) { display: block !important; height: 5vh; min-height: 0; padding: 0; pointer-events: none; } }
 @media (min-height: 561px) and (orientation: portrait) { #d-tray:empty { height: 13vh; } }
+/* iPads vor iOS 16.2 kennen color-mix nicht: dort klare Ersatzfarben */
+@supports not (color: color-mix(in srgb, red, blue)) {
+  .ntile { box-shadow: 0 8px 0 #e6dcf5, 0 14px 22px rgba(0,0,0,.12); } .ntile span { text-shadow: 0 4px 0 rgba(0,0,0,.18); } .ntile.placed { box-shadow: 0 5px 0 #e6dcf5; }
+  .hole .padbg { background: #fff; box-shadow: inset 0 0 0 7px var(--nc), 0 8px 0 #e6dcf5; }
+  .key { box-shadow: 0 6px 0 #dccff0, 0 10px 16px rgba(0,0,0,.08); } .key:active { box-shadow: 0 2px 0 #dccff0; }
+  .tile-art { background: linear-gradient(#fff, var(--a)); }
+}

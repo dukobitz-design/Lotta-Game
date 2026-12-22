@@ -117,14 +117,16 @@
     cursor.innerHTML = `<g transform="scale(1.4)">${TOOLS[t].svg}</g>`;
     if (!still) say(TOOLS[t].say);
   }
+  let dirty = false;   // schon etwas frisiert? Dann vor „Neu“ einmal fragen
+  svg.addEventListener('pointerdown', () => { dirty = true; });
   Object.entries(TOOLS).forEach(([k, t]) => {
     const b = document.createElement('button'); b.className = 'btn f-tool'; b.dataset.t = k; b.setAttribute('aria-label', t.say);
     b.innerHTML = `<svg class="ico" viewBox="-50 -50 100 100">${t.svg}</svg>`;
     b.addEventListener('click', () => {
       sfx.pop();
       if (k === 'trank') { grow(); return; }
-      if (k === 'neu') { newClient(); say('Hallo, ich bin eine neue Kundin!'); sfx.magic(); return; }
-      if (k === 'schmuck') { addAcc(); return; }
+      if (k === 'neu') { const neu = () => { newClient(); dirty = false; say('Hallo, ich bin eine neue Kundin!'); sfx.magic(); }; if (dirty) askNew('Eine neue Kundin?', neu); else neu(); return; }
+      if (k === 'schmuck') { dirty = true; addAcc(); return; }
       setTool(k);
     });
     toolsEl.appendChild(b);

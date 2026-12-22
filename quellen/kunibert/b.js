@@ -67,12 +67,15 @@ let tok = 0, keep = [], talking = false, last = '', timers = new Set();
 function wait(ms, fn) { const id = setTimeout(() => { timers.delete(id); fn(); }, ms); timers.add(id); return id; }
 function clearAll() { timers.forEach(clearTimeout); timers.clear(); tok++; talking = false; keep = []; if (SY) SY.cancel(); }
 const bub = $('#bub');
-function hush() { tok++; talking = false; if (SY) SY.cancel(); bub.classList.remove('on'); $('#title').style.opacity = scene === home ? '' : 0; }
+function hush() { tok++; pend = null; talking = false; if (SY) SY.cancel(); bub.classList.remove('on'); $('#title').style.opacity = scene === home ? '' : 0; }
 /* Spricht und zeigt den Text. then läuft danach, auch wenn der Ton aus ist oder die Stimme fehlt. */
+// Was nach einem Satz passieren soll (pend), geht nicht verloren, wenn dazwischen etwas anderes gesagt wird.
+let pend = null, cur = null;
 function say(text, { then, es = false, pitch = 1.12, stay = false, rep = true } = {}) {
+  then = pend = then || pend; cur = { text, es, pitch };
   const me = ++tok; if (rep) last = text; bub.firstChild.textContent = text; bub.classList.add('on'); $('#title').style.opacity = 0;
   let done = false;
-  const fin = () => { if (done || me !== tok) return; done = true; talking = false; if (!stay) wait(700, () => { if (me === tok) { bub.classList.remove('on'); if (scene === home) $('#title').style.opacity = ''; } }); if (then) then(); };
+  const fin = () => { if (done || me !== tok) return; done = true; talking = false; if (!stay) wait(700, () => { if (me === tok) { bub.classList.remove('on'); if (scene === home) $('#title').style.opacity = ''; } }); if (then) { if (pend === then) pend = null; then(); } };
   const est = 900 + text.length * 78 / opt.rate; talking = true;
   if (!opt.ton || !SY) { wait(est, fin); return; }
   try {
@@ -83,7 +86,7 @@ function say(text, { then, es = false, pitch = 1.12, stay = false, rep = true } 
     wait(est * 1.9 + 1500, fin);   // Sicherheitsnetz, falls die Stimme nie „fertig“ meldet
   } catch (e) { wait(est, fin); }
 }
-bub.addEventListener('pointerup', () => { if (last) { snd.tap(); say(last, { stay: true }); } });
+bub.addEventListener('pointerup', () => { if (pend && cur) { snd.tap(); say(cur.text, { es: cur.es, pitch: cur.pitch, rep: false }); } else if (last) { snd.tap(); say(last, { stay: true }); } });
 
 /* ---------- Bühne ---------- */
 let W = 1000, H = 700, port = false, K1 = 1;

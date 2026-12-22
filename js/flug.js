@@ -43,6 +43,16 @@
   let px, py, ty, vx, rot, worldX, speed, items, parts, got, spawnT, ground, runwayX, hint, idleT, landed, propsPos, pointerDown = false, dragOff = 0, goalX = 0;
   const pw = () => Math.min(S.W * .24, 260);           // Flugzeugbreite
   const phh = () => pw() * .55;
+  S.onScale = (kx, ky) => {
+    if (!items) return; parts = [];
+    if (phase === 'runway') { ground = S.H * .74; px *= kx; goalX *= kx; py = ground - phh() * .82; return; }
+    ground = phase === 'takeoff' ? S.H * .74 : ground * ky; py *= ky; ty *= ky; runwayX *= kx;
+    px = phase === 'takeoff' ? px * kx : S.W * .28 - pw() / 2;
+    if (phase === 'arrived' || phase === 'rollout') py = ground - phh() * .82;
+    items.forEach(i => { i.x *= kx; i.y *= ky; });
+    if (propsPos) placeProps();
+  };
+  const placeProps = () => { const n = propsPos.length; propsPos.forEach((p, i) => { p.x = S.W * (.46 + .5 * i / (n - 1)); p.y = ground - 6 - (i % 2) * 26; }); };
   function planeImg(spin) { return PLANES[plane.kind].img(plane.color, plane.decal, { spin }); }
 
   function startRunway() {
@@ -183,7 +193,7 @@
       // Sachen einsammeln
       if (phase === 'fly') {
         spawnT -= dt;
-        if (spawnT <= 0 && got.length + items.length < GOAL + 3) { spawnT = .75 + Math.random() * .5; items.push({ x: W + 50, y: H * (.2 + Math.random() * .5), e: pick(GOODIES), b: Math.random() * 6 }); }
+        if (spawnT <= 0 && got.length < GOAL && got.length + items.length < GOAL + 3) { spawnT = .75 + Math.random() * .5; items.push({ x: W + 50, y: H * (.2 + Math.random() * .5), e: pick(GOODIES), b: Math.random() * 6 }); }
         const cx = px + w * .55, cy = py + h * .5;
         for (const it of items) {
           it.x -= speed * 1.1 * dt;
@@ -191,6 +201,7 @@
           if (dd < 230 && it.x > cx - 40) it.y += (cy - it.y) * Math.min(1, dt * 3.5);   // Magnet: Sachen fliegen zum Flugzeug
         }
         items = items.filter(it => {
+          if (got.length >= GOAL) return it.x > -60;   // zehn sind genug
           if (Math.hypot(it.x - cx, it.y - cy) < Math.max(80, w * .42)) {
             got.push(it.e); burst(it.x, it.y, 14); sfx.pop();
             if (got.length < GOAL) say(cap(ZAHLWORT[got.length]) + '!');

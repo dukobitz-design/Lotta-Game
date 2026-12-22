@@ -99,6 +99,10 @@
   let tgt = 1, jumpDur = 1.15, jumpPow = 1, loopT = 0, jumpHints = 0, hist = [], turn = 0, lastAng = null, loopStart = 0;
   let lane, ly, d, speed, items, parts, saved, hint, jumpT, bumpT, nextSpawn, followers, sayT, beach;
   const laneY = i => { const top = S.H * .55, bot = S.H * .92; return top + (bot - top) * (i + .5) / 3; };
+  S.onScale = kx => {
+    if (!items) return; parts = []; hist = [];
+    for (const it of items) it.x = d + (it.x - d) * kx; if (beach) beach.x = d + (beach.x - d) * kx;
+  };
   const kw = () => Math.min(S.W * .13, 140);   // Größe der Kiterin
   function startRide() {
     setup.style.display = 'none'; S.cv.style.display = 'block'; S.resize(); 

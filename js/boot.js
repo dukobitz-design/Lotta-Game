@@ -29,6 +29,11 @@
   /* ---------- Fahrt ---------- */
   let lane, ly, d, speed, items, parts, aboard, hint, hornT, island, jumpers, fish, nextSpawn;
   const laneY = i => { const top = S.H * .5, bot = S.H * .9; return top + (bot - top) * (i + .5) / 3; };
+  S.onScale = (kx, ky) => {
+    if (!items) return; parts = []; for (const k in tiles) delete tiles[k];
+    for (const it of items) it.x = d + (it.x - d) * kx; if (island) island.x = d + (island.x - d) * kx;
+    for (const j of jumpers) { j.x0 *= kx; j.x1 *= kx; j.y0 *= ky; j.y1 = S.H * .44; } for (const f of fish) f.x *= kx;
+  };
   const bw = () => Math.min(S.W * .24, 280);
   function startTrip() {
     hideAll(); phase = 'sail'; S.cv.style.display = 'block'; S.resize(); horn.classList.add('show');

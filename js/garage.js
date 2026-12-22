@@ -159,9 +159,12 @@ function makeStageCanvas(host) {
   const st = { cv, ctx, W: 100, H: 100 };
   st.resize = () => {
     const r = host.getBoundingClientRect(); if (r.width < 10) return;
-    const d = Math.min(devicePixelRatio || 1, 2);
+    const d = Math.min(devicePixelRatio || 1, 2), kx = r.width / st.W, ky = r.height / st.H, turned = st.ready && (Math.abs(kx - 1) > .01 || Math.abs(ky - 1) > .01);
     st.W = r.width; st.H = r.height; cv.width = r.width * d; cv.height = r.height * d;
     ctx.setTransform(d, 0, 0, d, 0, 0);
+    // iPad gedreht: alles, was in Bildpunkten gemerkt ist, zieht mit um
+    if (turned && st.onScale) st.onScale(kx, ky);
+    st.ready = true;
   };
   new ResizeObserver(st.resize).observe(host);
   st.pt = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };

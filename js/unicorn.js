@@ -72,6 +72,11 @@
     mode = 'slide'; hideAll(); S.cv.style.display = 'block'; S.resize();
     sl.count = 0; sl.got = 0; parts = []; newSlide(true); startLoop();
   }
+  S.onScale = (kx, ky) => {
+    parts = []; if (!sl.a) return;
+    for (const p of [sl.a, sl.b, ...sl.stars, ...sl.path]) { p.x *= kx; p.y *= ky; }
+    if (sl.len && sl.path.length > 1 && sl.phase === 'slide') { const f = sl.prog / Math.max(1, sl.len[sl.len.length - 1]); sl.len = [0]; for (let i = 1; i < sl.path.length; i++) sl.len.push(sl.len[i - 1] + dist(sl.path[i], sl.path[i - 1])); sl.prog = f * sl.len[sl.len.length - 1]; }
+  };
   function newSlide(first) {
     const W = S.W, H = S.H, lastOne = sl.count === SLIDES - 1;
     sl.a = { x: W * .14, y: H * .3 };
@@ -213,8 +218,9 @@
     glowG.innerHTML = `<path d="${arcD(r, Math.PI, 2 * Math.PI)}" stroke="${RAINBOW[pt.arc].c}" stroke-width="${BW - 3}" fill="none" stroke-linecap="round" class="un-target"/>`;
     bowl.classList.toggle('show', !!RECIPE[need]);
     const delay = pt.arc === 0 ? 5200 : 200;
+    const arc = pt.arc;
     later(() => {
-      if (mode !== 'paint') return;
+      if (mode !== 'paint' || pt.arc !== arc || pt.brush || pt.bowl.length) return;
       if (RECIPE[need]) santa(`Jetzt brauchen wir ${need}. ${need} gibt es nicht im Topf. Mische zwei Farben in der Schüssel!`);
       else santa(`Jetzt brauchen wir ${need}. Tipp auf den Farbtopf ${need}!`);
     }, delay);

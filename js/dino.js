@@ -53,7 +53,7 @@
     $$('.d-act', acts).forEach(b => b.classList.toggle('done', doneActs.has(b.dataset.act)));
     happy(); sfx.win(); Confetti.burst(innerWidth / 2, innerHeight * .35);
     later(() => say(text + ' ' + lobText()), 300);
-    later(showWant, 3200);
+    const my = token; later(() => { if (my === token) showWant(); }, 3200);
   }
   const ACTS = [
     { id: 'essen', say: 'Essen', icon: FOOD.apfel.svg, ask: 'Ich habe Hunger!' },
@@ -210,13 +210,13 @@
     setDino(480, 405, 1);
     props.innerHTML = `<image href="img/bed.webp" x="90" y="250" width="800" height="420"/>`;
     front.innerHTML = `<image href="img/blanket.webp" x="250" y="430" width="500" height="190"/><g class="lamp" style="cursor:pointer"><circle cx="905" cy="400" r="120" fill="#fff6a0" opacity=".3" class="glow"/><image href="img/lamp.webp" x="820" y="320" width="170" height="300"/></g>`;
-    const lamp = $('.lamp', front); let dark = false; const my = token;
+    const lamp = $('.lamp', front); let dark = false, night1 = 0, slept = false; const my = token;
     lamp.addEventListener('pointerdown', e => {
-      e.preventDefault(); dark = !dark;
+      e.preventDefault(); dark = !dark; const run = ++night1;
       night.setAttribute('opacity', dark ? .72 : 0); zzz.setAttribute('opacity', dark ? 1 : 0); setPos(zzz, 600, 250);
       $('.glow', lamp).style.display = dark ? 'none' : '';
       setDino(480, 405, 1, { sleep: dark });
-      if (dark) { sfx.click(); say('Gute Nacht, kleiner Dino.'); later(() => { if (my === token && dark) playMelody(WIEGENLIED, { bpm: 80, type: 'sine', vol: .1 }); }, 1500); later(() => { if (my === token && dark) finish('schlafen', 'Psst, der Dino schläft.'); }, 9000); }
+      if (dark) { sfx.click(); say('Gute Nacht, kleiner Dino.'); later(() => { if (my === token && dark && run === night1) playMelody(WIEGENLIED, { bpm: 80, type: 'sine', vol: .1 }); }, 1500); later(() => { if (my === token && dark && run === night1 && !slept) { slept = true; finish('schlafen', 'Psst, der Dino schläft.'); } }, 9000); }
       else { stopMelody(); sfx.magic(); say('Guten Morgen!'); happy(); }
     });
     say('Der Dino ist müde. Tipp auf die Lampe!');

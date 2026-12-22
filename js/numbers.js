@@ -75,7 +75,9 @@
     tile.style.transition = 'none'; tile.style.transform = '';
     slot.appendChild(tile); tile.classList.add('placed', 'pop');
   }
+  let countRun = 0;   // laufendes Mitzählen, wird bei der richtigen Antwort beendet
   function win(next, text) {
+    countRun++;
     const my = token;
     stars++; store.set('stars', stars); starsEl.textContent = stars;
     const se = $('.z-stars'); se.classList.remove('bump'); void se.offsetWidth; se.classList.add('bump');
@@ -141,11 +143,11 @@
       ctray.appendChild(o); items.push(o);
     }
     function countTogether() {
-      const my = token;
+      const my = token, run = ++countRun;
       items.forEach(o => { o.classList.remove('counted'); $('b', o).textContent = ''; });
       count = 0;
       items.forEach((o, i) => later(() => {
-        if (my !== token) return;
+        if (my !== token || run !== countRun) return;
         count = i + 1; o.dataset.c = count; o.classList.add('counted'); $('b', o).textContent = count; sfx.pop(); say(nennen(count));
       }, 700 + i * 850));
     }

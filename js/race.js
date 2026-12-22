@@ -109,7 +109,7 @@
       later(() => say('Tipp auf Nochmal für ein neues Rennen.', { queue: true }), 2500);
     } else {
       say((p === 0 ? 'Juhu! Lotta ist zuerst beim Käse! ' + lobText() : nm + ' ist beim Käse!') + ' ' + on + ', lauf weiter!');
-      turn = other; busy = true; showTurn(); later(next, 3200);
+      turn = other; busy = true; showTurn(); { const my = token; later(() => { if (my === token) next(); }, 3200); }
     }
   }
   dieBtn.addEventListener('click', () => {

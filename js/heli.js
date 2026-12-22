@@ -29,6 +29,11 @@
   let hx, hy, tx, ty, tilt, mission, item, target, carrying, count, parts, hint, order, oi, down, rotorA, sayT;
   const hw = () => Math.min(S.W * .22, 250);
   const groundY = () => S.H * .86;
+  S.onScale = (kx, ky) => {
+    if (!item || !target) return; const g = groundY();
+    hx *= kx; tx *= kx; hy *= ky; ty *= ky; parts = [];
+    item.x *= kx; if (!carrying) item.y = g - 30; target.x *= kx; target.y = g - 46;
+  };
   function startFly() {
     hideAll(); phase = 'fly'; S.cv.style.display = 'block'; S.resize();
     hx = S.W * .5; hy = S.H * .3; tx = hx; ty = hy; tilt = 0; count = 0; parts = []; hint = 0; rotorA = 0; down = false;
