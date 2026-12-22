@@ -11,18 +11,28 @@
     <div class="vb-rate scroll-ok"><span>Tempo</span><input type="range" min="0.7" max="1.1" step="0.05" class="vb-r"><span>Höhe</span><input type="range" min="0.8" max="1.4" step="0.05" class="vb-p"></div></div>`;
   document.body.appendChild(box);
   const list = $('.vb-list', box), r = $('.vb-r', box), p = $('.vb-p', box);
+  // Zeigt den Großen, ob schon alle Aufnahmen auf dem iPad liegen
+  function stand() {
+    const s = Stimme.stand(), l = $('[data-auf] .vb-l', list); if (l) l.textContent = s.fertig >= s.alle ? 'auch ohne Internet bereit ✓' : `wird gespeichert: ${s.fertig} von ${s.alle}, bitte offen lassen`;
+    // Tempo und Höhe gibt es nur für die iPad-Stimmen
+    $('.vb-rate', box).style.display = Stimme.an() ? 'none' : '';
+  }
+  addEventListener('stimme-gespeichert', stand);
   function render() {
     const all = speechSynthesis.getVoices();
     const vs = all.filter(v => /^de/i.test(v.lang)).sort((a, b) => voiceScore(b) - voiceScore(a));
     const cur = deVoice ? deVoice.voiceURI : '';
-    list.innerHTML = vs.length ? vs.map(v => `<button class="vb-row${v.voiceURI === cur ? ' sel' : ''}" data-u="${encodeURIComponent(v.voiceURI)}"><span class="vb-n">${v.name}${v === vs[0] ? ' <em>empfohlen</em>' : ''}</span><span class="vb-l">${v.lang}${/premium/i.test(v.name + v.voiceURI) ? ' · Premium' : /enhanced|erweitert/i.test(v.name + v.voiceURI) ? ' · Erweitert' : ''}</span><span class="vb-play"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 4l14 8-14 8z" fill="currentColor"/></svg></span></button>`).join('')
-      : `<p class="vb-info">Keine deutschen Stimmen gefunden (${all.length} Stimmen insgesamt).</p>`;
+    const auf = Stimme.da() ? `<button class="vb-row${Stimme.an() ? ' sel' : ''}" data-auf="1"><span class="vb-n">Vorlesestimme <em>empfohlen</em></span><span class="vb-l"></span><span class="vb-play"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 4l14 8-14 8z" fill="currentColor"/></svg></span></button>` : '';
+    list.innerHTML = auf + (vs.length ? vs.map(v => `<button class="vb-row${v.voiceURI === cur && !Stimme.an() ? ' sel' : ''}" data-u="${encodeURIComponent(v.voiceURI)}"><span class="vb-n">${v.name}${v === vs[0] && !auf ? ' <em>empfohlen</em>' : ''}</span><span class="vb-l">${v.lang}${/premium/i.test(v.name + v.voiceURI) ? ' · Premium' : /enhanced|erweitert/i.test(v.name + v.voiceURI) ? ' · Erweitert' : ''}</span><span class="vb-play"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 4l14 8-14 8z" fill="currentColor"/></svg></span></button>`).join('')
+      : `<p class="vb-info">Keine deutschen Stimmen gefunden (${all.length} Stimmen insgesamt).</p>`);
     $$('.vb-row', list).forEach(b => b.addEventListener('click', () => {
+      if (b.dataset.auf) { store.set('stimme', 'aufnahme'); stand(); $$('.vb-row', list).forEach(x => x.classList.toggle('sel', x === b)); say('Hallo Lotta! Wollen wir zusammen spielen?'); return; }
       const u = decodeURIComponent(b.dataset.u), v = speechSynthesis.getVoices().find(x => x.voiceURI === u);
-      if (!v) return; deVoice = v; store.set('voiceURI', u);
+      if (!v) return; deVoice = v; store.set('voiceURI', u); store.set('stimme', 'ipad'); stand();
       $$('.vb-row', list).forEach(x => x.classList.toggle('sel', x === b));
       say('Hallo Lotta! Wollen wir zusammen spielen?');
     }));
+    stand();
   }
   r.value = store.get('voiceRate', 0.95); p.value = store.get('voicePitch', 1.05);
   r.addEventListener('change', () => { store.set('voiceRate', +r.value); say('So schnell spreche ich jetzt.'); });

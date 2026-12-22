@@ -67,7 +67,7 @@
   }
   function startLanding() {
     phase = 'land'; runwayX = S.W + 200; idleT = 0;
-    say('Da ist schon der ' + (ziel.name === 'Berge' ? 'Flughafen in den Bergen' : ziel.name === 'Strand' ? 'Strand' : ziel.name) + '! Zieh das Flugzeug runter auf die Landebahn.');
+    say('Da ist schon ' + (ziel.name === 'Schloss' ? 'das ' : 'der ') + (ziel.name === 'Berge' ? 'Flughafen in den Bergen' : ziel.name === 'Strand' ? 'Strand' : ziel.name) + '! Zieh das Flugzeug runter auf die Landebahn.');
   }
   function land() {
     phase = 'rollout'; landed = 0; sfx.snap();

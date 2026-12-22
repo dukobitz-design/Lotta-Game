@@ -71,7 +71,9 @@
     if (!text.length) { say('Schreib zuerst etwas!'); return; }
     const w = text.join('');
     $$('span', textEl).forEach((s, i) => later(() => { s.classList.remove('pop'); void s.offsetWidth; s.classList.add('pop'); }, i * 120));
-    say(w.length === 1 ? (NAME[w] || w) : cap(w.toLowerCase()));
+    const wort = cap(w.toLowerCase());
+    // Frei getippte Wörter gibt es nicht als Aufnahme: Dann buchstabiert die Vorlesestimme, statt dass das iPad spricht.
+    say(w.length === 1 ? NAME[w] : Stimme.an() && !Stimme.hat(wort) ? text.map(c => NAME[c] + '.').join(' ') : wort);
   });
   $('#a-new').addEventListener('click', () => {
     if (!text.length && !target) { sfx.soft(); return; }

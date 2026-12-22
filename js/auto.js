@@ -144,7 +144,7 @@
       // Einsammeln
       if (!it.hit && phase === 'race' && Math.abs(it.d - (me.d + cw * .5)) < cw * .45 && Math.abs(me.ly - it.lane) < .5) {
         it.hit = true;
-        if (it.k === 'star') { stars++; me.boost = 1.3; sfx.magic(); burst(x, y, 16, ['#ffd23f', '#fff', '#ff8fc3']); if (stars <= 10) say(cap(ZAHLWORT[stars]) + (stars === 1 ? ' Stern!' : ' Sterne!')); }
+        if (it.k === 'star') { stars++; me.boost = 1.3; sfx.magic(); burst(x, y, 16, ['#ffd23f', '#fff', '#ff8fc3']); if (stars <= 10) say(stars === 1 ? 'Ein Stern!' : cap(ZAHLWORT[stars]) + ' Sterne!'); }
         else { sfx.splash(); burst(x, y + ch * .3, 18, ['#4cc9f0', '#bfe9ff', '#fff']); say('Platsch!'); }
       }
     }
@@ -203,7 +203,7 @@
       endBox.classList.add('show');
       $('#au-again').addEventListener('click', once(() => { sfx.pop(); startRace(); }));
       $('#au-new').addEventListener('click', () => { sfx.pop(); showGarage(); });
-      say('Du hast ' + (stars === 1 ? 'einen Stern' : (ZAHLWORT[stars] || stars) + ' Sterne') + ' gesammelt! Alle bekommen eine Medaille.', { queue: true });
+      say('Du hast ' + (stars === 1 ? 'einen Stern' : (ZAHLWORT[stars] || 'ganz viele') + ' Sterne') + ' gesammelt! Alle bekommen eine Medaille.', { queue: true });
     }, 2600);
   }
   function startLoop() { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }

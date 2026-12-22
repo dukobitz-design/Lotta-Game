@@ -163,7 +163,7 @@
       sl.stars.forEach(s => { if (!s.got && dist(s, { x: pt.x, y: pt.y - uw * .35 }) < uw * .6) { s.got = true; sl.got++; sfx.magic(); burst(s.x, s.y, 14, ['#ffd23f', '#fff', '#ff8fc3']); } });
       if (sl.prog >= total) {
         sl.phase = 'land'; sl.landT = 0; sl.count++; sfx.win();
-        if (sl.count >= SLIDES) { Confetti.burst(innerWidth / 2, innerHeight * .4); say('Das Einhorn ist im Regenbogen-Schloss! Du hast ' + (sl.got > 10 ? 'ganz viele' : ZAHLWORT[sl.got] || sl.got) + ' Sachen eingesammelt. ' + lobText()); playMelody([['C5', 1], ['E5', 1], ['G5', 1], ['C6', 2], ['G5', 1], ['C6', 3]], { bpm: 170 }); later(() => { if (mode === 'slide') showEnd('Nochmal rutschen', startSlide); }, 2600); }
+        if (sl.count >= SLIDES) { Confetti.burst(innerWidth / 2, innerHeight * .4); say('Das Einhorn ist im Regenbogen-Schloss! Du hast ' + (sl.got > 10 ? 'ganz viele' : sl.got === 0 ? 'keine' : sl.got === 1 ? 'eine' : ZAHLWORT[sl.got] || sl.got) + (sl.got === 1 ? ' Sache' : ' Sachen') + ' eingesammelt. ' + lobText()); playMelody([['C5', 1], ['E5', 1], ['G5', 1], ['C6', 2], ['G5', 1], ['C6', 3]], { bpm: 170 }); later(() => { if (mode === 'slide') showEnd('Nochmal rutschen', startSlide); }, 2600); }
         else later(() => { if (mode === 'slide' && sl.phase === 'land') { sl.phase = 'jump'; sl.jT = 0; } }, 900);
       }
     } else if (sl.phase === 'land') {

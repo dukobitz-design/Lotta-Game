@@ -68,7 +68,7 @@
     const d = DECO[kind];
     const n = [...items.children].filter(g => DECO[g.dataset.k].n === d.n).length;
     if (d.top) { say('Die Spitze! Wunderschön!'); Confetti.burst(innerWidth / 2, innerHeight * .2, 60); sfx.win(); return; }
-    say(n === 1 ? (['Kugel', 'Glocke', 'Zuckerstange', 'Schneeflocke'].includes(d.n) ? 'Eine ' : 'Ein ') + d.n : cap(ZAHLWORT[n] || String(n)) + ' ' + d.pl + '!');
+    say(n === 1 ? (['Kugel', 'Glocke', 'Zuckerstange', 'Schneeflocke'].includes(d.n) ? 'Eine ' : 'Ein ') + d.n : (n > 8 ? 'Ganz viele' : cap(ZAHLWORT[n])) + ' ' + d.pl + '!');
   }
   // Baum antippen: er raschelt und Schnee rieselt
   svg.addEventListener('pointerdown', e => {
