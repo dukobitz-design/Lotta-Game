@@ -61,7 +61,6 @@
   const mitte = (im, x, y, w, rot = 0, sx = 1, sy = 1) => { if (!im || im.complete === false) return; const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height; if (!iw) return; const h = w * ih / iw; ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sx, sy); ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore(); };
   function drawBee(w) {
     const f = Math.sin(T * 42) * .025;
-    ctx.fillStyle = 'rgba(50,40,90,.12)'; ctx.beginPath(); ctx.ellipse(bee.x, bee.y + w * .62, w * .28, w * .05, 0, 0, 7); ctx.fill();
     mitte(spr('bee'), bee.x, bee.y + Math.sin(T * 5) * 5, w, bee.tilt * (bee.flip ? -1 : 1), (bee.flip ? -1 : 1) * (1 + f), 1 - f);
   }
   const beeW = () => clamp(Math.min(S.W, S.H) * .2, 84, 170);
