@@ -15,7 +15,7 @@
     const all = speechSynthesis.getVoices();
     const vs = all.filter(v => /^de/i.test(v.lang)).sort((a, b) => voiceScore(b) - voiceScore(a));
     const cur = deVoice ? deVoice.voiceURI : '';
-    list.innerHTML = vs.length ? vs.map(v => `<button class="vb-row${v.voiceURI === cur ? ' sel' : ''}" data-u="${encodeURIComponent(v.voiceURI)}"><span class="vb-n">${v.name}</span><span class="vb-l">${v.lang}${/premium/i.test(v.name + v.voiceURI) ? ' · Premium' : /enhanced|erweitert/i.test(v.name + v.voiceURI) ? ' · Erweitert' : ''}</span><span class="vb-play">▶</span></button>`).join('')
+    list.innerHTML = vs.length ? vs.map(v => `<button class="vb-row${v.voiceURI === cur ? ' sel' : ''}" data-u="${encodeURIComponent(v.voiceURI)}"><span class="vb-n">${v.name}${v === vs[0] ? ' <em>empfohlen</em>' : ''}</span><span class="vb-l">${v.lang}${/premium/i.test(v.name + v.voiceURI) ? ' · Premium' : /enhanced|erweitert/i.test(v.name + v.voiceURI) ? ' · Erweitert' : ''}</span><span class="vb-play">▶</span></button>`).join('')
       : `<p class="vb-info">Keine deutschen Stimmen gefunden (${all.length} Stimmen insgesamt).</p>`;
     $$('.vb-row', list).forEach(b => b.addEventListener('click', () => {
       const u = decodeURIComponent(b.dataset.u), v = speechSynthesis.getVoices().find(x => x.voiceURI === u);
@@ -24,7 +24,7 @@
       say('Hallo Lotta! Wollen wir zusammen spielen?');
     }));
   }
-  r.value = store.get('voiceRate', 0.92); p.value = store.get('voicePitch', 1.0);
+  r.value = store.get('voiceRate', 0.95); p.value = store.get('voicePitch', 1.05);
   r.addEventListener('change', () => { store.set('voiceRate', +r.value); say('So schnell spreche ich jetzt.'); });
   p.addEventListener('change', () => { store.set('voicePitch', +p.value); say('So klingt meine Stimme jetzt.'); });
   btn.addEventListener('click', () => { render(); box.classList.add('show'); });

@@ -149,7 +149,7 @@ function svgImg(inner, vb = '0 0 200 110') {
   const key = vb + inner;
   if (_imgCache.has(key)) return _imgCache.get(key);
   const img = new Image();
-  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="400" height="220">${inner}</svg>`);
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="400" height="${Math.round(400 * vb.split(' ')[3] / vb.split(' ')[2])}">${inner}</svg>`);
   _imgCache.set(key, img);
   return img;
 }
@@ -189,15 +189,17 @@ function makeStageCanvas(host) {
 /* Hangar / Garage: Fahrzeug aussuchen → anmalen → los */
 function makeGarage(host, { kinds, question, paintSay, goLabel, onGo, cls }) {
   const wrap = document.createElement('div'); wrap.className = 'g-wrap ' + (cls || ''); host.appendChild(wrap);
+  wrap.innerHTML = `<div class="g-bg">${BACKDROP[cls] || ''}</div><div class="g-in"></div>`;
+  const box = $('.g-in', wrap);
   let kind = null, color = VCOLORS[0], decal = '';
   const prevSVG = () => `<svg viewBox="0 0 200 110">${kinds[kind].svg(color, decal)}</svg>`;
   function showPick() {
-    wrap.innerHTML = `<div class="g-q">${question}</div><div class="g-grid">${Object.entries(kinds).map(([k, v], i) =>
+    box.innerHTML = `<div class="g-q">${question}</div><div class="g-grid">${Object.entries(kinds).map(([k, v], i) =>
       `<button class="g-card" data-k="${k}" style="animation-delay:${i * .07}s"><svg viewBox="0 0 200 110">${v.svg(VCOLORS[[0, 6, 4, 8][i % 4]], '')}</svg><b>${v.name}</b></button>`).join('')}</div>`;
     $$('.g-card', wrap).forEach(b => b.addEventListener('click', () => { kind = b.dataset.k; color = VCOLORS[[0, 6, 4, 8][Object.keys(kinds).indexOf(kind) % 4]]; decal = ''; sfx.magic(); showPaint(kinds[kind].name + '! '); }));
   }
   function showPaint(pre = '') {
-    wrap.innerHTML = `<div class="g-paint"><div class="g-prev">${prevSVG()}</div>
+    box.innerHTML = `<div class="g-paint"><div class="g-prev">${prevSVG()}</div>
       <div class="g-side"><div class="g-sw">${VCOLORS.map(c => `<button class="swatch${c === color ? ' sel' : ''}" style="--c:${c}" data-c="${c}" aria-label="Farbe"></button>`).join('')}</div>
       <div class="g-dec">${DECALS.map(d => `<button class="g-decb${d === decal ? ' sel' : ''}" data-d="${d}" aria-label="Aufkleber"><svg viewBox="-16 -16 32 32">${d ? decalSVG(d, 0, 0, 26) : `<path d="M-9-9 9 9M9-9-9 9" stroke="#c8b8e8" stroke-width="4" stroke-linecap="round"/>`}</svg></button>`).join('')}</div>
       <button class="g-go" aria-label="${goLabel}">${ICON.check}<b>${goLabel}</b></button></div></div>`;

@@ -25,36 +25,75 @@ function audio() {
 }
 document.addEventListener('pointerdown', () => audio(), { passive: true });
 
+// Alle Töne laufen durch eine gemeinsame Kette: weicher Hall und Begrenzer, damit nichts schrill klingt.
+let bus = null, noiseBuf = null;
+function soundBus(a) {
+  if (bus && bus.a === a) return bus.in;
+  const inp = a.createGain(), lim = a.createDynamicsCompressor(), wet = a.createGain();
+  lim.threshold.value = -14; lim.ratio.value = 6;
+  wet.gain.value = .22;
+  inp.connect(lim); lim.connect(a.destination);
+  try {
+    const len = Math.floor(a.sampleRate * .9), ir = a.createBuffer(2, len, a.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+    const rev = a.createConvolver(), lp = a.createBiquadFilter(); rev.buffer = ir; lp.type = 'lowpass'; lp.frequency.value = 3200;
+    inp.connect(lp); lp.connect(rev); rev.connect(wet); wet.connect(lim);
+  } catch (e) {}
+  bus = { a, in: inp }; return inp;
+}
+// Ein Ton wie auf einem kleinen Xylophon: Grundton plus schnell verklingende Obertöne.
+function pling(a, f, t, dur, type, vol, slide, out) {
+  const soft = type === 'sine' || type === 'triangle', ring = soft && !slide && dur >= .09 ? dur * 2.6 : dur;
+  const g = a.createGain(), nodes = [];
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + ring);
+  let dst = g;
+  if (!soft) { const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1500; lp.connect(g); dst = lp; }
+  g.connect(out);
+  const osc = (freq, amp, d, ty) => {
+    const o = a.createOscillator(), h = a.createGain(); o.type = ty; o.frequency.setValueAtTime(freq, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq * slide), t + dur);
+    h.gain.setValueAtTime(amp, t); h.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(h); h.connect(dst); o.start(t); o.stop(t + d + .03); nodes.push(o);
+  };
+  osc(f, 1, ring, soft ? 'sine' : type);
+  if (soft) { osc(f * 2, .16, ring * .6, 'sine'); if (f < 1400) osc(f * 4, .12, Math.min(.07, ring), 'sine'); }
+  return nodes;
+}
 function tone(notes, { dur = 0.14, type = 'sine', vol = 0.16, gap = 0.09, slide = 0 } = {}) {
   if (!soundOn) return;
   const a = audio(); if (!a) return;
-  let t = a.currentTime + 0.01;
-  for (const f of notes) {
-    const o = a.createOscillator(), g = a.createGain();
-    o.type = type; o.frequency.setValueAtTime(f, t);
-    if (slide) o.frequency.exponentialRampToValueAtTime(f * slide, t + dur);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(vol, t + 0.015);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(a.destination);
-    o.start(t); o.stop(t + dur + 0.03);
-    t += gap;
-  }
+  const out = soundBus(a); let t = a.currentTime + .005;
+  for (const f of notes) { pling(a, f, t, dur, type, vol, slide, out); t += gap; }
+}
+// Rauschen für Wasser und Wind: gleitet von einer Tonhöhe zur anderen
+function whoosh({ from = 400, to = 1800, dur = .3, vol = .12, q = 1.2 } = {}) {
+  if (!soundOn) return;
+  const a = audio(); if (!a) return;
+  if (!noiseBuf) { noiseBuf = a.createBuffer(1, a.sampleRate, a.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const n = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime + .005;
+  n.buffer = noiseBuf; n.loop = true; f.type = 'bandpass'; f.Q.value = q;
+  f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + dur);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * .25); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  n.connect(f); f.connect(g); g.connect(soundBus(a)); n.start(t, Math.random() * .5); n.stop(t + dur + .05);
 }
 const sfx = {
+  touch: () => tone([1320], { dur: .035, vol: .035 }),
   tap: () => tone([990], { dur: .05, vol: .06 }),
-  pop: () => tone([620], { dur: .09, type: 'triangle', slide: 1.6 }),
+  pop: () => tone([420], { dur: .11, type: 'triangle', slide: 2.1, vol: .2 }),
   snap: () => tone([523, 784], { dur: .11, type: 'triangle', gap: .07 }),
-  click: () => tone([300, 450], { dur: .06, type: 'square', vol: .05, gap: .04 }),
-  poof: () => tone([500], { dur: .25, type: 'sine', slide: .3, vol: .12 }),
-  soft: () => tone([392, 330], { dur: .16, type: 'sine', vol: .1, gap: .13 }),
-  win: () => tone([523, 659, 784, 1047, 1319], { dur: .22, type: 'triangle', gap: .1 }),
-  toot: () => tone([392, 392], { dur: .3, type: 'sawtooth', vol: .06, gap: .38 }),
-  magic: () => tone([1047, 1319, 1568, 2093], { dur: .12, type: 'sine', vol: .07, gap: .05 })
+  click: () => tone([660, 880], { dur: .05, vol: .08, gap: .04 }),
+  poof: () => { whoosh({ from: 1400, to: 300, dur: .35, vol: .2 }); tone([420], { dur: .25, slide: .4, vol: .1 }); },
+  splash: () => { whoosh({ from: 700, to: 2600, dur: .16, vol: .22, q: .7 }); setTimeout(() => whoosh({ from: 2200, to: 500, dur: .4, vol: .16, q: .7 }), 90); },
+  swish: () => whoosh({ from: 350, to: 2200, dur: .32, vol: .1 }),
+  soft: () => tone([392, 330], { dur: .16, type: 'sine', vol: .12, gap: .13 }),
+  win: () => { tone([523, 659, 784, 1047, 1319], { dur: .2, type: 'triangle', gap: .09, vol: .15 }); setTimeout(() => tone([1568, 2093, 2637], { dur: .1, vol: .04, gap: .06 }), 460); },
+  toot: () => tone([392, 392], { dur: .3, type: 'sawtooth', vol: .08, gap: .38 }),
+  magic: () => tone([1047, 1319, 1568, 2093], { dur: .12, type: 'sine', vol: .08, gap: .05 })
 };
 
 /* ---------- Sprache ---------- */
-// Sucht die schönste deutsche Stimme: Premium > Erweitert > bekannte Apple-Stimmen > Rest.
+// Sucht die angenehmste deutsche Stimme. Safari zeigt nur die eingebauten Stimmen:
+// Anna, Helena, Martin klingen am menschlichsten, die „Eloquence“-Stimmen (Eddy, Flo, Reed …) blechern.
 let deVoice = null;
 function voiceScore(v) {
   const n = (v.name + ' ' + v.voiceURI).toLowerCase();
@@ -62,9 +101,12 @@ function voiceScore(v) {
   if (/^de[-_]de/i.test(v.lang)) s += 30; else if (/^de/i.test(v.lang)) s += 15; else return -1;
   if (/premium/.test(n)) s += 60;
   if (/enhanced|erweitert|verbessert/.test(n)) s += 45;
+  if (/siri/.test(n)) s += 50;
   if (/neural|natural|online/.test(n)) s += 40;
-  if (/anna|helena|petra|marlene|katja|vicki|sandy|shelley|flo/.test(n)) s += 12;
-  if (/eloquence|grandma|grandpa|rocko|reed|eddy|compact|whisper|bad news|bells|bubbles|jester|organ|superstar|trinoids|zarvox|boing|albert|cellos|wobble/.test(n)) s -= 40;
+  if (/anna|helena|petra|marlene|katja|vicki|viktor|markus|yannick|martin/.test(n)) s += 12;
+  if (/anna|helena/.test(n)) s += 3;
+  if (/super-?compact/.test(n)) s -= 6;
+  if (/eloquence|grandma|grandpa|\b(rocko|reed|eddy|flo|sandy|shelley)\b|oma|opa|whisper|bad news|bells|bubbles|jester|organ|superstar|trinoids|zarvox|boing|albert|cellos|wobble/.test(n)) s -= 60;
   if (/google/.test(n)) s += 8;
   return s;
 }
@@ -74,7 +116,7 @@ function pickVoice() {
   const chosen = store.get('voiceURI', '');
   const mine = chosen && all.find(v => v.voiceURI === chosen);
   if (mine) { deVoice = mine; return; }
-  const vs = all.filter(v => voiceScore(v) >= 0);
+  const vs = all.filter(v => /^de/i.test(v.lang));
   vs.sort((a, b) => voiceScore(b) - voiceScore(a));
   deVoice = vs[0] || null;
 }
@@ -83,24 +125,53 @@ if ('speechSynthesis' in window) {
   try { speechSynthesis.addEventListener('voiceschanged', pickVoice); } catch (e) { speechSynthesis.onvoiceschanged = pickVoice; }
   setTimeout(pickVoice, 500); setTimeout(pickVoice, 2000);
 }
-// Natürlicher: ruhiges Tempo, keine künstlich hochgedrehte Stimme.
-function say(text, { queue = false } = {}) {
+// Wörter, die deutsche Stimmen falsch lesen, werden nur für die Stimme anders geschrieben.
+const AUSSPRACHE = [
+  [/Kitesurfen/g, 'Keitsörfen'], [/Kiteloop/g, 'Keitluup'], [/kiten/g, 'keiten'], [/Kite/g, 'Keit'],
+  [/Wingfoiler/g, 'Wing-Feuler'], [/Chame/g, 'Tschahme'], [/La Ventana/g, 'La Wentahna'],
+  [/\bM+h?\b/gi, 'Njam'], [/\bHm+\b/g, 'Oh'], [/Roo?a+r/gi, 'Roar'],
+  [/([a-zäöü])\1{2,}/gi, '$1']
+];
+function sprechText(t) {
+  t = String(t); for (const [a, b] of AUSSPRACHE) t = t.replace(a, b);
+  return t.replace(/!+/g, '!').replace(/\s+/g, ' ').trim();
+}
+// Jeder Satz wird einzeln gesprochen: So entstehen Atempausen, und Fragen, Freude und
+// Erklärungen klingen leicht unterschiedlich statt alles in einem Ton.
+let sayTimer = 0, sayUtts = [], lastSaid = '', labelUntil = 0;
+function say(text, { queue = false, label = false } = {}) {
   if (!soundOn || !('speechSynthesis' in window) || !text) return;
   try {
     if (!deVoice) pickVoice();
-    if (!queue) speechSynthesis.cancel();
-    const t = String(text).replace(/!+/g, '!').replace(/\s+/g, ' ').trim();
-    const u = new SpeechSynthesisUtterance(t);
-    u.lang = deVoice ? deVoice.lang : 'de-DE'; if (deVoice) u.voice = deVoice;
-    const good = deVoice && voiceScore(deVoice) >= 70;
-    u.rate = store.get('voiceRate', good ? 0.95 : 0.92); u.pitch = store.get('voicePitch', 1.0);
+    const now = performance.now();
+    // Der Name des Spiels („Einhorn“) darf ausreden, bevor die Begrüßung kommt.
+    if (!label && now < labelUntil) queue = true;
+    labelUntil = label ? now + 1100 : 0;
+    if (!label && String(text).length > 14) lastSaid = text;
+    const rate = store.get('voiceRate', .95), pitch = store.get('voicePitch', 1.05);
+    const utts = (sprechText(text).match(/[^.!?]+[.!?]*/g) || []).map(x => x.trim()).filter(x => /[\wäöüß]/i.test(x)).map(x => {
+      const u = new SpeechSynthesisUtterance(x);
+      u.lang = deVoice ? deVoice.lang : 'de-DE'; if (deVoice) u.voice = deVoice;
+      const frage = /\?$/.test(x), freude = /!$/.test(x) && x.length < 28;
+      u.pitch = clamp(pitch + (frage ? .05 : freude ? .1 : 0), .5, 2);
+      u.rate = clamp(rate * (x.length > 45 ? .96 : freude ? 1.03 : 1), .5, 1.5);
+      return u;
+    });
+    const go = () => { sayTimer = 0; utts.forEach(u => speechSynthesis.speak(u)); };
+    if (queue && !sayTimer) { sayUtts = sayUtts.concat(utts).slice(-20); go(); return; }
+    if (queue) { const first = sayUtts; clearTimeout(sayTimer); sayUtts = first.concat(utts); sayTimer = setTimeout(() => { sayTimer = 0; sayUtts.forEach(u => speechSynthesis.speak(u)); }, 40); return; }
+    // Neues verdrängt Altes, auch wenn das Alte noch in der kurzen Wartezeit steckt.
+    clearTimeout(sayTimer); speechSynthesis.cancel(); sayUtts = utts;
     // iOS verschluckt manchmal das erste Wort direkt nach cancel()
-    if (!queue) setTimeout(() => speechSynthesis.speak(u), 40); else speechSynthesis.speak(u);
+    sayTimer = setTimeout(go, 40);
   } catch (e) {}
 }
+// Auf die Frage tippen: noch einmal vorlesen
+document.addEventListener('click', e => { if (e.target.closest('.k-q, .g-q, .un-bubble') && lastSaid) { sfx.tap(); say(lastSaid); } });
 const ZAHLWORT = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn'];
-const LOB = ['Super!', 'Toll gemacht!', 'Prima!', 'Klasse!', 'Juhu!', 'Wunderbar!', 'Spitze!', 'Das hast du toll gemacht!'];
-const lobText = () => pick(LOB);
+const LOB = ['Super!', 'Toll gemacht!', 'Prima!', 'Klasse!', 'Juhu!', 'Wunderbar!', 'Spitze!', 'Das hast du toll gemacht!', 'Du kannst das richtig gut!'];
+let letztesLob = '';
+const lobText = () => { let l; do l = pick(LOB); while (l === letztesLob); return (letztesLob = l); };
 
 /* ---------- Konfetti ---------- */
 const Confetti = (() => {
@@ -118,6 +189,15 @@ const Confetti = (() => {
     }
     if (!raf) raf = requestAnimationFrame(step);
   }
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  function spark(x, y, n = 7) {
+    if (calm.matches || parts.length > 160) return;
+    for (let i = 0; i < n; i++) {
+      const a = i / n * Math.PI * 2 + Math.random() * .5, s = 2.5 + Math.random() * 2.5;
+      parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 1, r: 4 + Math.random() * 4, c: COLS[rand(0, COLS.length - 1)], rot: Math.random() * 6, vr: .1, life: 22 + Math.random() * 10, k: 'star', g: .06 });
+    }
+    if (!raf) raf = requestAnimationFrame(step);
+  }
   function star(r) { ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, rr = i % 2 ? r * .45 : r; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); }
   function heart(r) { ctx.beginPath(); ctx.moveTo(0, r * .9); ctx.bezierCurveTo(-r * 1.4, 0, -r * .7, -r * 1.1, 0, -r * .35); ctx.bezierCurveTo(r * .7, -r * 1.1, r * 1.4, 0, 0, r * .9); ctx.fill(); }
   function step() {
@@ -125,15 +205,15 @@ const Confetti = (() => {
     ctx.clearRect(0, 0, c.width, c.height);
     parts = parts.filter(p => p.life-- > 0 && p.y < innerHeight + 50);
     for (const p of parts) {
-      p.vy += .32; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      p.vy += p.g || .32; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.rot += p.vr;
       ctx.save(); ctx.translate(p.x * d, p.y * d); ctx.rotate(p.rot); ctx.fillStyle = p.c;
-      const r = p.r * d;
+      const r = p.r * d * Math.min(1, p.life / 14);
       if (p.k === 'star') star(r); else if (p.k === 'heart') heart(r * .8); else ctx.fillRect(-r / 2, -r / 4, r, r / 2);
       ctx.restore();
     }
     raf = parts.length ? requestAnimationFrame(step) : (ctx.clearRect(0, 0, c.width, c.height), null);
   }
-  return { burst };
+  return { burst, spark };
 })();
 
 /* ---------- Gedrückt-halten-Knopf (Elternschutz) ---------- */
@@ -237,6 +317,17 @@ function showScreen(name) {
   if (nx && nx.enter) nx.enter();
 }
 
+// Übergang ins Spiel: ein bunter Kreis wächst aus der Kachel und gibt dann das Spiel frei.
+function irisTo(name, el) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { showScreen(name); return; }
+  const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+  const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  const d = document.createElement('div'); d.className = 'iris';
+  d.style.cssText = `left:${x}px;top:${y}px;--k:${far / 50 + .2};background:${getComputedStyle(el).getPropertyValue('--b') || '#ff8fb5'}`;
+  document.body.appendChild(d); sfx.swish();
+  setTimeout(() => { showScreen(name); d.classList.add('out'); setTimeout(() => d.remove(), 320); }, 330);
+}
+
 /* ---------- SVG-Szenen: Dinge mit dem Finger verschieben ---------- */
 function svgPt(svg, x, y) { const p = svg.createSVGPoint(); p.x = x; p.y = y; return p.matrixTransform(svg.getScreenCTM().inverse()); }
 function setPos(g, x, y) {
@@ -279,9 +370,7 @@ function playMelody(seq, { bpm = 100, type = 'triangle', vol = .12 } = {}) {
   let t = a.currentTime + .05; const beat = 60 / bpm; const nodes = [];
   for (const [n, d] of seq) {
     if (n) {
-      const o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.value = NOTE[n];
-      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + d * beat * .95);
-      o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d * beat); nodes.push(o);
+      nodes.push(...pling(a, NOTE[n], t, Math.max(.2, d * beat * .6), type, vol, 0, soundBus(a)));
     }
     t += d * beat;
   }
@@ -294,7 +383,7 @@ function stopMelody() { if (melodyStop) { melodyStop(); melodyStop = null; } }
    Knöpfe lösen hier beim Loslassen aus, auch wenn der Finger etwas verrutscht,
    und zeigen schon beim Berühren, dass sie gedrückt sind. */
 (() => {
-  const SEL = 'button, .tile, [data-go], [data-say], #title';
+  const SEL = 'button, .tile, [data-go], [data-say], #title, .k-q, .g-q';
   let cur = null, mute = null, muteUntil = 0;
   const clear = () => { if (cur) { cur.el.classList.remove('pressed'); cur = null; } };
   document.addEventListener('pointerdown', e => {
@@ -302,7 +391,7 @@ function stopMelody() { if (melodyStop) { melodyStop(); melodyStop = null; } }
     const el = e.target.closest(SEL);
     if (!el || el.disabled) { clear(); return; }
     cur = { el, id: e.pointerId, x: e.clientX, y: e.clientY };
-    el.classList.add('pressed');
+    el.classList.add('pressed'); sfx.touch(); Confetti.spark(e.clientX, e.clientY);
   }, true);
   document.addEventListener('pointerup', e => {
     if (!cur || e.pointerId !== cur.id) return;

@@ -23,19 +23,19 @@
   // Szene: Himmel, Schnee, Baum
   const tiers = [[500, 75, 650, 250, 350, 250], [500, 170, 710, 410, 290, 410], [500, 300, 780, 575, 220, 575]];
   svg.innerHTML = `
-    <defs><linearGradient id="xsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2d6e"/><stop offset="1" stop-color="#6c5bb5"/></linearGradient>
+    <defs><linearGradient id="xsky" gradientUnits="userSpaceOnUse" x1="0" y1="-250" x2="0" y2="620"><stop offset="0" stop-color="#2b2d6e"/><stop offset="1" stop-color="#6c5bb5"/></linearGradient>
     <linearGradient id="xtree" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3fbf6a"/><stop offset="1" stop-color="#1f8a4c"/></linearGradient></defs>
-    <rect width="1000" height="700" fill="url(#xsky)"/>
+    <rect x="-1000" y="-1000" width="3000" height="3000" fill="url(#xsky)"/><circle cx="860" cy="110" r="95" fill="#fff6c9" opacity=".12"/><circle cx="860" cy="110" r="74" fill="#fff6c9" opacity=".18"/>
     <circle cx="860" cy="110" r="55" fill="#fff6c9"/><circle cx="840" cy="100" r="55" fill="url(#xsky)" opacity="0"/>
-    <g fill="#fff" opacity=".8">${Array.from({ length: 30 }, (_, i) => `<circle cx="${(i * 137) % 1000}" cy="${(i * 71) % 330}" r="${1.5 + (i % 3)}"/>`).join('')}</g>
-    <path d="M0 600Q250 560 500 600T1000 590V700H0z" fill="#eef6ff"/>
+    <g fill="#fff" opacity=".8">${Array.from({ length: 80 }, (_, i) => `<circle cx="${(i * 137) % 1900 - 450}" cy="${(i * 71) % 760 - 420}" r="${1.5 + (i % 3)}"/>`).join('')}</g>
+    <path d="M-1000 560Q-500 470 0 556T1000 540T2000 560V2000H-1000z" fill="#cfdcf7"/><g transform="translate(80 560) scale(1)"><rect x="-50" y="-60" width="100" height="70" fill="#ff9eb5" stroke="#4a3560" stroke-width="4"/><path d="M-66-56 0-112 66-56z" fill="#fff" stroke="#4a3560" stroke-width="4" stroke-linejoin="round"/><rect x="-34" y="-42" width="24" height="24" rx="4" fill="#ffe066" stroke="#4a3560" stroke-width="3"/><rect x="10" y="-42" width="24" height="24" rx="4" fill="#ffe066" stroke="#4a3560" stroke-width="3"/><path d="M-12 10v-22a12 12 0 0 1 24 0v22z" fill="#9b5de5" stroke="#4a3560" stroke-width="3"/></g><g transform="translate(930 556) scale(0.85)"><rect x="-50" y="-60" width="100" height="70" fill="#9fd8ff" stroke="#4a3560" stroke-width="4"/><path d="M-66-56 0-112 66-56z" fill="#fff" stroke="#4a3560" stroke-width="4" stroke-linejoin="round"/><rect x="-34" y="-42" width="24" height="24" rx="4" fill="#ffe066" stroke="#4a3560" stroke-width="3"/><rect x="10" y="-42" width="24" height="24" rx="4" fill="#ffe066" stroke="#4a3560" stroke-width="3"/><path d="M-12 10v-22a12 12 0 0 1 24 0v22z" fill="#9b5de5" stroke="#4a3560" stroke-width="3"/></g><g transform="translate(-150 556) scale(0.8)"><rect x="-50" y="-60" width="100" height="70" fill="#ffd98a" stroke="#4a3560" stroke-width="4"/><path d="M-66-56 0-112 66-56z" fill="#fff" stroke="#4a3560" stroke-width="4" stroke-linejoin="round"/><rect x="-34" y="-42" width="24" height="24" rx="4" fill="#ffe066" stroke="#4a3560" stroke-width="3"/><rect x="10" y="-42" width="24" height="24" rx="4" fill="#ffe066" stroke="#4a3560" stroke-width="3"/><path d="M-12 10v-22a12 12 0 0 1 24 0v22z" fill="#9b5de5" stroke="#4a3560" stroke-width="3"/></g><path d="M-1000 610Q-500 570 0 600Q250 560 500 600T1000 590T2000 600V2000H-1000z" fill="#f4f9ff"/>
     <rect x="455" y="570" width="90" height="75" rx="8" fill="#8d5524" stroke="${KK}" stroke-width="4"/>
     ${tiers.slice().reverse().map(t => `<path d="M${t[0]} ${t[1]}L${t[2]} ${t[3]}Q${t[0]} ${t[3] + 30} ${t[4]} ${t[5]}Z" fill="url(#xtree)" stroke="#16683a" stroke-width="5" stroke-linejoin="round"/>`).join('')}
     <g id="x-lights">${(() => { let s = ''; const cols = ['#ff4d6d', '#ffd23f', '#4cc9f0', '#ff8fc3', '#8ac926']; let k = 0;
-      [[380, 240, 640, 210], [320, 395, 700, 360], [250, 555, 770, 520]].forEach(([x1, y1, x2, y2]) => { for (let i = 0; i <= 9; i++) { const t = i / 9; const x = x1 + (x2 - x1) * t, y = y1 + (y2 - y1) * t + Math.sin(t * Math.PI) * 30; s += `<circle class="bulb" style="animation-delay:${(k % 5) * .2}s" cx="${x}" cy="${y}" r="9" fill="${cols[k++ % 5]}"/>`; } });
+      [[384, 222, 606, 196], [330, 372, 652, 340], [270, 536, 716, 502]].forEach(([x1, y1, x2, y2]) => { for (let i = 0; i <= 9; i++) { const t = i / 9; const x = x1 + (x2 - x1) * t, y = y1 + (y2 - y1) * t + Math.sin(t * Math.PI) * 30; s += `<circle class="bulb" style="animation-delay:${(k % 5) * .2}s" cx="${x}" cy="${y}" r="9" fill="${cols[k++ % 5]}"/>`; } });
       return s; })()}</g>
     <g id="x-items"></g>
-    <g class="x-snow">${Array.from({ length: 40 }, (_, i) => `<circle cx="${(i * 97) % 1000}" cy="-10" r="${3 + (i % 4)}" fill="#fff" style="animation-delay:${-(i * .37) % 8}s;animation-duration:${6 + (i % 5)}s"/>`).join('')}</g>`;
+    <g class="x-snow">${Array.from({ length: 60 }, (_, i) => `<circle cx="${(i * 97) % 1700 - 350}" cy="-10" r="${3 + (i % 4)}" fill="#fff" style="animation-delay:${-(i * .37) % 8}s;animation-duration:${6 + (i % 5)}s"/>`).join('')}</g>`;
   host.appendChild(svg);
   const items = svg.querySelector('#x-items');
   let lights = false;

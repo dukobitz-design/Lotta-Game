@@ -128,7 +128,7 @@
       if (!it.hit && phase === 'race' && Math.abs(it.d - (me.d + cw * .5)) < cw * .45 && Math.abs(me.ly - it.lane) < .5) {
         it.hit = true;
         if (it.k === 'star') { stars++; me.boost = 1.3; sfx.magic(); burst(x, y, 16, ['#ffd23f', '#fff', '#ff8fc3']); if (stars <= 10) say(cap(ZAHLWORT[stars]) + (stars === 1 ? ' Stern!' : ' Sterne!')); }
-        else { sfx.poof(); burst(x, y + ch * .3, 18, ['#4cc9f0', '#bfe9ff', '#fff']); say('Platsch!'); }
+        else { sfx.splash(); burst(x, y + ch * .3, 18, ['#4cc9f0', '#bfe9ff', '#fff']); say('Platsch!'); }
       }
     }
     // Autos (hintere Spur zuerst)
@@ -154,7 +154,7 @@
     racers.slice().reverse().forEach(r => { ctx.fillStyle = r.me ? car.color : r.color; ctx.strokeStyle = '#4a3560'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(bx + bw * Math.min(1, r.d / LEN), by, r.me ? 12 : 9, 0, 7); ctx.fill(); ctx.stroke(); });
     // Sterne-Zähler
     ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(W - 120, 8, 108, 40, 20) : ctx.rect(W - 120, 8, 108, 40); ctx.fill();
-    starShape(W - 94, 28, 14, '#ffd23f'); ctx.fillStyle = '#4a3560'; ctx.font = '900 28px ui-rounded, system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(stars, W - 70, 29);
+    starShape(W - 94, 28, 14, '#ffd23f'); ctx.fillStyle = '#4a3560'; ctx.font = '900 28px Fredoka, ui-rounded, system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(stars, W - 70, 29);
     // Ampel
     if (phase === 'count' || (phase === 'race' && countdown > -1)) {
       if (phase === 'race') countdown -= dt;

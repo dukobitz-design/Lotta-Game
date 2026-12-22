@@ -10,15 +10,16 @@
   const COLORS = ['#ff5d8f', '#e63946', '#ff8c1a', '#ffd23f', '#6cc551', '#2bb3a3', '#4cc9f0', '#3d8bfd', '#9b5de5', '#c77dff', '#8d5524', '#222222'];
   const CX = 500, CY = 300, R = 125;
   svg.innerHTML = `
-    <defs><linearGradient id="fwall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe3f1"/><stop offset="1" stop-color="#e3d1ff"/></linearGradient>
+    <defs><linearGradient id="fwall" gradientUnits="userSpaceOnUse" x1="0" y1="-100" x2="1000" y2="800"><stop offset="0" stop-color="#ffe3f1"/><stop offset="1" stop-color="#e3d1ff"/></linearGradient>
       <radialGradient id="fmirror" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d6ecff"/></radialGradient></defs>
-    <rect width="1000" height="700" fill="url(#fwall)"/>
-    <g opacity=".5">${Array.from({ length: 10 }, (_, i) => `<path d="${T.star(60 + i * 100, i % 2 ? 60 : 640, 14, 6)}" fill="#fff"/>`).join('')}</g>
+    <rect x="-1000" y="-1000" width="3000" height="3000" fill="url(#fwall)"/>
+    <g opacity=".6">${Array.from({ length: 40 }, (_, i) => `<path d="${T.star(-650 + (i % 10) * 250 + (Math.floor(i / 10) % 2) * 125, -220 + Math.floor(i / 10) * 260, 13, 6)}" fill="#fff"/>`).join('')}</g>
     <ellipse cx="${CX}" cy="330" rx="330" ry="300" fill="url(#fmirror)" stroke="#ffd23f" stroke-width="18"/>
     <ellipse cx="${CX}" cy="330" rx="330" ry="300" fill="none" stroke="#e8a200" stroke-width="4"/>
+    <g>${Array.from({ length: 14 }, (_, i) => { const a = Math.PI * (1.02 + i * .96 / 13); return `<circle class="f-bulb" style="animation-delay:${(i % 3) * .4}s" cx="${CX + Math.cos(a) * 352}" cy="${330 + Math.sin(a) * 322}" r="13" fill="#fff6c9" stroke="#ffb703" stroke-width="3"/>`; }).join('')}</g>
     <g id="f-hairback"></g>
-    <path d="M${CX - 175} 700q0-170 175-170t175 170z" fill="#4cc9f0" stroke="${KK}" stroke-width="5"/>
-    <path d="M${CX - 175} 700q0-170 175-170t175 170z" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="2 24" opacity=".8"/>
+    <path d="M${CX - 175} 1500V700q0-170 175-170t175 170V1500z" fill="#4cc9f0" stroke="${KK}" stroke-width="5"/>
+    <path d="M${CX - 175} 1500V700q0-170 175-170t175 170V1500" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="2 24" opacity=".8"/>
     <rect id="f-neck" x="${CX - 32}" y="${CY + 105}" width="64" height="80" rx="20" stroke="${KK}" stroke-width="4"/>
     <ellipse id="f-face" cx="${CX}" cy="${CY}" rx="${R - 5}" ry="${R + 10}" stroke="${KK}" stroke-width="5"/>
     <ellipse id="f-earl" cx="${CX - R + 2}" cy="${CY + 10}" rx="20" ry="28" stroke="${KK}" stroke-width="4"/>
@@ -34,6 +35,7 @@
     <path id="f-lips" d="M${CX - 32} ${CY + 80}q16-14 32-4 16-10 32 4-14 26-32 26t-32-26z" fill="#e98a96" stroke="${KK}" stroke-width="4" stroke-linejoin="round"/>
     <path d="M${CX - 28} ${CY + 82}q28 10 56 0" stroke="${KK}" stroke-width="3" fill="none"/>
     <g id="f-hairfront"></g>
+    <g pointer-events="none"><rect x="-1000" y="676" width="3000" height="1500" fill="#ffb3cf"/><rect x="-1000" y="664" width="3000" height="26" rx="8" fill="#fff" stroke="#f08bb5" stroke-width="4"/></g>
     <g id="f-foam"></g>
     <g id="f-acc"></g>
     <g id="f-fx"></g>
@@ -109,12 +111,12 @@
     `<g>${[0, 60, 120, 180, 240, 300].map(a => `<circle cx="${Math.cos(a * Math.PI / 180) * 18}" cy="${Math.sin(a * Math.PI / 180) * 18}" r="14" fill="#c77dff" stroke="${KK}" stroke-width="3"/>`).join('')}<circle r="12" fill="#ffd23f" stroke="${KK}" stroke-width="3"/></g>`
   ];
   let tool = 'shampoo', color = COLORS[0], accIdx = 0;
-  function setTool(t) {
+  function setTool(t, still) {
     tool = t;
     $$('.f-tool', toolsEl).forEach(b => b.classList.toggle('sel', b.dataset.t === t));
     colorsEl.classList.toggle('show', !!TOOLS[t].color);
     cursor.innerHTML = `<g transform="scale(1.4)">${TOOLS[t].svg}</g>`;
-    say(TOOLS[t].say);
+    if (!still) say(TOOLS[t].say);
   }
   Object.entries(TOOLS).forEach(([k, t]) => {
     const b = document.createElement('button'); b.className = 'btn f-tool'; b.dataset.t = k; b.setAttribute('aria-label', t.say);
@@ -217,6 +219,6 @@
   const end = e => { if (!active || e.pointerId !== active.pid) return; active = null; cursor.setAttribute('opacity', 0); };
   svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
 
-  newClient(); setTool('shampoo');
-  registerScreen('friseur', { enter() { setTimeout(() => say('Willkommen im Friseursalon! Such dir ein Werkzeug aus.'), 400); } });
+  newClient(); setTool('shampoo', true);
+  registerScreen('friseur', { enter() { setTimeout(() => say('Hallo im Friseursalon! Womit fangen wir an?'), 400); } });
 })();

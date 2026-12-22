@@ -25,11 +25,12 @@
     return `<svg viewBox="0 0 160 110"><rect width="160" height="80" fill="${sp.sky[0]}"/><circle cx="134" cy="18" r="10" fill="#ffd23f"/>${hills}<rect y="80" width="160" height="30" fill="${sp.sea}"/><path d="M0 84q10-4 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/></svg>`;
   };
 
-  const sayK = t => say(String(t).replace(/Kitesurfen/g, 'Keitsörfen').replace(/Kiteloop/g, 'Keitluup').replace(/kiten/g, 'keiten').replace(/Kite/g, 'Keit'));
+  const sayK = t => say(t);   // Aussprache von „Kite“ steht zentral in common.js
   let wind = null, kiteSize = 0, kiteCol = KCOLORS[0], phase = 'setup', raf = 0, last = 0, tries = 0;
   const S = makeStageCanvas(stage); const { ctx } = S; S.cv.style.display = 'none';
 
   /* ---------- Start: Wind anschauen und Kite aussuchen ---------- */
+  const kbg = document.createElement('div'); kbg.className = 'g-bg k-bg'; kbg.innerHTML = BACKDROP.strand; stage.insertBefore(kbg, stage.firstChild);
   const setup = document.createElement('div'); setup.className = 'k-setup'; stage.appendChild(setup);
   const kiteSVG = (c, s = 1) => `<svg viewBox="0 0 120 70"><path d="M8 50C14 16 40 4 60 4s46 12 52 46c-10-8-20-12-26-12-8 0-14 4-26 4s-18-4-26-4c-6 0-16 4-26 12z" fill="${c}" stroke="#4a3560" stroke-width="4" stroke-linejoin="round"/><path d="M34 10c4 10 6 20 6 30M60 4v38M86 10c-4 10-6 20-6 30" stroke="#fff" stroke-width="3" opacity=".7" fill="none"/></svg>`;
   function windScene(w) {
@@ -61,7 +62,7 @@
       <div class="k-q">Wie stark weht der Wind? Welcher Kite passt?</div>
       <div class="k-sizes">${SIZES.map(s => `<button class="k-size" data-s="${s}"><span style="--ks:${.5 + SIZES.indexOf(s) * .17}">${kiteSVG(kiteCol)}</span><b>${s} m</b></button>`).join('')}</div>`;
     $$('.k-size', setup).forEach(b => b.addEventListener('click', () => chooseSize(+b.dataset.s, b)));
-    sayK('Schau mal, wie der Wind weht in ' + spot.name + '! Heute ist ' + wind.name + '. Welchen Kite nimmst du? Bei viel Wind nimmt man einen kleinen Kite, bei wenig Wind einen großen.');
+    sayK('Schau mal, heute ist ' + wind.name + '! Viel Wind, kleiner Kite. Wenig Wind, großer Kite. Welchen nimmst du?');
   }
   function chooseSize(s, b) {
     if (s === wind.size) {
@@ -75,8 +76,7 @@
     if (tries >= 2) $$('.k-size', setup).forEach(x => x.classList.toggle('glow', +x.dataset.s === wind.size));
   }
   function showColors() {
-    setup.innerHTML = `${windScene(wind)}
-      <div class="k-q">Welche Farbe hat dein Kite?</div>
+    setup.innerHTML = `<div class="k-q">Welche Farbe hat dein Kite?</div>
       <div class="k-prev">${kiteSVG(kiteCol)}<b>${kiteSize} m</b></div>
       <div class="k-cols">${KCOLORS.map(c => `<button class="swatch${c === kiteCol ? ' sel' : ''}" style="--c:${c}" data-c="${c}" aria-label="Farbe"></button>`).join('')}</div>
       <button class="g-go" id="ki-go">${ICON.check}<b>Los!</b></button>`;
@@ -101,7 +101,7 @@
   function startRide() {
     setup.style.display = 'none'; S.cv.style.display = 'block'; S.resize(); 
     phase = 'ride'; lane = 1; ly = 1; tgt = 1; loopT = 0; jumpHints = 0; d = 0; speed = wind.speed; items = []; parts = []; saved = 0; hint = 0; jumpT = 0; bumpT = 0; nextSpawn = 400; followers = []; sayT = 0; beach = null;
-    sayK('Los geht\'s! Leg den Finger aufs Wasser und zieh ihn hoch und runter, dann fährst du mit. Wisch ganz schnell nach oben, dann springst du über ' + (spot.jump === 'net' ? 'die Fischernetze' : 'die Haie') + '. Je schneller du wischst, desto höher. Rette die Delfinbabys!');
+    sayK('Los geht es! Fahr mit dem Finger hoch und runter. Wisch schnell nach oben, dann springst du! Rette die Delfinbabys!');
     last = 0; startLoop();
   }
   let down = false;
@@ -151,8 +151,8 @@
     swan: { msg: 'Ein Schwan! Fahr vorsichtig vorbei.' },
     boat: { msg: 'Ein Fischerboot! Weich ihm aus.' },
     wing: { msg: 'Hoppla, ein Wingfoiler! Weich ihm aus.' },
-    shark: { jump: true, msg: 'Ein Hai! Drück auf Hopp und spring drüber!', over: ['Drüber gesprungen!', 'Super Sprung!', 'Hui, über den Hai!'] },
-    net: { jump: true, msg: 'Ein Fischernetz! Drück auf Hopp und spring drüber!', over: ['Drüber gesprungen!', 'Super Sprung!', 'Hui, über das Netz!'] }
+    shark: { jump: true, msg: 'Ein Hai! Wisch schnell nach oben!', over: ['Drüber gesprungen!', 'Super Sprung!', 'Hui, über den Hai!'] },
+    net: { jump: true, msg: 'Ein Fischernetz! Wisch schnell nach oben!', over: ['Drüber gesprungen!', 'Super Sprung!', 'Hui, über das Netz!'] }
   };
   function spawn() {
     const W = S.W, k = Math.random() < .3 ? 'baby' : pick(spot.obs);
@@ -216,23 +216,30 @@
     for (const bx of [-44, -15, 15, 44]) { ctx.fillStyle = '#ff7b00'; ctx.strokeStyle = '#4a3560'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(bx, -10, 9, 0, 7); ctx.fill(); ctx.stroke(); }
     ctx.restore();
   }
+  // Lotta auf dem Brett: lehnt sich zurück und hält die Stange vor sich
+  const BAR = [30, -30];
   function drawKiter(x, y, s, wob) {
-    ctx.save(); ctx.translate(x, y); ctx.rotate(wob); ctx.scale(s, s);
-    // Brett
+    ctx.save(); ctx.translate(x, y); ctx.rotate(wob); ctx.scale(s, s); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.save(); ctx.translate(2, 27); ctx.rotate(-.1);
     ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = '#4a3560'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-38, 22, 76, 12, 6) : ctx.rect(-38, 22, 76, 12); ctx.fill(); ctx.stroke();
-    // Beine, Körper, Arme
-    ctx.lineWidth = 7; ctx.strokeStyle = '#ffb48a'; ctx.beginPath(); ctx.moveTo(-12, 22); ctx.lineTo(-4, 2); ctx.moveTo(12, 22); ctx.lineTo(4, 2); ctx.stroke();
-    ctx.fillStyle = '#ff5d8f'; ctx.strokeStyle = '#4a3560'; ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-11, -26, 22, 30, 8) : ctx.rect(-11, -26, 22, 30); ctx.fill(); ctx.stroke();
-    ctx.lineWidth = 6; ctx.strokeStyle = '#ffb48a'; ctx.beginPath(); ctx.moveTo(-6, -18); ctx.lineTo(-20, -36); ctx.moveTo(6, -18); ctx.lineTo(-10, -40); ctx.stroke();
-    ctx.strokeStyle = '#3d3348'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-30, -40); ctx.lineTo(4, -38); ctx.stroke();   // Bar
-    ctx.restore();
+    ctx.beginPath(); ctx.moveTo(-46, -8); ctx.quadraticCurveTo(-40, 6, -28, 6); ctx.lineTo(28, 6); ctx.quadraticCurveTo(42, 6, 48, -8); ctx.quadraticCurveTo(38, -4, 28, -4); ctx.lineTo(-28, -4); ctx.quadraticCurveTo(-38, -4, -46, -8); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ff5d8f'; ctx.fillRect(-6, -3, 12, 8); ctx.restore();
+    const limb = (pts, w, c) => { for (const [lw, col] of [[w + 5, '#4a3560'], [w, c]]) { ctx.lineWidth = lw; ctx.strokeStyle = col; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); } };
+    limb([[-10, 0], [-14, 12], [-20, 22]], 8, '#ffd0ae'); limb([[-6, 0], [12, 8], [18, 20]], 8, '#ffd0ae');   // Beine, leicht gebeugt
+    limb([[-16, -24], [8, -26], BAR], 6, '#ffd0ae');
+    ctx.fillStyle = '#ff5d8f'; ctx.strokeStyle = '#4a3560'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(-26, -32); ctx.quadraticCurveTo(-16, -40, -6, -32); ctx.lineTo(3, 2); ctx.quadraticCurveTo(-8, 9, -19, 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.lineWidth = 5; ctx.strokeStyle = '#ffd23f'; ctx.beginPath(); ctx.moveTo(-19, -5); ctx.lineTo(0, -8); ctx.stroke();   // Gurt
+    limb([[-12, -24], [12, -20], [BAR[0] + 3, BAR[1] + 8]], 6, '#ffd0ae');
+    ctx.strokeStyle = '#3d3348'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(BAR[0] - 5, BAR[1] - 10); ctx.lineTo(BAR[0] + 7, BAR[1] + 14); ctx.stroke();
     const face = svgImg(driverSVG('lotta', 20, 20, 16), '0 0 40 40');
-    if (face.complete) ctx.drawImage(face, x - 20 * s - 2 * s, y - 62 * s, 44 * s, 44 * s);
+    if (face.complete && face.naturalWidth) ctx.drawImage(face, -46, -78, 52, 52);
+    ctx.restore();
   }
-  function drawKite(x, y, s) {
+  function barPos(x, y, s, wob) { const c = Math.cos(wob), n = Math.sin(wob); return [x + (BAR[0] * c - BAR[1] * n) * s, y + (BAR[0] * n + BAR[1] * c) * s]; }
+  function drawKite(x, y, s, r = 0) {
     const img = svgImg(kiteSVG(kiteCol).replace(/^<svg viewBox="0 0 120 70">|<\/svg>$/g, ''), '0 0 120 70');
-    if (img.complete) ctx.drawImage(img, x - 60 * s, y - 35 * s, 120 * s, 70 * s);
+    if (!img.complete) return;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(r); ctx.drawImage(img, -60 * s, -35 * s, 120 * s, 70 * s); ctx.restore();
   }
 
   function drawLand(W, H) {
@@ -305,8 +312,8 @@
         } else if (OBS[it.k].hop && air) {
           it.hit = true; it.over = true; sfx.magic();
         } else if (!air && bumpT <= 0) {
-          it.hit = true; bumpT = 1.4; sfx.poof(); burst(kx, y0, 20, ['#4cc9f0', '#bfe9ff', '#fff']);
-          sayK(OBS[it.k].jump ? (spot.jump === 'net' ? 'Ein Fischernetz! Wisch ganz schnell nach oben, dann springst du drüber!' : 'Ein Hai! Wisch ganz schnell nach oben, dann springst du drüber!') : OBS[it.k].msg);
+          it.hit = true; bumpT = 1.4; sfx.splash(); burst(kx, y0, 20, ['#4cc9f0', '#bfe9ff', '#fff']);
+          sayK(OBS[it.k].jump ? (spot.jump === 'net' ? 'Ein Fischernetz! Wisch schnell nach oben, dann springst du drüber!' : 'Ein Hai! Wisch schnell nach oben, dann springst du drüber!') : OBS[it.k].msg);
         }
       }
       items = items.filter(it => it.x - d > -150 && !(it.hit && !it.over));
@@ -324,7 +331,11 @@
         const x = it.x - d, y = laneY(l);
         if (it.k === 'turtle') { const j = Math.max(0, Math.sin(it.t * 2.2)); emoji('🐢', x, y - 6 - j * 70, 52); }
         else if (it.k === 'ray') drawRay(x, y + 6 + Math.sin(it.t * 3) * 4, 1);
-        else if (it.k === 'shark') { ctx.fillStyle = '#7d8597'; ctx.strokeStyle = '#3d3348'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x - 26, y + 8); ctx.quadraticCurveTo(x - 4, y - 46, x + 18, y - 52); ctx.quadraticCurveTo(x + 12, y - 20, x + 26, y + 8); ctx.closePath(); ctx.fill(); ctx.stroke(); if (!it.over) emoji('🦈', x + 4, y + 26, 34, true); }
+        else if (it.k === 'shark') {   // Hai schaut aus dem Wasser
+          const j = Math.sin(it.t * 2) * 4; emoji('🦈', x, y - 14 + j, 86);
+          ctx.fillStyle = 'rgba(61,183,230,.85)'; ctx.beginPath(); ctx.ellipse(x, y + 26, 58, 15, 0, 0, 7); ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(x, y + 16, 50, 9, 0, .2, 2.9); ctx.stroke();
+        }
         else if (it.k === 'baby') { const j = Math.abs(Math.sin(it.t * 3)); emoji('🐬', x, y - 8 - j * 24, 40, true); ctx.fillStyle = '#ff5d8f'; emoji('❓', x, y - 52 - j * 24, 24); }
         else if (it.k === 'wing') drawWingfoiler(x, y - 14, .9, it.t);
         else if (it.k === 'mobula') { const j = Math.max(0, Math.sin(it.t * 2.6)); ctx.save(); ctx.translate(x, y - j * 90); ctx.rotate(Math.cos(it.t * 2.6) * .5); drawRay(0, 0, .8); ctx.restore(); if (j > .2) { ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.beginPath(); ctx.arc(x - 20, y + 4, 6, 0, 7); ctx.arc(x + 20, y + 4, 5, 0, 7); ctx.fill(); } }
@@ -339,11 +350,15 @@
         // gerettete Babys schwimmen hinterher
         followers.forEach((f, i) => { f.t += dt; const j = Math.abs(Math.sin(hint * 3 + i)); emoji('🐬', kx - k * .7 - i * 38, y0 - 4 - j * 20, 30, true); });
         // Kite und Leinen
-        const la = loopT > 0 && jumpT > 0 ? (1 - jumpT / jumpDur) * Math.PI * 2 : 0, kiteX = kx + k * .55 * Math.cos(la) + Math.sin(hint * 1.3) * 18 + (la ? -k * .55 + k * .55 : 0), kiteY = Math.max(H * .1, ky - H * .3 + Math.cos(hint * 1.1) * 12 + Math.sin(la) * H * .12), ks = sc * (.7 + SIZES.indexOf(kiteSize) * .12);
-        ctx.strokeStyle = 'rgba(74,53,96,.7)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(kx - 30 * sc, ky - 40 * sc); ctx.lineTo(kiteX - 50 * ks, kiteY + 20 * ks); ctx.moveTo(kx - 30 * sc, ky - 40 * sc); ctx.lineTo(kiteX + 50 * ks, kiteY + 20 * ks); ctx.stroke();
-        drawKite(kiteX, kiteY, ks);
+        const la = loopT > 0 && jumpT > 0 ? (1 - jumpT / jumpDur) * Math.PI * 2 : 0, kiteX = kx + k * .95 * Math.cos(la) + Math.sin(hint * 1.3) * 18 + (la ? -k * .55 + k * .55 : 0), kiteY = Math.max(H * .1, ky - H * .3 + Math.cos(hint * 1.1) * 12 + Math.sin(la) * H * .12), ks = sc * (.7 + SIZES.indexOf(kiteSize) * .12);
+        const wob = bumpT > 0 ? Math.sin(bumpT * 20) * .15 : loopT > 0 && jumpT > 0 ? -(1 - jumpT / jumpDur) * Math.PI * 2 : (jumpT > 0 ? -.15 : Math.sin(hint * 2.2) * .03);
+        const kr = .22 + Math.sin(hint * 1.3) * .06 + la, [bx, by] = barPos(kx, ky, sc, wob);
+        ctx.strokeStyle = 'rgba(74,53,96,.75)'; ctx.lineWidth = 2; ctx.beginPath();
+        for (const [tx, ty] of [[-50, 14], [50, 14], [0, 2]]) { ctx.moveTo(bx, by); ctx.lineTo(kiteX + (tx * Math.cos(kr) - ty * Math.sin(kr)) * ks, kiteY + (tx * Math.sin(kr) + ty * Math.cos(kr)) * ks); }
+        ctx.stroke();
+        drawKite(kiteX, kiteY, ks, kr);
         if (jumpT <= 0 && speed > 20) { ctx.fillStyle = 'rgba(255,255,255,.9)'; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(kx - 40 * sc - i * 14, y0 + 26 * sc + Math.sin(hint * 9 + i) * 3, 7 - i, 0, 7); ctx.fill(); } }
-        drawKiter(kx, ky, sc, bumpT > 0 ? Math.sin(bumpT * 20) * .15 : loopT > 0 && jumpT > 0 ? -(1 - jumpT / jumpDur) * Math.PI * 2 : (jumpT > 0 ? -.15 : 0));
+        drawKiter(kx, ky, sc, wob);
         if (phase === 'ride' && hint < 7 && !down) { const f = (hint * .6) % 1; emoji('👆', kx + k * 1.4, laneY(0) + (laneY(2) - laneY(0)) * (f < .5 ? f * 2 : 2 - f * 2), 48); }
         const jt = phase === 'ride' && jumpT <= 0 && jumpHints < 4 && items.find(it => it.k === spot.jump && !it.hit && Math.abs(it.lane - ly) < .5 && it.x - d - kx > 60 && it.x - d - kx < 360);
         if (jt) { const f = (hint * 1.6) % 1; ctx.globalAlpha = 1 - f * .6; emoji('👆', kx + k * 1.1, y0 + 30 - f * 120, 52); emoji('⬆️', kx + k * 1.1, y0 - 120, 40); ctx.globalAlpha = 1; jt.hinted = true; }
@@ -354,8 +369,10 @@
     ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x0 - 12, 10, GOAL * s + 24, s + 12, 22) : ctx.rect(x0 - 12, 10, GOAL * s + 24, s + 12); ctx.fill();
     for (let i = 0; i < GOAL; i++) { if (i < saved) emoji('🐬', x0 + i * s + s / 2, 16 + s / 2, 36, true); else { ctx.fillStyle = '#cfeaf7'; ctx.beginPath(); ctx.arc(x0 + i * s + s / 2, 16 + s / 2, 12, 0, 7); ctx.fill(); } }
     // Wind und Kite oben links
-    ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(12, 10, 150, 48, 24) : ctx.rect(12, 10, 150, 48); ctx.fill();
-    ctx.fillStyle = '#4a3560'; ctx.font = '900 20px ui-rounded, system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('💨 ' + wind.kn + ' kn · ' + kiteSize + ' m', 24, 34);
+    ctx.font = '700 22px Fredoka, ui-rounded, system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    const ht = '💨 ' + wind.kn + '   🪁 ' + kiteSize + ' m', hw = ctx.measureText(ht).width;
+    ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(12, 10, hw + 36, 48, 24) : ctx.rect(12, 10, hw + 36, 48); ctx.fill();
+    ctx.fillStyle = '#4a3560'; ctx.fillText(ht, 30, 35);
     // Funkeln
     parts = parts.filter(p => (p.l -= dt) > 0);
     for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; ctx.globalAlpha = Math.min(1, p.l * 2); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, 7); ctx.fill(); }

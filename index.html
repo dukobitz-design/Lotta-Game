@@ -12,12 +12,14 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <title>Lottas Spielwelt</title>
+<link rel="preload" href="fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <!-- STARTSEITE -->
 <section class="screen active" id="s-home">
+  <div class="home-bg" id="home-bg"></div>
   <div class="sky">
     <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
     <div class="sparkle s1">✦</div><div class="sparkle s2">✦</div><div class="sparkle s3">✦</div><div class="sparkle s4">✦</div>
@@ -37,7 +39,7 @@
     <button class="tile t-flug" data-go="flug" data-say="Fliegen"><div class="tile-art" data-art="flug"></div><div class="tile-label">Fliegen</div></button>
     <button class="tile t-auto" data-go="auto" data-say="Autorennen"><div class="tile-art" data-art="auto"></div><div class="tile-label">Autorennen</div></button>
     <button class="tile t-boot" data-go="boot" data-say="Boote"><div class="tile-art" data-art="boot"></div><div class="tile-label">Boote</div></button>
-    <button class="tile t-heli" data-go="heli" data-say="Hubschrauber"><div class="tile-art" data-art="heli"></div><div class="tile-label">Hubschrauber</div></button>
+    <button class="tile t-heli" data-go="heli" data-say="Hubschrauber"><div class="tile-art" data-art="heli"></div><div class="tile-label long">Hubschrauber</div></button>
     <button class="tile t-dzoo" data-go="dzoo" data-say="Dino-Zoo"><div class="tile-art" data-art="dzoo"></div><div class="tile-label">Dino-Zoo</div></button>
     <button class="tile t-kite" data-go="kite" data-say="Keitsörfen"><div class="tile-art" data-art="kite"></div><div class="tile-label">Kitesurfen</div></button>
     <button class="tile t-uni" data-go="uni" data-say="Einhorn"><div class="tile-art" data-art="uni"></div><div class="tile-label">Einhorn</div></button>
@@ -241,6 +243,7 @@
 <div class="savebox" id="savebox"><div class="savebox-inner"><img id="savebox-img" alt=""><p>Bild lange drücken und „In Fotos sichern“ wählen.</p><button class="btn" id="savebox-close" data-icon="check" aria-label="Fertig"></button></div></div>
 
 <script src="js/common.js"></script>
+<script src="js/scenery.js"></script>
 <script src="js/paint.js"></script>
 <script src="js/build.js"></script>
 <script src="js/numbers.js"></script>

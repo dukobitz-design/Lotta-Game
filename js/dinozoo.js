@@ -15,9 +15,9 @@
   const ROUND = 6;
   const ENTCHEN = [['C4', 1], ['D4', 1], ['E4', 1], ['F4', 1], ['G4', 2], ['G4', 2], ['A4', 1], ['A4', 1], ['A4', 1], ['A4', 1], ['G4', 4], ['A4', 1], ['A4', 1], ['A4', 1], ['A4', 1], ['G4', 4], ['F4', 1], ['F4', 1], ['F4', 1], ['F4', 1], ['E4', 2], ['E4', 2], ['D4', 1], ['D4', 1], ['D4', 1], ['D4', 1], ['C4', 4]];
   // Zoowärter-Dino mit Mütze und Futtereimer
-  const DINO = `<svg viewBox="0 0 220 240"><path d="M70 170Q-20 200-30 120Q10 170 70 150Z" fill="#7ad66b" stroke="#3f9a2c" stroke-width="6"/>
+  const DINO = `<svg viewBox="0 0 220 240"><path d="M70 196Q-8 206-14 140Q14 176 66 158Z" fill="#7ad66b" stroke="#3f9a2c" stroke-width="6" stroke-linejoin="round"/>
+<path d="M84 96 42 92 62 134zM64 128 20 132 54 164zM58 160 18 176 62 196zM84 38 44 42 72 78z" fill="#ffd23f" stroke="#e8a200" stroke-width="4" stroke-linejoin="round"/>
 <ellipse cx="110" cy="160" rx="62" ry="70" fill="#7ad66b" stroke="#3f9a2c" stroke-width="6"/><ellipse cx="118" cy="172" rx="38" ry="50" fill="#e2f8d6"/>
-<path d="M70 120l-14-12 16-4zM64 148l-16-8 16-8zM62 176l-16-4 14-10z" fill="#ffd23f" stroke="#e8a200" stroke-width="3" stroke-linejoin="round"/>
 <ellipse cx="124" cy="74" rx="58" ry="48" fill="#7ad66b" stroke="#3f9a2c" stroke-width="6"/>
 <path d="M70 52c4-30 46-42 80-26 14 6 22 16 22 26z" fill="#2bb3a3" stroke="#1d7a6f" stroke-width="5" stroke-linejoin="round"/><path d="M160 50h34c4 0 4 8 0 8h-34z" fill="#1d7a6f"/><circle cx="118" cy="34" r="8" fill="#ffd23f" stroke="#e8a200" stroke-width="3"/>
 <circle cx="110" cy="72" r="13" fill="#fff"/><circle cx="150" cy="72" r="13" fill="#fff"/><circle cx="114" cy="74" r="7" fill="#4a3560"/><circle cx="154" cy="74" r="7" fill="#4a3560"/><circle cx="116" cy="71" r="2.5" fill="#fff"/><circle cx="156" cy="71" r="2.5" fill="#fff"/>
@@ -27,7 +27,7 @@
 <ellipse cx="86" cy="228" rx="22" ry="10" fill="#7ad66b" stroke="#3f9a2c" stroke-width="5"/><ellipse cx="140" cy="228" rx="22" ry="10" fill="#7ad66b" stroke="#3f9a2c" stroke-width="5"/></svg>`;
 
   const scr = $('#s-dzoo');
-  scr.insertAdjacentHTML('beforeend', `<div class="dz-scene" id="dz-scene">
+  scr.insertAdjacentHTML('beforeend', `<div class="dz-scene" id="dz-scene"><div class="g-bg">${BACKDROP.wiese}</div>
     <div class="dz-dino">${DINO}</div>
     <div class="dz-pen"><div class="dz-bubble">?</div><div class="dz-animal"></div><div class="dz-fence"></div></div>
     <div class="dz-party"></div>
@@ -53,7 +53,7 @@
     const opts = shuffle([t, ...others]);
     foods.innerHTML = opts.map(o => `<button class="dz-food" data-f="${o.f}" aria-label="${o.fn}">${o.f}</button>`).join('');
     $$('.dz-food', foods).forEach(b => b.addEventListener('click', () => feed(b)));
-    say((first ? 'Der Dino ist heute Zoowärter! Hilf ihm beim Füttern. ' : '') + cap(t.n) + ' hat Hunger! Was frisst ' + t.n + '?');
+    say((first ? 'Hilf dem Dino beim Füttern! ' : '') + cap(t.n) + ' hat Hunger! Was frisst ' + t.n + '?');
   }
   function fly(fromEl, toEl, txt, ms = 650) {
     const a = fromEl.getBoundingClientRect(), b = toEl.getBoundingClientRect();

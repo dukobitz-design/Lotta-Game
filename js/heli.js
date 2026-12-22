@@ -69,7 +69,7 @@
     ctx.fillStyle = '#8ad46f'; ctx.fillRect(0, g - 6, W, H - g + 6);
     ['🌳', '🌷', '🌲', '🌻', '🌳'].forEach((e, i) => emoji(e, W * (.05 + i * .225), g - 30, 50));
     // Landeplatz in der Mitte
-    ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.ellipse(W * .5, g + 14, 60, 14, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#4a3560'; ctx.font = '900 22px ui-rounded, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('H', W * .5, g + 14);
+    ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.ellipse(W * .5, g + 14, 60, 14, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#4a3560'; ctx.font = '900 22px Fredoka, ui-rounded, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('H', W * .5, g + 14);
     // Ziel mit leuchtendem Ring
     target.pop = Math.max(0, target.pop - dt * 2);
     const ringA = .5 + .5 * Math.sin(hint * 5);
@@ -112,10 +112,10 @@
     ctx.restore();
     // Zähler
     ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(W - 130, 10, 118, 48, 24) : ctx.rect(W - 130, 10, 118, 48); ctx.fill();
-    emoji('💖', W - 100, 34, 32); ctx.fillStyle = '#4a3560'; ctx.font = '900 30px ui-rounded, system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillText(count, W - 76, 35);
+    emoji('💖', W - 100, 34, 32); ctx.fillStyle = '#4a3560'; ctx.font = '900 30px Fredoka, ui-rounded, system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillText(count, W - 76, 35);
     // Auftrag oben links: Sache → Ziel
     ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(12, 10, 170, 56, 28) : ctx.rect(12, 10, 170, 56); ctx.fill();
-    emoji(mission.e, 50, 38, 38); emoji('➜', 97, 38, 30); emoji(mission.t, 144, 38, 38);
+    emoji(mission.e, 50, 38, 38); ctx.fillStyle = '#9b5de5'; emoji('➜', 97, 38, 30); emoji(mission.t, 144, 38, 38);
     // Funkeln
     parts = parts.filter(p => (p.l -= dt) > 0);
     for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; ctx.globalAlpha = Math.min(1, p.l * 2); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, 7); ctx.fill(); }

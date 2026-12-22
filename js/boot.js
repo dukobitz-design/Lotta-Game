@@ -33,7 +33,7 @@
   function startTrip() {
     hideAll(); phase = 'sail'; S.cv.style.display = 'block'; S.resize(); horn.classList.add('show');
     lane = 1; ly = 1; d = 0; speed = 200; items = []; parts = []; aboard = []; hint = 0; hornT = 0; island = null; jumpers = []; fish = []; nextSpawn = 300;
-    say('Leinen los! Sammle die Tiere im Wasser ein und bring sie zur Insel. Tipp aufs Wasser, dann fährt das Boot dorthin.');
+    say('Leinen los! Tipp aufs Wasser, dann fährt das Boot dorthin. Hol die Tiere und bring sie zur Insel!');
     engine.start(); last = 0; startLoop();
   }
   S.cv.addEventListener('pointerdown', e => {
@@ -106,7 +106,7 @@
       items = items.filter(it => {
         const x = it.x - d;
         if (Math.abs(x - (bx + w * .55)) < w * .45 && Math.abs(ly - it.lane) < .45) {
-          aboard.push([it.e, it.n]); sfx.snap(); burst(x, laneY(it.lane), 14, ['#fff', '#bfe9ff', '#ffd23f']);
+          aboard.push([it.e, it.n]); sfx.splash(); sfx.snap(); burst(x, laneY(it.lane), 14, ['#fff', '#bfe9ff', '#ffd23f']);
           if (aboard.length < GOAL) say(it.n + ' steigt ein! ' + cap(ZAHLWORT[aboard.length]) + '!');
           else { say(it.n + ' steigt ein! ' + cap(ZAHLWORT[GOAL]) + '! Alle sind an Bord. Jetzt fahren wir zur Insel!'); sfx.win(); island = { x: d + W * 1.1 }; phase = 'arrive'; speed = 260; }
           return false;

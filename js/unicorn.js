@@ -33,14 +33,14 @@
   function showMenu() {
     mode = 'menu'; stopLoop(); endBox.classList.remove('show'); hideAll(); menu.style.display = '';
     stage.dataset.phase = 'menu';
-    menu.innerHTML = `<div class="un-head">${uniSVG}<div class="k-q">Was macht das Einhorn heute?</div></div>
+    menu.innerHTML = `<div class="g-bg">${BACKDROP.wolken}</div><div class="un-head">${uniSVG}<div class="k-q">Was macht das Einhorn heute?</div></div>
       <div class="un-cards">
         <button class="un-card" data-m="slide">${ARTS.slide}<b>Rutschen</b></button>
         <button class="un-card" data-m="paint">${ARTS.paint}<b>Regenbogen malen</b></button>
         <button class="un-card" data-m="candy">${ARTS.candy}<b>Zuckerl machen</b></button>
       </div>`;
     $$('.un-card', menu).forEach(b => b.addEventListener('click', () => { sfx.pop(); ({ slide: startSlide, paint: startPaint, candy: startCandy })[b.dataset.m](); }));
-    say('Was macht das Einhorn heute? Über Regenbögen rutschen, mit dem Weihnachtsmann einen Regenbogen malen, oder Regenbogen-Zuckerl machen?');
+    say('Was macht das Einhorn heute? Rutschen, Regenbogen malen, oder Zuckerl machen?');
   }
   function hideAll() { menu.style.display = 'none'; S.cv.style.display = 'none'; paintBox.style.display = 'none'; candyBar.style.display = 'none'; }
   function showEnd(label, again) {
@@ -94,7 +94,7 @@
       const f = i / 4, side = (i % 2 ? -1 : 1) * H * (.06 + Math.random() * .08);
       sl.stars.push({ x: sl.a.x + (sl.b.x - sl.a.x) * f, y: sl.a.y + (sl.b.y - sl.a.y) * f + side - H * .05, e: pick(['⭐', '🍬', '💎', '🍭']), got: false });
     }
-    if (first) say('Mal mit dem Finger einen Regenbogen vom Einhorn bis zur anderen Wolke. Dann rutscht das Einhorn hinunter! Sammle dabei die Sterne und Zuckerl ein.');
+    if (first) say('Mal einen Regenbogen! Vom Einhorn bis zur anderen Wolke. Dann rutscht das Einhorn hinunter!');
     else if (lastOne) say('Jetzt noch bis zum Regenbogen-Schloss!');
     else say(pick(['Und noch eine Rutsche!', 'Mal den nächsten Regenbogen!', 'Wohin rutscht das Einhorn jetzt?']));
   }
@@ -120,7 +120,7 @@
       sl.path.push({ x: sl.b.x, y: sl.b.y - 14 });
       // Weglänge vorberechnen
       sl.len = [0]; for (let i = 1; i < sl.path.length; i++) sl.len.push(sl.len[i - 1] + dist(sl.path[i], sl.path[i - 1]));
-      sl.phase = 'slide'; sl.prog = 0; sfx.magic(); say(pick(['Huiiii!', 'Juhuuu!', 'Wiiiie!']));
+      sl.phase = 'slide'; sl.prog = 0; sfx.magic(); whoosh({ from: 1600, to: 400, dur: 1.1, vol: .08 }); say(pick(['Huiiii!', 'Juhuuu!', 'Wiiiie!']));
     } else { sl.fade = 1; sfx.soft(); say('Mal den Regenbogen ganz bis zur Wolke!'); }
   };
   ['pointerup', 'pointercancel'].forEach(ev => S.cv.addEventListener(ev, upH));
@@ -210,7 +210,7 @@
   function startPaint() {
     mode = 'paint'; stopLoop(); hideAll(); paintBox.style.display = ''; stage.dataset.phase = 'paint';
     pt.arc = 0; segG.innerHTML = ''; bubble.textContent = 'Ho ho ho!'; sleigh.classList.remove('fly'); paintBox.classList.remove('done');
-    say('Ho ho ho! Ich bin der Weihnachtsmann. Mein Schlitten fliegt nur über einen Regenbogen. Hilfst du mir, ihn anzumalen?');
+    say('Ho ho ho! Mein Schlitten braucht einen Regenbogen. Hilfst du mir beim Malen?');
     setTimeout(() => { if (mode === 'paint') nextArc(); }, 300);
   }
   function setBrush(n) { pt.brush = n; brushEl.style.setProperty('--c', n ? col(n) : '#fff'); brushEl.classList.toggle('full', !!n); }
@@ -301,7 +301,7 @@
   function startCandy() {
     mode = 'candy'; hideAll(); S.cv.style.display = 'block'; candyBar.style.display = ''; S.resize(); parts = [];
     cd.phase = 'wind'; cd.rings = []; cd.acc = 0; cd.cur = 0; cd.lastA = null; cd.fly = 0; cd.jar = store.get('uniCandy', 0); markSw(); startLoop();
-    say('Wir machen ein Regenbogen-Zuckerl! Male mit dem Finger Kreise auf dem Zuckerl. Bei jeder Runde kommt eine Farbe dazu. Du kannst unten auch selbst eine Farbe aussuchen.');
+    say('Wir machen ein Regenbogen-Zuckerl! Mal mit dem Finger Kreise. Bei jeder Runde kommt eine Farbe dazu.');
   }
   const cGeo = () => ({ x: S.W * .46, y: S.H * .44, R: Math.min(S.W, S.H) * .27 });
   function candyDown(e) {
@@ -318,7 +318,7 @@
     if (Math.random() < .25) tone([300 + cd.rings.length * 80 + cd.acc * 30], { dur: .04, type: 'sine', vol: .03 });
     if (cd.acc >= 2 * Math.PI) {
       cd.acc = 0; cd.rings.push(cd.cur); sfx.snap(); burst(g.x, g.y, 10, [RAINBOW[cd.cur].c, '#fff']);
-      if (cd.rings.length >= 6) { cd.phase = 'done'; cd.down = false; sfx.win(); say('Fertig! Ein wunderschönes Regenbogen-Zuckerl! Tipp auf das Zuckerl, dann bekommt es das Einhorn.'); }
+      if (cd.rings.length >= 6) { cd.phase = 'done'; cd.down = false; sfx.win(); say('Fertig! Ist das schön! Tipp auf das Zuckerl, dann bekommt es das Einhorn.'); }
       else { say(RAINBOW[cd.cur].n); cd.cur = (cd.cur + 1) % 6; markSw(); }
     }
   }
@@ -349,7 +349,7 @@
     ctx.fillStyle = 'rgba(200,235,255,.55)'; ctx.strokeStyle = '#9fcfe8'; ctx.lineWidth = 4; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(jx - 60, jy - 110, 120, 150, 24) : ctx.rect(jx - 60, jy - 110, 120, 150); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#ff8fc3'; ctx.fillRect(jx - 50, jy - 124, 100, 16);
     for (let i = 0; i < Math.min(cd.jar, 12); i++) emoji(pick ? ['🍭', '🍬'][i % 2] : '🍬', jx - 34 + (i % 4) * 23, jy + 20 - Math.floor(i / 4) * 30, 26);
-    ctx.fillStyle = '#4a3560'; ctx.font = '900 26px ui-rounded, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(cd.jar, jx, jy - 140);
+    ctx.fillStyle = '#4a3560'; ctx.font = '900 26px Fredoka, ui-rounded, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(cd.jar, jx, jy - 140);
     if (cd.phase === 'wind' || cd.phase === 'done') {
       drawLolli(g.x, g.y, g.R, cd.rings, cd.acc, cd.cur, cd.phase === 'done' ? Math.sin(T * 3) * .06 : 0);
       if (cd.phase === 'wind' && !cd.down && cd.rings.length < 2) { const a = T * 3; emoji('👆', g.x + Math.cos(a) * g.R * .6, g.y + Math.sin(a) * g.R * .6 + 20, 54); }

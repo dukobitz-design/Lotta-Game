@@ -7,8 +7,10 @@
   host.appendChild(svg);
   const DINO = `
     <path d="M-60 50Q-190 80-215 -20Q-160 35-75 5Z" fill="${G}" stroke="${GD}" stroke-width="5" stroke-linejoin="round"/>
-    <g fill="#ffd23f" stroke="#e8a200" stroke-width="4" stroke-linejoin="round"><path d="M-95-40l-30-15 10 35z"/><path d="M-80-85l-30-25 2 40z"/><path d="M-45-120l-20-35-10 40z"/></g>
-    <ellipse cx="-45" cy="120" rx="34" ry="24" fill="${G}" stroke="${GD}" stroke-width="5"/><ellipse cx="50" cy="120" rx="34" ry="24" fill="${G}" stroke="${GD}" stroke-width="5"/>
+    <g fill="#ffd23f" stroke="#e8a200" stroke-width="4" stroke-linejoin="round">${(() => { // Zacken wachsen aus dem Rücken und dem Hinterkopf
+      const out = []; const z = (cx, cy, rx, ry, deg, h) => { const a = deg * Math.PI / 180, px = cx + Math.cos(a) * rx, py = cy + Math.sin(a) * ry, r = Math.atan2(Math.sin(a) / ry, Math.cos(a) / rx) * 180 / Math.PI; out.push(`<path transform="translate(${px} ${py}) rotate(${r})" d="M-12-20 ${h}-3Q${h + 5} 0 ${h} 3L-12 20z"/>`); };
+      [172, 192, 212].forEach(d => z(0, 0, 98, 112, d, 30)); [178, 203, 228, 253].forEach(d => z(22, -150, 88, 72, d, 28)); return out.join(''); })()}</g>
+    <ellipse cx="-45" cy="120" rx="36" ry="24" fill="${G}" stroke="${GD}" stroke-width="5"/><ellipse cx="50" cy="120" rx="36" ry="24" fill="${G}" stroke="${GD}" stroke-width="5"/><g fill="#fff6dc" stroke="${GD}" stroke-width="3">${[-66, -46, -26, 30, 50, 70].map(x => `<ellipse cx="${x}" cy="134" rx="7" ry="8"/>`).join('')}</g>
     <ellipse rx="98" ry="112" fill="${G}" stroke="${GD}" stroke-width="5"/>
     <ellipse cx="12" cy="22" rx="60" ry="80" fill="#e2f8d6"/>
     <path d="M-30 0h80M-36 30h92M-30 60h80" stroke="#c4ebb3" stroke-width="5" stroke-linecap="round"/>
@@ -25,15 +27,16 @@
       <g fill="#fff" stroke="#ccc" stroke-width="2">${[-25, -5, 15, 35, 55, 72].map((x, i) => `<rect x="${x - 2 - (i === 5 ? 6 : 0)}" y="-140" width="18" height="20" rx="5"/>`).join('')}</g>
       <g class="d-plaque">${[-20, 0, 22, 42, 62].map(x => `<circle cx="${x + 5}" cy="-130" r="8" fill="#c9a227" opacity=".85"/>`).join('')}</g></g>`;
   svg.innerHTML = `
-    <defs><linearGradient id="dwall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1d6"/><stop offset="1" stop-color="#ffe3c2"/></linearGradient></defs>
-    <rect width="1000" height="700" fill="url(#dwall)"/>
-    <g opacity=".35" fill="#ffb3cf">${Array.from({ length: 24 }, (_, i) => `<circle cx="${40 + (i % 8) * 130}" cy="${50 + Math.floor(i / 8) * 130}" r="10"/>`).join('')}</g>
-    <rect x="690" y="70" width="200" height="170" rx="16" fill="#bfe9ff" stroke="${KK}" stroke-width="6"/><path d="M790 70v170M690 155h200" stroke="${KK}" stroke-width="6"/>
-    <rect y="545" width="1000" height="155" fill="#e8c39e"/><path d="M0 545h1000" stroke="#c99a6b" stroke-width="6"/>
+    <defs><linearGradient id="dwall" gradientUnits="userSpaceOnUse" x1="0" y1="-200" x2="0" y2="560"><stop offset="0" stop-color="#fff1d6"/><stop offset="1" stop-color="#ffdcb8"/></linearGradient><pattern id="ddots" width="130" height="130" patternUnits="userSpaceOnUse"><path d="M40 60C24 48 26 36 34 34q4 0 6 5 2-5 6-5c8 2 10 14-6 26z" fill="#ffb3cf"/><circle cx="105" cy="105" r="7" fill="#ffd98a"/></pattern></defs>
+    <rect x="-1000" y="-1000" width="3000" height="2000" fill="url(#dwall)"/>
+    <rect x="-1000" y="-1000" width="3000" height="1560" fill="url(#ddots)" opacity=".45"/>
+    <g stroke="#4a3560" stroke-width="5"><rect x="560" y="80" width="90" height="110" rx="10" fill="#fff"/><path d="M605 168c-34-24-36-46-22-52 10-4 18 2 22 10 4-8 12-14 22-10 14 6 12 28-22 52z" fill="#ff8fc3" stroke-width="4"/></g>
+    <rect x="690" y="70" width="200" height="170" rx="16" fill="#bfe9ff" stroke="${KK}" stroke-width="6"/><circle cx="850" cy="110" r="18" fill="#ffd23f"/><path d="M693 214q50-34 98-10t96-8v28q0 13-13 13H706q-13 0-13-13z" fill="#8ad46f"/><path d="M790 70v170M690 155h200" stroke="${KK}" stroke-width="6"/><path d="M668 58h244" stroke="#a8672f" stroke-width="10" stroke-linecap="round"/><g fill="#ff8fc3" stroke="#e0559a" stroke-width="4"><path d="M676 60q64 70 6 190h-26q26-90-6-190zM904 60q-64 70-6 190h26q-26-90 6-190z"/></g>
+    <rect x="-1000" y="545" width="3000" height="1500" fill="#e8c39e"/><path d="M-1000 600h3000M-1000 670h3000M-1000 760h3000M-1000 870h3000" stroke="#d9ae84" stroke-width="4"/><rect x="-1000" y="532" width="3000" height="18" fill="#fff8ec" stroke="#c99a6b" stroke-width="4"/><ellipse cx="420" cy="650" rx="360" ry="52" fill="#c9a7f5"/><ellipse cx="420" cy="650" rx="310" ry="40" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="2 20" stroke-linecap="round"/>
     <g id="d-props"></g>
     <g id="d-dino" class="d-dino"><g class="d-inner">${DINO}</g></g>
     <g id="d-front"></g>
-    <rect id="d-night" width="1000" height="700" fill="#141a4a" opacity="0" pointer-events="none"/>
+    <rect id="d-night" x="-1000" y="-1000" width="3000" height="3000" fill="#141a4a" opacity="0" pointer-events="none"/>
     <g id="d-zzz" opacity="0" pointer-events="none"><text x="0" y="0" font-size="60" font-weight="900" fill="#fff">Z</text><text x="40" y="-50" font-size="44" font-weight="900" fill="#fff">z</text><text x="70" y="-90" font-size="32" font-weight="900" fill="#fff">z</text></g>
     <g id="d-want" class="d-want"></g>`;
   const props = $('#d-props', svg), front = $('#d-front', svg), dino = $('#d-dino', svg), want = $('#d-want', svg);

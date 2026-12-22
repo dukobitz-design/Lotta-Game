@@ -120,7 +120,7 @@
   });
   // Wer spielt mit? Mama oder Papa lenkt die zweite Maus.
   const pickBox = document.createElement('div'); pickBox.className = 'r-pick';
-  pickBox.innerHTML = '<div class="r-pick-in"><div class="r-pick-q">Wer spielt mit?</div><div class="r-pick-row">' +
+  pickBox.innerHTML = '<div class="g-bg">' + BACKDROP.wiese + '</div><div class="r-pick-in"><div class="r-pick-q">Wer spielt mit?</div><div class="r-pick-row">' +
     Object.values(PARTNERS).map(p => `<button class="r-pick-b" data-p="${p.name}" style="--pc:${p.col};--pd:${p.dk}"><span>${mouseSVG(p)}</span><b>${p.name}</b></button>`).join('') + '</div></div>';
   $('#s-maus').appendChild(pickBox);
   $$('.r-pick-b', pickBox).forEach(b => b.addEventListener('click', () => {
