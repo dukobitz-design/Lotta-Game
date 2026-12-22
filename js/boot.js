@@ -46,10 +46,44 @@
 
   const emoji = (e, x, y, size, flip) => drawPic(ctx, e, x, y, size, flip);
   function burst(x, y, n, cols) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, s = 60 + Math.random() * 160; parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 80, l: .6 + Math.random() * .4, c: pick(cols) }); } }
-  function wave(y, amp, wl, off, col) {
-    { const g = ctx.createLinearGradient(0, y - amp, 0, y + S.H * .3); g.addColorStop(0, col[0] === '#' ? shade(col, .35) : col); g.addColorStop(.12, col); g.addColorStop(1, col[0] === '#' ? shade(col, -.22) : col); ctx.fillStyle = g; } ctx.beginPath(); ctx.moveTo(0, S.H);
-    for (let x = 0; x <= S.W + 20; x += 16) ctx.lineTo(x, y + Math.sin((x + off) / wl) * amp);
-    ctx.lineTo(S.W, S.H); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 3; ctx.beginPath(); for (let x = 0; x <= S.W + 20; x += 16) ctx.lineTo(x, y + 2 + Math.sin((x + off) / wl) * amp); ctx.stroke(); ctx.lineCap = 'round'; ctx.lineWidth = 2; for (let i = 0; i < 9; i++) { const u = S.W + 80, q = ((i * 137 + y * 3 - off) % u + u) % u - 40, v = y + 14 + (i * 29) % 46; ctx.beginPath(); ctx.moveTo(q, v); ctx.quadraticCurveTo(q + 14, v - 5, q + 28, v); ctx.stroke(); }
+  // Weiche Wellen mit Schaumkrone: jede Schicht wird einmal gemalt und dann nur noch verschoben
+  const tiles = {};
+  function waveTile(key, amp, top, body, deep, alpha) {
+    const hgt = Math.ceil(S.H * .3) + 40, id = key + '|' + hgt; if (tiles[key] && tiles[key].id === id) return tiles[key];
+    const T = 720, q = Math.min(2, window.devicePixelRatio || 1), cv = document.createElement('canvas'); cv.width = T * q; cv.height = hgt * q;
+    const c = cv.getContext('2d'); c.scale(q, q); const k = Math.PI * 2 / T, y0 = 24;
+    const crest = x => { const u = x * k; return y0 + Math.sin(u * 2 + key) * amp * .7 + Math.sin(u * 5 + key * 2) * amp * .35 + Math.sin(u * 3) * amp * .3; };
+    const path = (o, close) => { c.beginPath(); for (let x = -40; x <= T + 40; x += 6) { if (x === -40) c.moveTo(x, crest(x) + o); else c.lineTo(x, crest(x) + o); } if (close) { c.lineTo(T + 40, hgt); c.lineTo(-40, hgt); c.closePath(); } };
+    let r = key * 97 + 13; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+    c.globalAlpha = alpha; const g = c.createLinearGradient(0, y0 - amp, 0, hgt); g.addColorStop(0, top); g.addColorStop(.28, body); g.addColorStop(1, deep); c.fillStyle = g; path(0, true); c.fill(); c.globalAlpha = 1;
+    c.save(); path(0, true); c.clip();
+    // Licht unter der Krone, dann dunklere Mulde
+    for (const [o, w, col] of [[30, 26, 'rgba(0,60,130,.10)'], [12, 18, 'rgba(255,255,255,.16)'], [6, 12, 'rgba(255,255,255,.22)']]) { c.strokeStyle = col; c.lineWidth = w; path(o); c.stroke(); }
+    // Lichtflecken im Wasser
+    for (let i = 0; i < 13; i++) {
+      const x = rnd() * T, y = y0 + 34 + rnd() * (hgt * .55), w = 16 + rnd() * 34, a = .1 + rnd() * .16;
+      for (const dx of [-T, 0, T]) { c.fillStyle = `rgba(255,255,255,${a})`; c.beginPath(); c.moveTo(x + dx - w, y); c.quadraticCurveTo(x + dx, y - w * .26, x + dx + w, y); c.quadraticCurveTo(x + dx, y - w * .06, x + dx - w, y); c.fill(); }
+    }
+    c.restore();
+    // Schaum: unregelmäßige, runde Tupfen entlang der Krone
+    c.lineCap = 'round'; c.strokeStyle = 'rgba(255,255,255,.92)'; c.lineWidth = 4.5; path(1); c.stroke();
+    for (let i = 0; i < 46; i++) { const x = rnd() * T, z = 2 + rnd() * 4.5; for (const dx of [-T, 0, T]) { c.fillStyle = 'rgba(255,255,255,.9)'; c.beginPath(); c.ellipse(x + dx, crest(x) + 2 + rnd() * 3, z * 1.7, z, 0, 0, 7); c.fill(); } }
+    for (let i = 0; i < 16; i++) { const x = rnd() * T, z = 1.5 + rnd() * 2.5, y = crest(x) + 12 + rnd() * 12; for (const dx of [-T, 0, T]) { c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.arc(x + dx, y, z, 0, 7); c.fill(); } }
+    return tiles[key] = { id, cv, T, hgt, y0 };
+  }
+  const SEA = [[1, 6, '#c9f6ff', '#5fd6f3', '#2fb4e4', 1], [2, 8, '#a5edfb', '#41c0ea', '#2299d6', 1], [3, 7, '#8be3f8', '#33b1e4', '#1c8bcb', .86], [4, 8, '#74d6f4', '#279fd9', '#167abb', .9], [5, 8, '#5fc8ee', '#1d8dcb', '#1069a8', .94]];
+  function wave(i, y, off) {
+    const o = waveTile(...SEA[i]); let x = -(((off % o.T) + o.T) % o.T); const lift = Math.sin(hint * 1.3 + i * 1.7) * 2.5;
+    for (; x < S.W; x += o.T) ctx.drawImage(o.cv, x, y - o.y0 + lift, o.T, o.hgt);
+    if (y + o.hgt - o.y0 < S.H) { ctx.fillStyle = SEA[i][4]; ctx.fillRect(0, y - o.y0 + lift + o.hgt - 1, S.W, S.H); }
+  }
+  // Schwimmreifen mit Rundung: hinten zuerst, vorne nach dem Tier
+  function ring(x, y, r, front) {
+    const a0 = front ? 0 : Math.PI, seg = Math.PI / 4;
+    ctx.lineCap = 'butt';
+    for (let i = 0; i < 4; i++) { ctx.strokeStyle = i % 2 ? '#fff' : '#ff5d8f'; ctx.lineWidth = r * .42; ctx.beginPath(); ctx.ellipse(x, y, r, r * .36, 0, a0 + i * seg, a0 + (i + 1) * seg + .02); ctx.stroke(); }
+    ctx.lineCap = 'round'; ctx.strokeStyle = front ? 'rgba(120,0,60,.18)' : 'rgba(120,0,60,.25)'; ctx.lineWidth = r * .12; ctx.beginPath(); ctx.ellipse(x, y + r * .13, r, r * .36, 0, a0 + .1, a0 + Math.PI - .1); ctx.stroke();
+    if (front) { ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = r * .08; ctx.beginPath(); ctx.ellipse(x, y - r * .1, r, r * .36, 0, .5, 1.5); ctx.stroke(); }
   }
 
   function frame(t) {
@@ -64,6 +98,10 @@
     ctx.fillStyle = 'rgba(255,255,255,.95)';
     for (let i = 0; i < 4; i++) { const x = ((i * 300 - d * .15) % (W + 300) + W + 300) % (W + 300) - 150, y = H * (.1 + (i % 2) * .12); drawSpr(ctx, 'cloud', x + 29, y + 44, 180); }
     { const z = Math.min(170, H * .25); drawSpr(ctx, 'sun', W * .88, H * .05 + z, z); }
+    // Ferne Inseln im Dunst
+    ctx.save(); ctx.globalAlpha = .5;
+    for (let i = 0; i < 2; i++) { const z = Math.min(W * .3, 260) * (i ? .7 : 1), x = ((i * 620 + 260 - d * .06) % (W + 700) + W + 700) % (W + 700) - 200; const m = ctx.createLinearGradient(0, H * .48 - z * .34, 0, H * .49); m.addColorStop(0, '#8fd3b0'); m.addColorStop(1, '#cfeee6'); ctx.fillStyle = m; ctx.beginPath(); ctx.moveTo(x - z * .6, H * .49); ctx.bezierCurveTo(x - z * .35, H * .49 - z * .12, x - z * .25, H * .49 - z * .36, x - z * .05, H * .49 - z * .32); ctx.bezierCurveTo(x + z * .1, H * .49 - z * .3, x + z * .2, H * .49 - z * .18, x + z * .32, H * .49 - z * .17); ctx.bezierCurveTo(x + z * .45, H * .49 - z * .15, x + z * .5, H * .49, x + z * .65, H * .49); ctx.fill(); }
+    ctx.restore();
     // Insel am Ende
     if (island) {
       const ix = island.x - d;
@@ -73,8 +111,8 @@
       for (const j of jumpers) { j.t += dt; const k = clamp(j.t / .9, 0, 1); const x = j.x0 + (j.x1 - j.x0) * k, y = j.y0 + (j.y1 - j.y0) * k - Math.sin(k * Math.PI) * 120; emoji(j.e, x, y + (k >= 1 ? Math.sin(hint * 6 + j.x1) * 6 : 0), 54); }
     }
     // Meer in Schichten
-    wave(H * .48, 6, 60, d * .3, '#4cc9f0');
-    wave(H * .55, 8, 70, d * .6 + 40, '#3db7e6');
+    wave(0, H * .48, d * .3);
+    wave(1, H * .55, d * .55 + 40);
     // Fische springen
     if (phase === 'sail' && Math.random() < dt * .35) fish.push({ x: W * (.5 + Math.random() * .5), t: 0, e: pick(['🐟', '🐠', '🐬']) });
     fish = fish.filter(f => (f.t += dt) < 1.2);
@@ -89,9 +127,7 @@
       for (const it of items) {
         if (it.lane !== l) continue;
         const x = it.x - d, y = laneY(it.lane) + Math.sin(hint * 3 + it.x) * 4;
-        ctx.fillStyle = '#ff5d8f'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 8; ctx.beginPath(); ctx.ellipse(x, y + 22, 34, 12, 0, 0, 7); ctx.stroke();
-        ctx.strokeStyle = '#ff5d8f'; ctx.lineWidth = 8; ctx.setLineDash([14, 14]); ctx.beginPath(); ctx.ellipse(x, y + 22, 34, 12, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]);
-        emoji(it.e, x, y, 54);
+        ring(x, y + 18, 38, false); emoji(it.e, x, y - 4, 58); ring(x, y + 18, 38, true);
         if (hornT > 0) emoji('👋', x + 34, y - 30, 28);
       }
     };
@@ -128,11 +164,11 @@
         if (img.complete) ctx.drawImage(img, -w / 2, -h / 2, w, h);
         ctx.restore();
         // Bugwelle
-        if (speed > 20) { ctx.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(bx + w * .9 - i * 16, y + h * .1 + Math.sin(hint * 8 + i) * 3, 8 - i * 2, 0, 7); ctx.fill(); } }
+        if (speed > 20) for (let i = 0; i < 9; i++) { const u = (hint * 1.4 + i / 9) % 1, a = (1 - u) * .85; ctx.fillStyle = `rgba(255,255,255,${a})`; const back = i % 2; ctx.beginPath(); ctx.ellipse(back ? bx + w * .1 - u * w * .5 : bx + w * .95 + Math.sin(i * 9) * 8 - u * w * .25, y + h * .1 - Math.sin(u * Math.PI) * (back ? 6 : 16) + (i % 3) * 3, 5 + u * 10, 4 + u * 6, 0, 0, 7); ctx.fill(); }
         if (phase === 'sail' && aboard.length === 0 && hint < 8) emoji('👆', bx + w / 2, laneY(lane === 2 ? 0 : 2) + Math.sin(hint * 6) * 10, 46);
       }
       // Welle über jeder Spur für Tiefe
-      wave(laneY(l) + 26, 5, 50, d * (0.8 + l * .15) + l * 90, ['rgba(61,183,230,.75)', 'rgba(43,160,214,.8)', 'rgba(30,140,200,.85)'][l]);
+      wave(2 + l, laneY(l) + 26, d * (.8 + l * .15) + l * 90);
     }
     // Zähler: Plätze im Boot
     const s = Math.min(50, W / 9), x0 = W / 2 - GOAL * s / 2;

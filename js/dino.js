@@ -183,7 +183,7 @@
     const plaque = $$('.d-plaque ellipse', dino); plaque.forEach(c => { c.dataset.o = .85; c.setAttribute('opacity', .85); });
     const foam = svgEl('g'); front.appendChild(foam);
     const my = token; let doneFlag = false;
-    makeTool(`<image href="img/toothbrush.webp" x="-85" y="-62" width="250" height="90"/>`, 840, 640, (x, y) => {
+    makeTool(`<image href="img/toothbrush.webp" x="-85" y="-62" width="250" height="90"/>`, 800, 590, (x, y) => {
       plaque.forEach((c, i) => {
         // Zahn-Positionen in Bildkoordinaten
         const s = 2.2, cx = 470 + (+c.getAttribute('cx')) * s, cy = 545 + (+c.getAttribute('cy')) * s;
