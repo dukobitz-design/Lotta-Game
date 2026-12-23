@@ -75,7 +75,11 @@ body.port #menu{padding:0 calc(50% - min(27vw,176px)*1.5 - 32px)}
 #buch #lHome{position:absolute;left:calc(12px + var(--sl));top:calc(12px + var(--st))}
 .reg{position:absolute;inset:0;padding:calc(12px + var(--st)) calc(18px + var(--sr)) calc(12px + var(--sb)) calc(18px + var(--sl));background:#ffe3b8 radial-gradient(circle at 50% 0,#fff3da,#ffd79c 75%);display:flex;flex-direction:column}
 #buch.lesen .reg{visibility:hidden}#buch:not(.lesen) .les{visibility:hidden}
-.regt{height:84px;padding-left:96px;padding-right:96px;display:grid;place-items:center;font-size:clamp(28px,5.400vmin,52px);font-weight:700;text-align:center;line-height:1.05}
+#buch #rPrev,#buch #rNext{position:absolute;top:calc(12px + var(--st));right:calc(12px + var(--sr))}#buch #rPrev{right:calc(108px + var(--sr))}
+#rPrev svg{transform:scaleX(-1)}#rPrev.aus,#rNext.aus{visibility:hidden}
+.pkt{display:flex;gap:10px;height:14px}.pkt b{width:14px;height:14px;border-radius:50%;border:3px solid var(--o);background:#fffaf0}.pkt .da{background:#e5484d}
+@media (max-width:600px) and (orientation:portrait){#buch .reg .rb,#buch:not(.lesen) #lHome{width:60px;height:60px;border-radius:20px}#buch #rPrev{right:calc(80px + var(--sr))}#buch .regt{padding-left:62px;padding-right:130px;font-size:24px}}
+.regt{height:84px;padding-left:190px;padding-right:190px;display:grid;place-items:center;align-content:center;gap:5px;font-size:clamp(28px,5.400vmin,52px);font-weight:700;text-align:center;line-height:1.05}
 .bks{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:1fr;gap:0 clamp(12px,2.2vw,30px);max-width:1240px;width:100%;margin:0 auto}
 body.port .bks{grid-template-columns:repeat(3,1fr)}
 .bk{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:0;min-width:0;padding-bottom:6px;position:relative;transition:transform .12s ease}
@@ -122,7 +126,7 @@ body.port .weg{left:calc(var(--p) + var(--sl) + 20px);width:auto;right:calc(var(
 .st{position:absolute;width:52px;height:52px;pointer-events:none;z-index:4}
 body.liest #bg,body.liest #mid,body.liest #stage{display:none}
 #deko{display:none}body.port #deko{display:flex;grid-column:span 2}#deko svg{position:relative;z-index:1;flex:1 1 0;min-height:0;width:100%;margin-bottom:12px;overflow:visible}
-@media (max-height:500px) and (orientation:landscape){.reg{padding-left:calc(108px + var(--sl));padding-top:calc(4px + var(--st));padding-bottom:calc(4px + var(--sb))}.regt{display:none}.ein{margin-top:12px;padding:6px 6px 6px 13px;border-width:4px;box-shadow:inset 6px 0 0 rgba(29,58,42,.2)}.bild{border-width:3px}.bt{font-size:12px}.weg svg{width:26px;height:28px;left:calc(100%*var(--i)/(var(--n) - 1) - 13px)}.tx{bottom:calc(var(--b) + var(--p) + 56px + var(--sb))}.les{--p:10px;--b:76px}}
+@media (max-height:500px) and (orientation:landscape){.reg{padding-left:calc(108px + var(--sl));padding-top:calc(4px + var(--st));padding-bottom:calc(4px + var(--sb))}.regt{display:none}#buch #rNext,#buch #rPrev{right:auto;left:calc(12px + var(--sl));top:calc(196px + var(--st))}#buch #rPrev{top:calc(104px + var(--st))}.ein{margin-top:12px;padding:6px 6px 6px 13px;border-width:4px;box-shadow:inset 6px 0 0 rgba(29,58,42,.2)}.bild{border-width:3px}.bt{font-size:12px}.weg svg{width:26px;height:28px;left:calc(100%*var(--i)/(var(--n) - 1) - 13px)}.tx{bottom:calc(var(--b) + var(--p) + 56px + var(--sb))}.les{--p:10px;--b:76px}}
 body.port .bt{font-size:clamp(12px,1.9vw,17px)}
 @supports not (aspect-ratio:1){.ein{width:92%}}
 :focus-visible{outline:5px solid #ffc84a;outline-offset:3px}
@@ -145,7 +149,7 @@ body.port .bt{font-size:clamp(12px,1.9vw,17px)}
 <div id="eltern" role="dialog" aria-label="Elternbereich"><div class="ep">
 <h2>Für die Großen</h2>
 <p>Kunibert hat fünf kleine Spiele: Tiere vor dem Wind schützen, wenig gießen, den Hut zurückholen, bis fünf zählen und einen Taco belegen. Man kann nichts falsch machen, und keine Uhr läuft mit. Jedes Spiel dauert nur ein paar Minuten und hört dann von selbst auf.</p>
-<p>Im Bücherregal stehen zehn Geschichten zum Vorlesen. Das Gerät liest sie vor und merkt sich die Seite. Ein Tipp auf einen Satz liest ab dort, wischen blättert um.</p>
+<p>Im Bücherregal stehen dreißig Geschichten zum Vorlesen, zehn auf jedem Regal. Mit den Pfeilen geht es zum nächsten Regal. Das Gerät liest sie vor und merkt sich die Seite. Ein Tipp auf einen Satz liest ab dort, wischen blättert um.</p>
 <label>Ton und Stimme<input type="checkbox" id="oTon"></label>
 <label>Ruhigere Bewegungen<input type="checkbox" id="oCalm"></label>
 <label>Buchseiten blättern von selbst um<input type="checkbox" id="oBlatt"></label>
