@@ -10,6 +10,9 @@ import array, json, math, os, subprocess, sys
 HIER = os.path.dirname(os.path.abspath(__file__))
 ZIEL = os.path.join(HIER, '..', '..', 'stimme')
 SR, FENSTER = 24000, 240          # 10 ms
+# Von Hand gesetzte Schnitte (Paket: {Satznummer: (Anfang, Ende) in 10 ms}), wo die Pausen täuschen
+HAND = {'s10-3': {0: (9, 185), 1: (324, 338), 2: (537, 628), 3: (795, 1320)},
+        's8-7': {3: (1196, 1523), 4: (1588, 1831)}, 's9-1': {3: (1439, 1708), 4: (1743, 1935)}}
 LUFT = .12                        # Stille zwischen zwei Sätzen in der fertigen Datei
 
 
@@ -81,6 +84,7 @@ def main(quelle):
         r = aufteilen(st, texte) if len(texte) > 1 else ([(st[0][0], st[-1][1])], 0); k = klar(st, texte) if len(texte) > 1 else None
         if k and k == (r and r[0]) or k and r and r[1] > 1.1: r = (k, 0)   # beide Wege gleich, oder klare Pausen bei kurzen Wörtern
         if not r or r[1] > 1.1: schlecht.append((p['id'], 'zu wenige Pausen' if not r else 'Länge passt nicht (%.2f)' % r[1])); continue
+        r = ([HAND.get(p['id'], {}).get(n, g) for n, g in enumerate(r[0])], r[1])
         aus, i, stille = array.array('h', [0] * int(SR * .05)), len(dateien), array.array('h', [0] * int(SR * LUFT))
         spitze = max(1, max(abs(x) for x in a)); v = min(3.0, 3200 / max(1, laut), 30000 / spitze)
         for (von, bis), s in zip(r[0], p['saetze']):
